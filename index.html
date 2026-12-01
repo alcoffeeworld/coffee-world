@@ -1,4 +1,8 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f2e9">
 <script>document.documentElement.dir="rtl";document.documentElement.lang="ar";</script>
 <title>عالم القهوة</title>
 <meta name="description" content="قصص القهوة وأسواقها، استيراد وتصدير محاصيل البن ومنتجات المقاهي، ومحتوى يقرّب الناس من تجربة كل مقهى.">
@@ -25,7 +29,8 @@ img{display:block;max-width:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--cherry);outline-offset:3px}
 .wrap{max-width:1240px;margin-inline:auto;padding-left:max(4.5vw,16px,env(safe-area-inset-left,0px));padding-right:max(4.5vw,16px,env(safe-area-inset-right,0px))}
-.band{padding-block:clamp(36px,4.5vw,64px);position:relative}
+.band{padding-block:clamp(36px,4.5vw,64px);position:relative;overflow-x:clip}
+main{overflow-x:clip}
 .h2{font-size:clamp(1.6rem,1.1rem + 1.7vw,2.6rem);color:var(--forest);line-height:1.2}
 .lead{color:var(--muted);max-width:56ch}
 .head{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;justify-items:start;margin-bottom:clamp(20px,2.6vw,34px)}
@@ -1043,7 +1048,10 @@ if(G){
   const L=['s0','s1','s2','s3','s4','s5'];
   tl.eventCallback('onUpdate',()=>{const t=tl.time();let s=0;L.forEach((n,k)=>{if(t>=tl.labels[n]-.01)s=k});setStep(s)});
   if(reduce||!window.ScrollTrigger){tl.progress(1)}
-  else ScrollTrigger.create({animation:tl,trigger:'.hero',start:'top top',end:'+=1100',scrub:.2,pin:true,anticipatePin:1});
+  else G.matchMedia().add({big:'(min-width:900px) and (min-height:600px)',small:'(max-width:899.98px), (max-height:599.98px)'},ctx=>{
+    if(ctx.conditions.big){ScrollTrigger.create({animation:tl,trigger:'.hero',start:'top top',end:'+=1100',scrub:.2,pin:true,anticipatePin:1})}
+    else{tl.progress(0);G.delayedCall(.4,()=>tl.play());return()=>tl.pause()}
+  });
 }
 
 /* scroll-scrubbed reveals: nothing moves unless you scroll */
@@ -1054,13 +1062,14 @@ if(G&&window.ScrollTrigger&&!reduce){
   $$('.rv').forEach(el=>rise(el,el));
   // trade scene: pieces start scattered and assemble as you scroll
   const rnd=(()=>{let s=7;return()=>(s=s*16807%2147483647)/2147483647})();
-  const sc={trigger:'#scene',start:'top 95%',end:'center 50%',scrub:.2};
+  const SMALL=matchMedia('(max-width:899.98px)').matches;
+  const sc={trigger:'#scene',start:'top 95%',end:SMALL?'top 45%':'center 50%',scrub:.2};
   G.fromTo('.sc-sack',{y:110,rotation:-10,opacity:0},{y:0,rotation:0,opacity:1,ease:'none',scrollTrigger:sc});
   G.fromTo('.sc-sample',{x:120,y:60,rotation:25,opacity:0},{x:0,y:0,rotation:0,opacity:1,ease:'none',scrollTrigger:sc});
   G.fromTo('.scene__map',{scale:.6,opacity:0},{scale:1,opacity:.12,ease:'none',scrollTrigger:sc});
   $$('.sc-b').forEach(b=>G.fromTo(b,{x:()=>-200-rnd()*500,y:()=>-120+rnd()*420,rotation:()=>rnd()*540-270,opacity:0},{x:0,y:0,rotation:()=>rnd()*90-45,opacity:1,ease:'none',scrollTrigger:sc}));
   G.fromTo('.ticket',{opacity:0,scale:.92,rotation:-3},{opacity:1,scale:1,rotation:0,ease:'none',scrollTrigger:sc});
-  $$('.tkp').forEach((el,i)=>G.fromTo(el,{x:()=>(i%2?-1:1)*(60+rnd()*80),y:()=>30+rnd()*60,rotation:()=>(rnd()-.5)*14,opacity:0},{x:0,y:0,rotation:0,opacity:1,ease:'none',scrollTrigger:{trigger:'#scene',start:'top 85%',end:'center 45%',scrub:.2}}));
+  $$('.tkp').forEach((el,i)=>G.fromTo(el,{x:()=>(i%2?-1:1)*(60+rnd()*80),y:()=>30+rnd()*60,rotation:()=>(rnd()-.5)*14,opacity:0},{x:0,y:0,rotation:0,opacity:1,ease:'none',scrollTrigger:{trigger:'#scene',start:SMALL?'top 90%':'top 85%',end:SMALL?'top 35%':'center 45%',scrub:.2}}));
   G.fromTo('.flag',{scale:.4,opacity:0},{scale:1,opacity:1,stagger:.1,ease:'none',scrollTrigger:{trigger:'.flags',start:'top 92%',end:'top 62%',scrub:.2}});
   const gb=$$('.gg b'),gi=$$('.gg i');
   ScrollTrigger.create({trigger:'.gauges',start:'top 90%',end:'top 58%',scrub:.2,onUpdate:st=>{const p=st.progress;gb.forEach((b,k)=>{const a=+b.dataset.a,bb=+b.dataset.b,suf=b.dataset.suf;b.textContent=p>=.999?b.dataset.done:(a?`${Math.round(a*p)}–${Math.round(bb*p)}${suf}`:`${Math.round(bb*p)}${suf}`);gi[k].style.setProperty('--g',(+gi[k].dataset.g*p).toFixed(3))})}});
@@ -1319,7 +1328,7 @@ if(G&&window.ScrollTrigger&&!reduce){
 /* travelling beans: rest in slots, fly between them along the page edge as you scroll */
 {
   const layer=$('#travel'),tbs=$$('.tb',layer),slots=$$('.slot');
-  if(reduce||!slots.length){layer.hidden=true;document.body.classList.add('static')}
+  if(reduce||!slots.length||matchMedia('(max-width:899.98px)').matches){layer.hidden=true;document.body.classList.add('static')}
   else{
     let A=[],ticking=false;
     const measure=()=>{A=slots.map(s=>{let x=0,y=0,e=s;while(e){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return{x:x+s.offsetWidth/2,y:y+s.offsetHeight/2,w:s.offsetWidth||40,t:s.dataset.t==='g'?0:1}}).sort((a,b)=>a.y-b.y);frame()};

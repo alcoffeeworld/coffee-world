@@ -190,8 +190,7 @@
         <ul class="reflist" id="reflist"></ul></div>`;
     if (step === 2) {
       const total = (i.scenes || []).reduce((a, s) => a + (+s.secs || 0), 0);
-      body = `<div class="tpl"><span>ابدأ من قالب:</span>${Object.keys(TEMPLATES).map(k => `<button class="link" type="button" data-t="${k}">${k}</button>`).join('')}</div>
-      ${i.goal === 'تواصل' ? `<div class="fld"><label for="ie-message">رسالة التواصل</label><textarea class="inp" id="ie-message" rows="12">${esc(i.message)}</textarea><div class="row2"><small>${i.message.length} حرف</small><button class="link" type="button" id="cpymsg">نسخ الرسالة</button></div></div>` : ''}
+      body = `${i.goal === 'تواصل' ? `<div class="fld"><label for="ie-message">رسالة التواصل</label><textarea class="inp" id="ie-message" rows="12">${esc(i.message)}</textarea><div class="row2"><small>${i.message.length} حرف</small><button class="link" type="button" id="cpymsg">نسخ الرسالة</button></div></div>` : ''}
       <div class="fld"><label for="ie-hook">الافتتاحية (أول 3 ثواني)</label><input class="inp" id="ie-hook" value="${esc(i.hook)}" placeholder="جملة توقف المشاهد عن التمرير"></div>
       <div class="fld"><label>المشاهد</label>
         <div class="stbl"><div class="shead"><span>#</span><span>اللقطة</span><span>الكلام / الصوت</span><span>النص على الشاشة</span><span>ث</span><span></span></div>

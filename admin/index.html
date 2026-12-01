@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../assets/css/pages.css">
+<link rel="stylesheet" href="content.css">
 <style>
 body{background:var(--cream)}
 .fld{display:grid;gap:6px}
@@ -29,6 +30,7 @@ body{background:#efeadf}
 .side .brand{color:var(--cream);padding-inline:10px}
 .side .sub{font-size:.8rem;color:#f5f2e980;padding-inline:10px;margin:2px 0 22px}
 .snav{display:grid;gap:4px}
+.ngrp{font-size:.72rem;color:#f5f2e966;padding:14px 12px 4px;margin:0}
 .snav button,.snav a{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border:0;background:none;color:#f5f2e9b3;padding:11px 12px;border-radius:8px;cursor:pointer;text-decoration:none;font-size:.95rem;transition:background .2s,color .2s}
 .snav svg{width:19px;height:19px;flex:none}
 .snav button:hover,.snav a:hover{background:#ffffff12;color:var(--cream)}
@@ -39,7 +41,7 @@ body{background:#efeadf}
 .side .foot button{border:0;background:none;color:var(--cream);text-align:start;padding:0;cursor:pointer;font-size:.9rem}
 .side .foot button:hover{color:var(--sand)}
 .main{padding:clamp(26px,4vw,48px) clamp(20px,5vw,64px) 64px;max-width:1280px;width:100%;margin-inline:auto}
-@media (max-width:900px){.app{align-content:start}.side{position:static!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto;padding:10px 14px 6px!important;gap:6px 12px!important}.side .brand{grid-column:1}.side .foot{grid-column:2;grid-row:1;margin:0!important;align-self:center}.snav{grid-column:1/-1;display:flex!important;gap:4px;overflow-x:auto}.snav>*{flex:none}.snav button{width:auto;padding:8px 10px;white-space:nowrap}.side .foot button{font-size:.82rem}.side .brand{font-size:1rem}.app{grid-template-columns:minmax(0,1fr)}.side{height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:10px 14px;gap:8px;z-index:30}.side .sub,.side .foot span{display:none}.snav{display:flex;gap:2px}.snav button,.snav a{padding:8px 10px;font-size:.85rem}.snav a{display:none}.side .foot{margin:0 auto 0 0;border:0;padding:0}}
+@media (max-width:900px){.ngrp{display:none}.app{align-content:start}.side{position:static!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto;padding:10px 14px 6px!important;gap:6px 12px!important}.side .brand{grid-column:1}.side .foot{grid-column:2;grid-row:1;margin:0!important;align-self:center}.snav{grid-column:1/-1;display:flex!important;gap:4px;overflow-x:auto}.snav>*{flex:none}.snav button{width:auto;padding:8px 10px;white-space:nowrap}.side .foot button{font-size:.82rem}.side .brand{font-size:1rem}.app{grid-template-columns:minmax(0,1fr)}.side{height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:10px 14px;gap:8px;z-index:30}.side .sub,.side .foot span{display:none}.snav{display:flex;gap:2px}.snav button,.snav a{padding:8px 10px;font-size:.85rem}.snav a{display:none}.side .foot{margin:0 auto 0 0;border:0;padding:0}}
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
 .head h1{font-size:clamp(1.5rem,1.2rem + 1vw,2rem);color:var(--forest)}
 .head p{color:var(--muted);font-size:.92rem}
@@ -183,6 +185,11 @@ tr.ced td{background:#f8f4ea}
     <nav class="snav" aria-label="أقسام لوحة التحكم">
       <button type="button" class="on" data-v="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 17h3"/></svg>الأخبار والقصص</button>
       <button type="button" data-v="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>رسائل التواصل <span class="count" id="unread"></span></button>
+      <p class="ngrp">المحتوى</p>
+      <button type="button" data-v="ideas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/></svg>بنك الأفكار</button>
+      <button type="button" data-v="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>تقويم المحتوى</button>
+      <button type="button" data-v="targets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-6h6v6M4 20h16"/></svg>الجهات</button>
+      <p class="ngrp">الموقع</p>
       <button type="button" data-v="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.3 3 14.7 0 18M12 3c-3 3.3-3 14.7 0 18"/></svg>بيانات الخريطة</button>
       <a href="../news.html" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>عرض الموقع</a>
     </nav>
@@ -239,6 +246,11 @@ tr.ced td{background:#f8f4ea}
       <div class="tblw"><table class="tbl"><thead><tr><th>الدولة</th><th>الإنتاج (مليون كيس)</th><th>الموسم</th><th>المصدر</th><th>تثبيت يدوي</th><th></th></tr></thead><tbody id="crows"><tr><td colspan="6" class="empty">نحمّل…</td></tr></tbody></table></div>
     </section>
 
+    <section id="v-ideas" hidden></section>
+    <section id="v-idea" hidden></section>
+    <section id="v-calendar" hidden></section>
+    <section id="v-targets" hidden></section>
+
     <section id="v-messages" hidden>
       <div class="head"><div><h1>رسائل التواصل</h1><p>اضغط على أي رسالة لعرض تفاصيلها والرد عليها.</p></div></div>
       <div class="tabs" id="mfilter" style="margin-bottom:6px"><button type="button" class="on" data-f="all">الكل</button><button type="button" data-f="unread">غير مقروءة</button><button type="button" data-f="replied">تم الرد</button></div>
@@ -252,6 +264,7 @@ tr.ced td{background:#f8f4ea}
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
 <script src="../assets/js/config.js"></script>
 <script src="../assets/js/news-api.js"></script>
+<script src="content.js"></script>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -268,7 +281,7 @@ const ago=d=>{const s=(Date.now()-new Date(d))/1000;if(s<3600)return`قبل ${Ma
 
 if(!sb){$('#setup').hidden=false}
 else{
-  const show=v=>{['news','edit','messages','data'].forEach(k=>$('#v-'+k).hidden=k!==v);$$('.snav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===(v==='edit'?'news':v)));scrollTo(0,0)};
+  const show=v=>{['news','edit','messages','data','ideas','idea','calendar','targets'].forEach(k=>$('#v-'+k).hidden=k!==v);$$('.snav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===(v==='edit'?'news':v==='idea'?'ideas':v)));scrollTo(0,0)};
   async function boot(){
     const {data:{session}}=await sb.auth.getSession();
     if(!session){$('#login').hidden=false;$('#app').hidden=true;return}
@@ -281,7 +294,8 @@ else{
     const {error}=await sb.auth.signInWithPassword({email:$('#lemail').value.trim(),password:$('#lpass').value});
     b.disabled=false;if(error){$('#lmsg').innerHTML='<p class="msg bad">البريد أو كلمة المرور غير صحيحة.</p>';return}boot()});
   $('#logout').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
-  $$('.snav [data-v]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.v);if(b.dataset.v==='messages')loadMessages()}));
+  window.__showView=show;
+  $$('.snav [data-v]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.v);if(['ideas','calendar','targets'].includes(b.dataset.v))window.Content&&window.Content.open(b.dataset.v);if(b.dataset.v==='messages')loadMessages()}));
 
   /* ---------- categories ---------- */
   let CATS=[],CAT_OK=true,curCat='';

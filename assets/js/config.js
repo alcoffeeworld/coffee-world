@@ -7,8 +7,8 @@
 */
 window.SITE_CONFIG = {
   siteName: 'عالم القهوة',
-  supabaseUrl: '',
+  supabaseUrl: 'https://tlionruzugimyzevfuyu.supabase.co',
   supabaseAnonKey: 'sb_publishable_EwLV0plxcykNnCsZnOL8Lw_yPM7GfjT',
-  web3formsKey: '',
+  web3formsKey: '11a0fa9f-da6e-419a-b5ba-e85d6a0f2b9c',
   newsBucket: 'news'
 };

@@ -22,7 +22,7 @@
 
 ### 1. قاعدة البيانات (Supabase)
 1. أنشئ حسابًا مجانيًا على supabase.com، ثم مشروعًا جديدًا.
-2. افتح **SQL Editor**، والصق محتوى `supabase/schema.sql`. غيّر `admin@example.com` لبريدك، ثم اضغط **Run**.
+2. افتح **SQL Editor**، والصق محتوى `supabase/schema.sql`. بريد الأدمن فيه `alcoffeeworld@gmail.com`، ثم اضغط **Run**.
 3. من **Authentication > Users** اضغط **Add user > Create new user**، وأدخل نفس البريد وكلمة مرور قوية، وفعّل **Auto Confirm User**.
 4. من **Authentication > Sign In / Providers** أوقف **Allow new users to sign up**، حتى لا يسجّل أحد غيرك.
 5. من **Project Settings > API** انسخ **Project URL** ومفتاح **anon public** إلى `assets/js/config.js`.

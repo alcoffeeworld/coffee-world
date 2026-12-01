@@ -8,7 +8,7 @@
 window.SITE_CONFIG = {
   siteName: 'عالم القهوة',
   supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseAnonKey: 'sb_publishable_EwLV0plxcykNnCsZnOL8Lw_yPM7GfjT',
   web3formsKey: '',
   newsBucket: 'news'
 };

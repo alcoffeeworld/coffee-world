@@ -1,6 +1,6 @@
 -- عالم القهوة: database schema for Supabase.
 -- Run once in Supabase > SQL Editor > New query > paste > Run.
--- Before running, replace admin@example.com (near the end) with the email you will log in with.
+-- Before running, the admin email below is alcoffeeworld@gmail.com; change it if you log in with another address.
 
 create extension if not exists pgcrypto;
 
@@ -80,7 +80,7 @@ drop policy if exists "news images: admins delete" on storage.objects;
 create policy "news images: admins delete" on storage.objects for delete to authenticated using (bucket_id = 'news' and public.is_admin());
 
 -- The admin account (CHANGE THIS EMAIL, lowercase)
-insert into public.admins (email) values ('admin@example.com') on conflict do nothing;
+insert into public.admins (email) values ('alcoffeeworld@gmail.com') on conflict do nothing;
 
 -- Starter stories (the three that were on the homepage). Edit or delete them from the dashboard.
 insert into public.news (title, category, excerpt, body, cover_url, cover_alt, status, published_at)

@@ -151,3 +151,26 @@
 .lics{flex-wrap:nowrap}
 .tbl td .link[data-tf]{white-space:nowrap}
 .tlogo.nologo{background:#e7ead9;border:0}
+/* social accounts: dropdown + compact list */
+.socadd{display:grid;grid-template-columns:200px minmax(0,1fr) auto auto;gap:10px;align-items:center}
+.btn.sm{min-height:44px;padding:0 18px}
+.dd{position:relative}
+.ddb{width:100%;min-height:44px;display:flex;align-items:center;gap:8px;border:1px solid #cfc5ae;border-radius:8px;background:#fff;padding:0 12px;font:inherit;font-size:.92rem;color:var(--ink);cursor:pointer}
+.ddb i{display:flex;color:var(--forest)}.ddb i svg{width:18px;height:18px}
+.ddb .car{width:16px;height:16px;margin-inline-start:auto;color:var(--muted)}
+.ddm{position:absolute;z-index:20;top:calc(100% + 6px);inset-inline-start:0;width:100%;min-width:200px;background:#fff;border:1px solid #e3dccb;border-radius:10px;box-shadow:0 16px 30px -18px #23271f88;padding:6px;display:grid;gap:2px}
+.ddm[hidden]{display:none}
+.ddm button{display:flex;align-items:center;gap:10px;border:0;background:none;border-radius:6px;padding:8px 10px;font:inherit;font-size:.9rem;color:var(--ink);cursor:pointer;text-align:start}
+.ddm button:hover{background:#eef1e6}
+.ddm i{display:flex;color:var(--forest)}.ddm svg{width:17px;height:17px}
+.soclist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.soclist:empty{display:none}
+.soclist li{display:flex;align-items:center;gap:8px;border:1px solid #e3dccb;border-radius:8px;background:#fff;padding:5px;padding-inline-start:12px;min-width:0}
+.soclist li.on{border-color:var(--forest);background:#eef1e6}
+.soclist i{display:flex;color:var(--forest);flex:none}.soclist i svg{width:18px;height:18px}
+.soclist a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);text-decoration:none;font-size:.9rem;text-align:end}
+.soclist a:hover{color:var(--forest)}
+.ib{display:grid;place-items:center;width:30px;height:30px;border:0;background:none;border-radius:6px;color:var(--muted);cursor:pointer;flex:none}
+.ib svg{width:16px;height:16px}
+.ib:hover{background:#f1ece0;color:var(--forest)}.ib.danger:hover{color:var(--cherry)}
+@media (max-width:760px){.socadd{grid-template-columns:minmax(0,1fr) auto}.socadd .dd{grid-column:1/-1}}

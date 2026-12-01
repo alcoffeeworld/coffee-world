@@ -327,17 +327,33 @@
       <h3 class="tfh">التواصل</h3>
       <div class="grid3">${ifld('tf-web', 'web', 'الموقع الإلكتروني', t.website, 'example.com')}${ifld('tf-email', 'email', 'الإيميل', em0, 'name@example.com', 'email')}${ifld('tf-wa', 'whatsapp', 'واتساب', wa0, '+962 7X XXX XXXX', 'tel')}</div>
       <h3 class="tfh">السوشال ميديا</h3>
-      <div class="socpick">${Object.entries(SOC).map(([k, v]) => `<button type="button" class="sp" data-sp="${k}" aria-pressed="false" title="${v[0]}"><i>${ic(k)}</i>${v[0]}</button>`).join('')}</div>
-      <div class="grid3" id="socf"></div>
+      <div class="socadd"><div class="dd"><button type="button" class="ddb" id="sdd" aria-haspopup="listbox" aria-expanded="false"><i id="sddi"></i><span id="sddn">اختر المنصة</span><svg class="car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddm" id="sddm" role="listbox" hidden></div></div>
+        <input class="inp" id="tf-sv" dir="ltr" placeholder="@اسم_الحساب أو الرابط"><button class="btn sm" type="button" id="sadd">إضافة</button><button class="link muted" type="button" id="scan" hidden>إلغاء</button></div>
+      <ul class="soclist" id="soclist"></ul>
       <div class="fld"><label for="tf-notes">ملاحظات</label><textarea class="inp" id="tf-notes" rows="3">${esc(t.notes || '')}</textarea></div>
       <div class="ract"><button class="btn" type="button" id="tfSave">حفظ</button><button class="link muted" type="button" id="tfCancel">${backTo ? 'إلغاء والرجوع للفكرة' : 'إلغاء'}</button></div></div>`;
-    const readSoc = () => $$('#socf [data-sk]').forEach(i => { soc[i.dataset.sk] = i.value.trim() });
+    let sk = '', editing = '';
+    const free = () => Object.keys(SOC).filter(k => !(k in soc) || k === editing);
+    const pick = k => { sk = k; $('#sddi').innerHTML = k ? ic(k) : ''; $('#sddn').textContent = k ? SOC[k][0] : 'اختر المنصة'; $('#sddm').hidden = true; $('#sdd').setAttribute('aria-expanded', 'false') };
+    const resetAdd = () => { editing = ''; $('#tf-sv').value = ''; $('#sadd').textContent = 'إضافة'; $('#scan').hidden = true; pick(free()[0] || '') };
     const drawSoc = () => {
-      $$('.sp').forEach(b => b.setAttribute('aria-pressed', b.dataset.sp in soc));
-      $('#socf').innerHTML = Object.keys(SOC).filter(k => k in soc).map(k => `<div class="fld"><label for="tf-s-${k}">${SOC[k][0]}</label><div class="iin"><i>${ic(k)}</i><input class="inp" id="tf-s-${k}" data-sk="${k}" dir="ltr" value="${esc(soc[k] || '')}" placeholder="@اسم_الحساب أو الرابط"></div></div>`).join('');
+      $('#sddm').innerHTML = free().map(k => `<button type="button" role="option" data-k="${k}"><i>${ic(k)}</i>${SOC[k][0]}</button>`).join('') || '<span class="meta">كل المنصات مضافة</span>';
+      $$('#sddm [data-k]').forEach(b => b.onclick = () => { pick(b.dataset.k); $('#tf-sv').focus() });
+      $('#soclist').innerHTML = Object.keys(SOC).filter(k => soc[k]).map(k => `<li${k === editing ? ' class="on"' : ''}><i title="${SOC[k][0]}" aria-label="${SOC[k][0]}">${ic(k)}</i><a dir="ltr" href="${esc(socUrl(k, soc[k]))}" target="_blank" rel="noopener">${esc(soc[k])}</a><button type="button" class="ib" data-se="${k}" title="تعديل" aria-label="تعديل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button><button type="button" class="ib danger" data-sx="${k}" title="حذف" aria-label="حذف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`).join('');
+      $$('[data-se]').forEach(b => b.onclick = () => { editing = b.dataset.se; drawSoc(); pick(editing); $('#tf-sv').value = soc[editing]; $('#sadd').textContent = 'حفظ'; $('#scan').hidden = false; $('#tf-sv').focus() });
+      $$('[data-sx]').forEach(b => b.onclick = () => { const k = b.dataset.sx; delete soc[k]; const was = editing; if (was === k) editing = ''; drawSoc(); if (!editing) resetAdd() });
     };
+    const addSoc = () => {
+      const v = $('#tf-sv').value.trim();
+      if (!sk) { toast('اختر المنصة'); return } if (!v) { $('#tf-sv').focus(); return }
+      if (editing && editing !== sk) delete soc[editing];
+      soc[sk] = v; editing = ''; drawSoc(); resetAdd();
+    };
+    $('#sdd').onclick = () => { const m = $('#sddm'); m.hidden = !m.hidden; $('#sdd').setAttribute('aria-expanded', String(!m.hidden)) };
+    document.addEventListener('click', e => { const m = $('#sddm'); if (m && !m.hidden && !e.target.closest('.dd')) { m.hidden = true; $('#sdd').setAttribute('aria-expanded', 'false') } });
+    $('#sadd').onclick = addSoc; $('#tf-sv').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addSoc() } };
+    $('#scan').onclick = () => { editing = ''; drawSoc(); resetAdd() };
     const drawLogo = () => { $('#lprev').innerHTML = logo({ logo_url: logoUrl, name: $('#tf-name').value }, 'lbig'); $('#lpick').textContent = logoUrl ? 'تغيير اللوقو' : 'رفع اللوقو'; $('#lrm').hidden = !logoUrl };
-    $$('.sp').forEach(b => b.onclick = () => { readSoc(); const k = b.dataset.sp; if (k in soc) delete soc[k]; else soc[k] = ''; drawSoc(); if (k in soc) $('#tf-s-' + k).focus() });
     $('#tf-name').addEventListener('input', () => { if (!logoUrl) drawLogo() });
     $('#tf-logo').onchange = async e => {
       const f = e.target.files[0]; if (!f) return;
@@ -349,11 +365,11 @@
       logoUrl = sb.storage.from((window.SITE_CONFIG || {}).newsBucket || 'news').getPublicUrl(path).data.publicUrl; drawLogo();
     };
     $('#lrm').onclick = () => { logoUrl = ''; $('#tf-logo').value = ''; drawLogo() };
-    drawSoc(); drawLogo();
+    drawSoc(); resetAdd(); drawLogo();
     $('#tf-name').focus();
     $('#tfCancel').onclick = () => { tedit = null; if (backTo) { backToIdea(); return } $('#tform').innerHTML = '' };
     $('#tfSave').onclick = async () => {
-      readSoc(); const socials = {}; Object.entries(soc).forEach(([k, v]) => { if (v) socials[k] = v });
+      if ($('#tf-sv').value.trim() && sk) addSoc(); const socials = {}; Object.entries(soc).forEach(([k, v]) => { if (v) socials[k] = v });
       const email = $('#tf-email').value.trim(), whatsapp = $('#tf-wa').value.trim();
       const base = { name: $('#tf-name').value.trim(), kind: $('#tf-kind').value, status: $('#tf-status').value, city: $('#tf-city').value.trim(), country: $('#tf-country').value.trim(), website: $('#tf-web').value.trim(), instagram: socials.instagram || '', contact: email || whatsapp, notes: $('#tf-notes').value.trim() };
       if (!base.name) { toast('اكتب اسم الجهة'); return }

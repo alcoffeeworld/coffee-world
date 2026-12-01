@@ -65,7 +65,7 @@
   /* ================= idea bank (board) ================= */
   function renderBank() {
     const el = $('#v-ideas');
-    el.innerHTML = `<div class="head"><div><h1>بنك الأفكار</h1><p>اكتب الفكرة بسطر، وكمّلها خطوة خطوة: البحث، السكربت، الكابشن، ثم الموعد.</p></div><button class="btn" type="button" id="ibNew">فكرة جديدة</button></div>
+    el.innerHTML = `<div class="head"><div><h1>بنك الأفكار</h1><p>اكتب الفكرة بسطر، وكمّلها خطوة خطوة: البحث، السكربت، ثم الكابشن ووقت النشر.</p></div><button class="btn" type="button" id="ibNew">فكرة جديدة</button></div>
       <form class="qadd" id="qadd"><input class="inp" id="qtitle" maxlength="200" placeholder="اكتب فكرة سريعة واضغط Enter…" aria-label="فكرة سريعة"><select class="inp" id="qtarget" aria-label="الجهة"><option value="">بدون جهة</option>${TARGETS.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select><button class="btn" type="submit">إضافة</button></form>
       <div class="ftr2"><div class="tabs" id="pfil"><button type="button" data-p="" class="${flt.plat ? '' : 'on'}">كل المنصات</button>${Object.entries(PLAT).map(([k, v]) => `<button type="button" data-p="${k}" class="${flt.plat === k ? 'on' : ''}">${v[0]}</button>`).join('')}</div>
         <select class="inp sm" id="tfil" aria-label="فلترة حسب الجهة"><option value="">كل الجهات</option>${TARGETS.map(t => `<option value="${t.id}"${flt.target === t.id ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select>
@@ -83,12 +83,12 @@
     return IDEAS.filter(i => (!flt.plat || (i.platforms || []).includes(flt.plat)) && (!flt.target || i.target_id === flt.target) && (!flt.q || (i.title + ' ' + i.research + ' ' + i.caption).includes(flt.q)));
   }
   function card(i) {
-    const steps = [i.title, i.research || i.refs.length, i.hook || (i.scenes || []).length || i.message, i.caption, i.scheduled_at].filter(Boolean).length;
+    const steps = [i.title, i.research || i.refs.length, i.hook || (i.scenes || []).length || i.message, i.caption || i.scheduled_at].filter(Boolean).length;
     return `<article class="icard p${i.priority}" draggable="true" data-i="${i.id}">
       <div class="it">${i.goal === 'تواصل' ? '<span class="goal">تواصل</span>' : ''}<b>${esc(i.title)}</b></div>
       ${i.target_id ? `<span class="tg">${esc(tName(i.target_id))}</span>` : ''}
       <div class="im"><span class="pds">${dots(i.platforms)}</span>${i.format ? `<span>${esc(i.format)}</span>` : ''}</div>
-      <div class="ib"><span class="prog" title="اكتمال الخطوات"><i style="width:${steps * 20}%"></i></span>${i.scheduled_at ? `<span class="when">${fmtDT(i.scheduled_at)}</span>` : ''}</div>
+      <div class="ib"><span class="prog" title="اكتمال الخطوات"><i style="width:${steps * 25}%"></i></span>${i.scheduled_at ? `<span class="when">${fmtDT(i.scheduled_at)}</span>` : ''}</div>
     </article>`;
   }
   function renderBoard() {
@@ -107,7 +107,8 @@
   }
 
   /* ================= idea editor: a guided sequence ================= */
-  const STEPS = ['الفكرة', 'البحث والتفاصيل', 'السكربت', 'النشر', 'الموعد'];
+  const STEPS = ['الفكرة', 'البحث والتفاصيل', 'السكربت', 'النشر'];
+  const LAST = STEPS.length - 1;
   function openIdea(id, preset) {
     const base = { title: '', goal: 'محتوى', target_id: null, stage: 'فكرة', pillar: '', format: '', platforms: [], priority: 2, angle: '', research: '', refs: [], hook: '', scenes: [], cta: '', caption: '', hashtags: '', message: '', scheduled_at: null, published_url: '' };
     cur = id ? JSON.parse(JSON.stringify(IDEAS.find(i => i.id === id))) : Object.assign(base, preset || {});
@@ -124,8 +125,7 @@
       cur.scenes = $$('#scenes .srow').map(r => ({ shot: $('[data-f=shot]', r).value, voice: $('[data-f=voice]', r).value, onscreen: $('[data-f=onscreen]', r).value, secs: +$('[data-f=secs]', r).value || 0 })).filter(s => s.shot || s.voice || s.onscreen);
     } else if (step === 3) {
       cur.caption = v('caption'); cur.hashtags = v('hashtags');
-    } else if (step === 4) {
-      const d = v('when'); cur.scheduled_at = d ? new Date(d).toISOString() : null; cur.stage = v('stage'); cur.published_url = v('url').trim();
+      const d = v('date'), t = v('time') || '10:00'; cur.scheduled_at = d ? new Date(d + 'T' + t).toISOString() : null;
     }
   }
   function renderIdea() {
@@ -159,30 +159,27 @@
         <div class="row2"><button class="link" type="button" id="addscene">+ مشهد</button><small>المدة التقريبية: <b id="tsecs">${total}</b> ثانية</small></div></div>
       <div class="fld"><label for="ie-cta">الدعوة للتفاعل</label><input class="inp" id="ie-cta" value="${esc(i.cta)}" placeholder="مثال: احفظ المنشور وشاركه"></div>`;
     }
-    if (step === 3) body = `
+    if (step === 3) { const lw = toLocal(i.scheduled_at); body = `
       <div class="grid2"><div class="fld"><label for="ie-caption">الكابشن</label><textarea class="inp" id="ie-caption" rows="10" placeholder="النص اللي ينشر مع المحتوى">${esc(i.caption)}</textarea><div class="counts" id="counts"></div></div>
       <div class="fld"><label>معاينة</label><div class="cpv" id="pv"></div></div></div>
-      <div class="fld"><label for="ie-hashtags">الهاشتاقات</label><input class="inp" id="ie-hashtags" value="${esc(i.hashtags)}" placeholder="#قهوة_مختصة #مقاهي_الرياض"></div>`;
-    if (step === 4) body = `
-      <div class="grid2"><div class="fld"><label for="ie-when">موعد النشر أو التواصل</label><input class="inp" id="ie-when" type="datetime-local" value="${toLocal(i.scheduled_at)}"><small>يظهر في التقويم بهذا الموعد.</small></div>
-      <div class="fld"><label for="ie-stage">المرحلة</label><select class="inp" id="ie-stage">${STAGES.map(s => `<option${s === i.stage ? ' selected' : ''}>${s}</option>`).join('')}</select></div></div>
-      <div class="fld"><label for="ie-url">رابط المنشور بعد النشر</label><input class="inp" id="ie-url" dir="ltr" value="${esc(i.published_url)}" placeholder="https://"></div>
-      <div class="sum"><h3>ملخص الفكرة</h3><dl class="dl"><dt>الفكرة</dt><dd>${esc(i.title) || '—'}</dd><dt>الجهة</dt><dd>${esc(tName(i.target_id)) || '—'}</dd><dt>المنصات</dt><dd>${(i.platforms || []).map(p => PLAT[p][0]).join('، ') || '—'}</dd><dt>الشكل</dt><dd>${esc(i.format) || '—'}</dd><dt>المشاهد</dt><dd>${(i.scenes || []).length}</dd></dl><button class="link" type="button" id="cpyall">نسخ كل المحتوى (السكربت والكابشن)</button></div>`;
+      <div class="fld"><label for="ie-hashtags">الهاشتاقات</label><input class="inp" id="ie-hashtags" value="${esc(i.hashtags)}" placeholder="#قهوة_مختصة #مقاهي_الرياض"></div>
+      <div class="fld"><label for="ie-date">وقت النشر</label><div class="whenrow"><input class="inp" id="ie-date" type="date" dir="ltr" value="${lw.slice(0, 10)}" aria-label="اليوم"><input class="inp" id="ie-time" type="time" dir="ltr" value="${lw.slice(11, 16)}" aria-label="الساعة"><button class="link muted" type="button" id="ie-clr">بدون موعد</button></div><small>تظهر الفكرة في التقويم بهذا اليوم والساعة.</small></div>`; }
     el.innerHTML = `<div class="head"><div><button class="link muted" type="button" id="ieBack">← بنك الأفكار</button><h1>${esc(i.title) || 'فكرة جديدة'}</h1></div><div class="ract">${i.id ? '<button class="link danger" type="button" id="ieDel">حذف</button>' : ''}<button class="btn" type="button" id="ieSave">حفظ</button></div></div>
       <nav class="stepper" aria-label="خطوات الفكرة">${stepper}</nav>
-      <div class="ecard">${body}<div class="enav">${step > 0 ? '<button class="link muted" type="button" id="iePrev">السابق</button>' : '<span></span>'}${step < 4 ? `<button class="btn" type="button" id="ieNext">التالي: ${STEPS[step + 1]}</button>` : '<button class="btn" type="button" id="ieDone">حفظ وإغلاق</button>'}</div></div>`;
+      <div class="ecard">${body}<div class="enav">${step > 0 ? '<button class="link muted" type="button" id="iePrev">السابق</button>' : '<span></span>'}${step < LAST ? `<button class="btn" type="button" id="ieNext">التالي: ${STEPS[step + 1]}</button>` : '<button class="btn" type="button" id="ieDone">حفظ وإغلاق</button>'}</div></div>`;
     bindIdea();
   }
-  function doneStep(k) { const i = cur; return [i.title, i.research || (i.refs || []).length, i.hook || (i.scenes || []).length || i.message, i.caption, i.scheduled_at][k] ? true : false }
+  function doneStep(k) { const i = cur; return [i.title, i.research || (i.refs || []).length, i.hook || (i.scenes || []).length || i.message, i.caption || i.scheduled_at][k] ? true : false }
   const srow = (s, k) => `<div class="srow"><span class="n">${k + 1}</span><textarea class="inp" data-f="shot" rows="2" placeholder="وش نصوّر؟">${esc(s.shot || '')}</textarea><textarea class="inp" data-f="voice" rows="2" placeholder="وش ينقال؟">${esc(s.voice || '')}</textarea><textarea class="inp" data-f="onscreen" rows="2" placeholder="نص على الشاشة">${esc(s.onscreen || '')}</textarea><input class="inp" data-f="secs" type="number" min="0" max="120" value="${s.secs || ''}"><div class="sact"><button type="button" class="link muted" data-up aria-label="لفوق">↑</button><button type="button" class="link danger" data-rm aria-label="حذف">×</button></div></div>`;
   function bindIdea() {
     $('#ieBack').onclick = () => { collect(); window.__showView('ideas'); renderBank() };
     $$('.stepper button').forEach(b => b.onclick = () => { collect(); step = +b.dataset.k; renderIdea() });
-    const advanceStage = () => { const want = ['فكرة', 'بحث', 'سكربت', 'سكربت', 'جاهز'][step]; if (STAGES.indexOf(cur.stage) < STAGES.indexOf(want) && step < 4) cur.stage = want };
+    const advanceStage = () => { const want = ['فكرة', 'بحث', 'سكربت', 'سكربت'][step]; if (want && STAGES.indexOf(cur.stage) < STAGES.indexOf(want)) cur.stage = want };
     $('#ieNext') && ($('#ieNext').onclick = async () => { collect(); if (step === 0 && !cur.title) { toast('اكتب الفكرة أولًا'); return } step++; advanceStage(); await persist(true); renderIdea() });
     $('#iePrev') && ($('#iePrev').onclick = () => { collect(); step--; renderIdea() });
     $('#ieSave').onclick = async () => { collect(); if (await persist()) renderIdea() };
-    $('#ieDone') && ($('#ieDone').onclick = async () => { collect(); if (await persist()) { window.__showView('ideas'); renderBank() } });
+    $('#ie-clr') && ($('#ie-clr').onclick = () => { $('#ie-date').value = ''; $('#ie-time').value = '' });
+    $('#ieDone') && ($('#ieDone').onclick = async () => { collect(); if (cur.caption && cur.scheduled_at && STAGES.indexOf(cur.stage) < STAGES.indexOf('جاهز')) cur.stage = 'جاهز'; if (await persist()) { window.__showView('ideas'); renderBank() } });
     $('#ieDel') && ($('#ieDel').onclick = async () => { if (!await ask(`حذف الفكرة «${cur.title}»؟`)) return; await sb.from('ideas').delete().eq('id', cur.id); IDEAS = IDEAS.filter(x => x.id !== cur.id); window.__showView('ideas'); renderBank() });
     $('#ie-newt') && ($('#ie-newt').onclick = async () => { const n = prompt('اسم الجهة (مقهى، شركة، محمصة…)'); if (!n || !n.trim()) return; const { data, error } = await sb.from('targets').insert({ name: n.trim() }).select('*').single(); if (error) { toast('تعذّرت الإضافة: ' + error.message); return } TARGETS.push(data); collect(); cur.target_id = data.id; renderIdea() });
     $('#addref') && ($('#addref').onclick = () => { $('#refs').insertAdjacentHTML('beforeend', '<div class="ref"><input class="inp" dir="ltr" placeholder="https://"><button class="link danger" type="button" aria-label="حذف">×</button></div>'); bindRefs() });

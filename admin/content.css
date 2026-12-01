@@ -115,3 +115,6 @@
 .dn{flex-direction:column;gap:0}.dn em{display:block}
 .addd{opacity:1;position:static;justify-self:end;grid-column:2}
 }
+.whenrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.whenrow .inp{width:auto;flex:0 1 200px}
+.whenrow #ie-time{flex-basis:140px}

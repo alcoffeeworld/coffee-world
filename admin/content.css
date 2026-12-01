@@ -174,3 +174,15 @@
 .ib svg{width:16px;height:16px}
 .ib:hover{background:#f1ece0;color:var(--forest)}.ib.danger:hover{color:var(--cherry)}
 @media (max-width:760px){.socadd{grid-template-columns:minmax(0,1fr) auto}.socadd .dd{grid-column:1/-1}}
+/* reference links: name + url, compact list */
+.refadd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto auto;gap:10px;align-items:center}
+.reflist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.reflist:empty{display:none}
+.reflist li{display:flex;align-items:center;gap:8px;border:1px solid #e3dccb;border-radius:8px;background:#fff;padding:6px;padding-inline-start:12px;min-width:0}
+.reflist li.on{border-color:var(--forest);background:#eef1e6}
+.reflist i{display:flex;color:var(--forest);flex:none}.reflist i svg{width:18px;height:18px}
+.reflist a{flex:1;min-width:0;display:grid;text-decoration:none;color:var(--ink);line-height:1.45}
+.reflist a b{font-weight:600;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reflist a small{color:var(--muted);font-size:.76rem;text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reflist a:hover b{color:var(--forest)}
+@media (max-width:760px){.refadd{grid-template-columns:minmax(0,1fr) auto}.refadd #rf-name{grid-column:1/-1}}

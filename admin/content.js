@@ -157,7 +157,7 @@
     if (step === 0) {
       Object.assign(cur, { title: v('title').trim(), goal: $('[name=ie-goal]:checked').value, target_id: v('target') || null, pillar: v('pillar'), format: v('format'), priority: +v('priority'), angle: v('angle'), platforms: $$('[name=ie-plat]:checked').map(x => x.value) });
     } else if (step === 1) {
-      cur.research = v('research'); cur.refs = $$('.ref input').map(i => i.value.trim()).filter(Boolean);
+      cur.research = v('research'); if ($('#rf-url') && $('#rf-url').value.trim()) addRef();
     } else if (step === 2) {
       cur.hook = v('hook') ?? cur.hook; cur.cta = v('cta') ?? cur.cta; if ($('#ie-message')) cur.message = v('message');
       cur.scenes = $$('#scenes .srow').map(r => ({ shot: $('[data-f=shot]', r).value, voice: $('[data-f=voice]', r).value, onscreen: $('[data-f=onscreen]', r).value, secs: +$('[data-f=secs]', r).value || 0 })).filter(s => s.shot || s.voice || s.onscreen);
@@ -185,7 +185,9 @@
     if (step === 1) body = `
       ${tgt ? `<div class="tcard">${logo(tgt, 'tlogo')}<b>${esc(tgt.name)}</b><span>${esc([tgt.kind, tgt.city, tgt.country].filter(Boolean).join(' · '))}</span><span class="lics">${linkIcons(tgt)}</span>${tgt.notes ? `<p>${esc(tgt.notes)}</p>` : ''}</div>` : ''}
       <div class="fld"><label for="ie-research">التفاصيل والمعلومات</label><textarea class="inp" id="ie-research" rows="12" placeholder="اكتب كل اللي تعرفه عن الفكرة: معلومات عن الجهة، أرقام، أسماء المنتجات، أشخاص نصورهم، ملاحظات من الزيارة…">${esc(i.research)}</textarea><small>ابدأ كل نقطة بسطر جديد. تقدر ترجع وتضيف في أي وقت.</small></div>
-      <div class="fld"><label>روابط ومراجع</label><div id="refs">${(i.refs.length ? i.refs : ['']).map(r => `<div class="ref"><input class="inp" dir="ltr" value="${esc(r)}" placeholder="https://"><button class="link danger" type="button" aria-label="حذف">×</button></div>`).join('')}</div><button class="link" type="button" id="addref">+ رابط</button></div>`;
+      <div class="fld"><label for="rf-name">روابط ومراجع</label>
+        <div class="refadd"><input class="inp" id="rf-name" placeholder="اسم الرابط"><input class="inp" id="rf-url" dir="ltr" placeholder="https://"><button class="btn sm" type="button" id="rfadd">إضافة</button><button class="link muted" type="button" id="rfcan" hidden>إلغاء</button></div>
+        <ul class="reflist" id="reflist"></ul></div>`;
     if (step === 2) {
       const total = (i.scenes || []).reduce((a, s) => a + (+s.secs || 0), 0);
       body = `<div class="tpl"><span>ابدأ من قالب:</span>${Object.keys(TEMPLATES).map(k => `<button class="link" type="button" data-t="${k}">${k}</button>`).join('')}</div>
@@ -220,8 +222,11 @@
     $('#ieDone') && ($('#ieDone').onclick = async () => { collect(); if (cur.caption && cur.scheduled_at && STAGES.indexOf(cur.stage) < STAGES.indexOf('جاهز')) cur.stage = 'جاهز'; if (await persist()) { window.__showView('ideas'); renderBank() } });
     $('#ieDel') && ($('#ieDel').onclick = async () => { if (!await ask(`حذف الفكرة «${cur.title}»؟`)) return; await sb.from('ideas').delete().eq('id', cur.id); IDEAS = IDEAS.filter(x => x.id !== cur.id); window.__showView('ideas'); renderBank() });
     $('#ie-newt') && ($('#ie-newt').onclick = () => { collect(); backTo = { idea: cur, step }; window.__showView('targets'); renderTargets(); tedit = {}; tform() });
-    $('#addref') && ($('#addref').onclick = () => { $('#refs').insertAdjacentHTML('beforeend', '<div class="ref"><input class="inp" dir="ltr" placeholder="https://"><button class="link danger" type="button" aria-label="حذف">×</button></div>'); bindRefs() });
-    bindRefs();
+    if ($('#reflist')) {
+      refEdit = -1; drawRefs();
+      $('#rfadd').onclick = addRef; $('#rfcan').onclick = () => { refEdit = -1; resetRef(); drawRefs() };
+      ['#rf-name', '#rf-url'].forEach(s => $(s).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addRef() } });
+    }
     const recount = () => { const t = $$('[data-f=secs]').reduce((a, i) => a + (+i.value || 0), 0); if ($('#tsecs')) $('#tsecs').textContent = t };
     const bindScenes = () => { $$('#scenes .srow').forEach((r, k) => { $('.n', r).textContent = k + 1; $('[data-rm]', r).onclick = () => { r.remove(); bindScenes(); recount() }; $('[data-up]', r).onclick = () => { const p = r.previousElementSibling; if (p) { r.parentNode.insertBefore(r, p); bindScenes() } }; $('[data-f=secs]', r).oninput = recount }) };
     if ($('#scenes')) { bindScenes(); $('#addscene').onclick = () => { $('#scenes').insertAdjacentHTML('beforeend', srow({}, $$('#scenes .srow').length)); bindScenes() } }
@@ -235,7 +240,30 @@
     if ($('#ie-caption')) { const upd = () => { const t = $('#ie-caption').value + ($('#ie-hashtags').value ? '\n\n' + $('#ie-hashtags').value : ''); const ps = (cur.platforms || []).filter(p => LIMIT[p]); $('#counts').innerHTML = (ps.length ? ps : ['instagram']).map(p => `<span class="${t.length > LIMIT[p] ? 'over' : ''}"><i style="color:${PLAT[p][1]}">${ICON[p]}</i>${t.length} / ${LIMIT[p]}</span>`).join(''); $('#pv').innerHTML = `<div class="pvh"><img src="../assets/coffee/beans/roasted-bean-34.svg" alt=""><b>alcoffeeworld</b></div><p>${esc(t) || '<span class="meta">اكتب الكابشن لتشوف المعاينة</span>'}</p>` }; $('#ie-caption').oninput = upd; $('#ie-hashtags').oninput = upd; upd() }
     $('#cpyall') && ($('#cpyall').onclick = () => copy(fullText(cur)));
   }
-  function bindRefs() { $$('.ref button').forEach(b => b.onclick = () => { b.parentNode.remove() }) }
+  /* reference links: stored as text[]; each item is JSON {name,url} (older items are plain URLs) */
+  let refEdit = -1;
+  const refOf = x => { if (typeof x === 'string' && x.charAt(0) === '{') { try { const o = JSON.parse(x); return { name: o.name || '', url: o.url || '' } } catch (e) { } } return { name: '', url: String(x || '') } };
+  const host = u => { try { return decodeURI(new URL(/^https?:/i.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, '')) } catch (e) { return u } };
+  const hrefOf = u => /^https?:\/\//i.test(u) ? u : 'https://' + u;
+  const LINK_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
+  const EDIT_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
+  const DEL_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const COPY_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg>';
+  function resetRef() { $('#rf-name').value = ''; $('#rf-url').value = ''; $('#rfadd').textContent = 'إضافة'; $('#rfcan').hidden = true }
+  function addRef() {
+    const url = $('#rf-url').value.trim(), name = $('#rf-name').value.trim();
+    if (!url) { $('#rf-url').focus(); return }
+    const item = JSON.stringify({ name: name || host(url), url });
+    cur.refs = (cur.refs || []).slice(); if (refEdit >= 0) cur.refs[refEdit] = item; else cur.refs.push(item);
+    refEdit = -1; resetRef(); drawRefs(); $('#rf-name').focus();
+  }
+  function drawRefs() {
+    const L = $('#reflist'); if (!L) return;
+    L.innerHTML = (cur.refs || []).map((x, k) => { const r = refOf(x); return `<li${k === refEdit ? ' class="on"' : ''}><i>${LINK_I}</i><a href="${esc(hrefOf(r.url))}" target="_blank" rel="noopener"><b>${esc(r.name || host(r.url))}</b><small dir="ltr">${esc(host(r.url))}</small></a><button type="button" class="ib" data-rc="${k}" title="نسخ الرابط" aria-label="نسخ الرابط">${COPY_I}</button><button type="button" class="ib" data-re="${k}" title="تعديل" aria-label="تعديل">${EDIT_I}</button><button type="button" class="ib danger" data-rx="${k}" title="حذف" aria-label="حذف">${DEL_I}</button></li>` }).join('');
+    $$('[data-rc]', L).forEach(b => b.onclick = () => copy(refOf(cur.refs[+b.dataset.rc]).url));
+    $$('[data-re]', L).forEach(b => b.onclick = () => { refEdit = +b.dataset.re; const r = refOf(cur.refs[refEdit]); $('#rf-name').value = r.name; $('#rf-url').value = r.url; $('#rfadd').textContent = 'حفظ'; $('#rfcan').hidden = false; drawRefs(); $('#rf-name').focus() });
+    $$('[data-rx]', L).forEach(b => b.onclick = () => { const k = +b.dataset.rx; cur.refs = cur.refs.filter((_, j) => j !== k); if (refEdit === k) { refEdit = -1; resetRef() } else if (refEdit > k) refEdit--; drawRefs() });
+  }
   function fullText(i) {
     const sc = (i.scenes || []).map((s, k) => `${k + 1}. ${s.shot}${s.voice ? '\n   الكلام: ' + s.voice : ''}${s.onscreen ? '\n   على الشاشة: ' + s.onscreen : ''}${s.secs ? ' (' + s.secs + ' ث)' : ''}`).join('\n');
     return [`الفكرة: ${i.title}`, i.target_id ? `الجهة: ${tName(i.target_id)}` : '', i.hook ? `\nالافتتاحية: ${i.hook}` : '', sc ? `\nالمشاهد:\n${sc}` : '', i.cta ? `\nالدعوة للتفاعل: ${i.cta}` : '', i.message ? `\nرسالة التواصل:\n${i.message}` : '', i.caption ? `\nالكابشن:\n${i.caption}` : '', i.hashtags ? `\n${i.hashtags}` : ''].filter(Boolean).join('\n');

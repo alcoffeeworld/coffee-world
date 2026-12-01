@@ -1379,9 +1379,34 @@ if(window.ScrollTrigger){ScrollTrigger.sort();ScrollTrigger.refresh();addEventLi
     const btn=f.querySelector('[type=submit]');btn.disabled=true;const old=btn.innerHTML;btn.textContent='جارٍ الإرسال…';
     const jobs=[];
     if(NA.ready)jobs.push(NA.client.from('messages').insert(row).then(r=>{if(r.error)throw r.error}));
-    if(cfg.web3formsKey){const L={kind:'نوع التوريد',item:'المنتج',qty:'الكمية',avail:'الكمية المتاحة',unit:'الوحدة',dest:'التسليم',market:'السوق المستهدف',cafe:'المقهى',city:'المدينة',url:'الحساب',goal:'الهدف'};
-      const body={access_key:cfg.web3formsKey,subject:'استفسار جديد من موقع عالم القهوة: '+({supply:'طلب توريد',export:'عرض للتصدير',content:'محتوى لمقهى'}[p]),from_name:'موقع عالم القهوة','الاسم':row.name,'وسيلة التواصل':via,'التواصل':row.contact,'ملاحظات':row.notes||''};
-      Object.entries(details).forEach(([k,v])=>{if(v)body[L[k]]=v});if(via==='email')body.replyto=row.contact;
+    if(cfg.web3formsKey){
+      /* a tidy, ordered email: Arabic labels and values, units joined, empty fields skipped */
+      const PUR={supply:'طلب توريد',export:'عرض محصول أو منتج للتصدير',content:'محتوى لمقهى'};
+      const KIND={crops:'محاصيل البن',products:'منتجات المقاهي'};
+      const VIA={email:'البريد الإلكتروني',phone:'اتصال هاتفي',whatsapp:'واتساب'};
+      const withUnit=v=>v?(details.unit?v+' '+details.unit:v):'';
+      const when=new Date().toLocaleString('ar-EG-u-nu-latn',{dateStyle:'long',timeStyle:'short'});
+      const lines=[
+        ['☕ نوع الطلب',PUR[p]],
+        ['👤 الاسم',row.name],
+        ['📩 وسيلة التواصل المفضّلة',VIA[via]||via],
+        [via==='email'?'✉️ البريد الإلكتروني':'📞 رقم الهاتف',row.contact],
+        ['📦 نوع التوريد',KIND[details.kind]||''],
+        ['🌱 المحصول أو المنتج',details.item],
+        ['⚖️ الكمية المطلوبة',withUnit(details.qty)],
+        ['⚖️ الكمية المتاحة',withUnit(details.avail)],
+        ['📍 بلد ومدينة التسليم',details.dest],
+        ['🌍 السوق المستهدف',details.market],
+        ['🏠 اسم المقهى',details.cafe],
+        ['📍 المدينة',details.city],
+        ['🔗 حساب المقهى',details.url],
+        ['🎯 الهدف من المحتوى',details.goal],
+        ['📝 ملاحظات',row.notes||''],
+        ['🕒 وقت الإرسال',when]
+      ];
+      const body={access_key:cfg.web3formsKey,subject:`☕ ${PUR[p]} جديد من ${row.name} | عالم القهوة`,from_name:'عالم القهوة'};
+      lines.forEach(([k,v])=>{if(v)body[k]=v});
+      if(via==='email')body.replyto=row.contact;
       jobs.push(fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)}).then(r=>r.json()).then(j=>{if(!j.success)throw new Error(j.message||'web3forms')}))}
     Promise.allSettled(jobs).then(rs=>{
       btn.disabled=false;btn.innerHTML=old;

@@ -70,6 +70,17 @@
   const toLocal = s => { if (!s) return ''; const x = new Date(s); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16) };
   const dots = ps => (ps || []).map(p => PLAT[p] ? `<i class="pd" style="color:${PLAT[p][1]}" title="${PLAT[p][0]}">${ICON[p]}</i>` : '').join('');
 
+  /* Organisation extras (email, WhatsApp, logo, socials) live in their own columns once
+     005_target_links.sql has run; until then they are kept as JSON in the private `contact` field. */
+  let COLS = true;
+  function unpack(t) {
+    if (!('socials' in t)) COLS = false;
+    if (typeof t.contact === 'string' && t.contact.charAt(0) === '{') {
+      try { const x = JSON.parse(t.contact); ['email', 'whatsapp', 'logo_url'].forEach(k => { if (!t[k] && x[k]) t[k] = x[k] }); if (x.socials && !(t.socials && Object.keys(t.socials).length)) t.socials = x.socials } catch (e) { }
+      t.contact = '';
+    }
+    return t;
+  }
   async function load() {
     const [t, i, m] = await Promise.all([
       sb.from('targets').select('*').order('name'),
@@ -77,7 +88,7 @@
       sb.from('data_meta').select('value').eq('key', 'content_plan').maybeSingle()
     ]);
     if (t.error || i.error) { READY = false; ERR = (t.error || i.error).message; return }
-    READY = true; TARGETS = t.data; IDEAS = i.data; PLAN = (m.data && m.data.value) || { instagram: 3, tiktok: 3, linkedin: 2, x: 4, outreach: 5 };
+    READY = true; TARGETS = t.data.map(unpack); IDEAS = i.data; PLAN = (m.data && m.data.value) || { instagram: 3, tiktok: 3, linkedin: 2, x: 4, outreach: 5 };
   }
   const missing = el => { el.innerHTML = `<p class="msg bad">جداول بنك الأفكار غير موجودة بعد. شغّل ملف <b>004_content.sql</b> في Supabase.${ERR ? '<br><small>' + esc(ERR) + '</small>' : ''}</p>` };
 
@@ -374,11 +385,11 @@
       const base = { name: $('#tf-name').value.trim(), kind: $('#tf-kind').value, status: $('#tf-status').value, city: $('#tf-city').value.trim(), country: $('#tf-country').value.trim(), website: $('#tf-web').value.trim(), instagram: socials.instagram || '', contact: email || whatsapp, notes: $('#tf-notes').value.trim() };
       if (!base.name) { toast('اكتب اسم الجهة'); return }
       const run = v => t.id ? sb.from('targets').update(v).eq('id', t.id).select('*').single() : sb.from('targets').insert(v).select('*').single();
-      let { data, error } = await run(Object.assign({}, base, { email, whatsapp, logo_url: logoUrl, socials }));
-      if (error && /column|schema cache/i.test(error.message || '')) {
-        ({ data, error } = await run(base));
-        if (!error) toast('انحفظت الجهة بدون اللوقو والسوشال: شغّل ملف 005_target_links.sql في Supabase');
-      }
+      const extra = { email, whatsapp, logo_url: logoUrl, socials };
+      const packed = () => run(Object.assign({}, base, { contact: JSON.stringify(extra) }));
+      let { data, error } = COLS ? await run(Object.assign({}, base, extra)) : await packed();
+      if (error && COLS && /column|schema cache/i.test(error.message || '')) { COLS = false; ({ data, error } = await packed()) }
+      if (!error) data = unpack(data);
       if (error) { toast('تعذّر الحفظ: ' + error.message); return }
       const k = TARGETS.findIndex(x => x.id === data.id); if (k >= 0) TARGETS[k] = data; else TARGETS.push(data);
       tedit = null; toast('حُفظت الجهة'); if (backTo && !t.id) { backToIdea(data.id); return } renderTargets();

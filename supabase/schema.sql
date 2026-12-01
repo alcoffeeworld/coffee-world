@@ -79,6 +79,14 @@ create policy "news images: admins update" on storage.objects for update to auth
 drop policy if exists "news images: admins delete" on storage.objects;
 create policy "news images: admins delete" on storage.objects for delete to authenticated using (bucket_id = 'news' and public.is_admin());
 
+-- Table access for the website (newer Supabase projects don't grant this automatically)
+grant usage on schema public to anon, authenticated;
+grant select on public.news to anon, authenticated;
+grant insert, update, delete on public.news to authenticated;
+grant insert on public.messages to anon, authenticated;
+grant select, update, delete on public.messages to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
 -- The admin account (CHANGE THIS EMAIL, lowercase)
 insert into public.admins (email) values ('alcoffeeworld@gmail.com') on conflict do nothing;
 

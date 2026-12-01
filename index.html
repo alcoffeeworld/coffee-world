@@ -1075,7 +1075,7 @@ if(G&&window.ScrollTrigger&&!reduce){
 
 /* contact still life: pieces gather across the length of the form */
 if(G&&window.ScrollTrigger&&!reduce){
-  $$('.still .sp').forEach(el=>G.fromTo(el,{x:+el.dataset.sx,y:+el.dataset.sy,rotation:+el.dataset.r,scale:.6,opacity:0},{x:0,y:0,rotation:0,scale:1,opacity:1,ease:'power1.in',scrollTrigger:{trigger:'#contact',start:'top 55%',end:'bottom bottom',scrub:.6}}));
+  $$('.still .sp').forEach(el=>G.fromTo(el,{x:+el.dataset.sx,y:+el.dataset.sy,rotation:+el.dataset.r,scale:.6,opacity:0},{x:0,y:0,rotation:0,scale:1,opacity:1,ease:'power2.out',scrollTrigger:{trigger:'#contact',start:'top 95%',end:'top 20%',scrub:.5}}));
 }
 
 /* cafe cup: every step is a layer */

@@ -43,9 +43,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .page-head{padding-block:clamp(32px,5vw,64px) clamp(18px,2.4vw,28px);display:grid;gap:10px;max-width:760px}
 .page-head h1{font-size:clamp(2rem,1.4rem + 2vw,3.1rem);color:var(--forest);line-height:1.2}
 .page-head p{color:var(--muted);font-size:1.05rem}
-.ftr{border-top:1px solid var(--line);padding-block:26px;margin-top:clamp(40px,6vw,80px)}
+.ftr{background:var(--forest);color:var(--cream);padding-block:28px;margin-top:clamp(40px,6vw,80px)}
+.ftr .brand{color:var(--cream)}
 .ftr .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
-.ftr small{color:var(--muted)}
+.ftr small{color:#f5f2e9a6}
 .skel{background:linear-gradient(90deg,#ece5d6,#f4efe4,#ece5d6);background-size:200% 100%;animation:sk 1.4s infinite;border-radius:6px}
 @keyframes sk{to{background-position:-200% 0}}
 @media (max-width:680px){.hdr nav{display:none}}

@@ -612,6 +612,11 @@ legend{font-weight:600;color:var(--forest);margin-bottom:10px;padding:0}
 .cl .cw i{width:auto;height:auto;background:none!important;border-radius:0;color:var(--muted)}
 .cl.on .cw i{color:var(--cherry)}
 
+/* contact purpose: three short words in one row */
+.pps{grid-template-columns:repeat(3,max-content)!important;gap:0 28px}
+.pp b{font-size:1rem}
+.hero .copy p{margin-bottom:0}
+
 </style>
 
 <header class="hdr" id="hdr"><span class="prog" id="prog"></span>
@@ -637,11 +642,6 @@ legend{font-weight:600;color:var(--forest);margin-bottom:10px;padding:0}
     <div class="copy">
       <h1 class="rv-h"><span>عالم القهوة،</span><span>من المحصول إلى المقهى</span></h1>
       <p class="rv-h">نشارك قصص القهوة وأسواقها، ونعمل في استيراد وتصدير محاصيل البن ومنتجات المقاهي، ونصنع محتوى يقرّب الناس من تجربة كل مقهى.</p>
-      <div class="ctas rv-h">
-        <a class="btn" href="#world">استكشف عالم القهوة <span class="arr">←</span></a>
-        <a class="btn ghost" href="#trade">تحدث معنا عن التوريد</a>
-        <a class="btn ghost" href="#cafe">خلّنا نحكي قصة مقهاك</a>
-      </div>
     </div>
     <div>
       <div class="stage" aria-label="تحضير كوب قهوة من الثمرة إلى الكوب">
@@ -931,9 +931,9 @@ legend{font-weight:600;color:var(--forest);margin-bottom:10px;padding:0}
       <fieldset>
         <legend>الغرض من التواصل</legend>
         <div class="pps">
-          <label class="pp"><input type="radio" name="purpose" value="supply" id="p-supply" checked><b>أبحث عن توريد</b><span>محاصيل البن أو منتجات المقاهي</span></label>
-          <label class="pp"><input type="radio" name="purpose" value="export" id="p-export"><b>عندي محصول أو منتج للتصدير</b><span>للمزارع والمورد والعلامة</span></label>
-          <label class="pp"><input type="radio" name="purpose" value="content" id="p-content"><b>أحتاج محتوى لمقهاي</b><span>قصص وفيديوهات للمقهى</span></label>
+          <label class="pp"><input type="radio" name="purpose" value="supply" id="p-supply" checked><b>توريد</b></label>
+          <label class="pp"><input type="radio" name="purpose" value="export" id="p-export"><b>تصدير</b></label>
+          <label class="pp"><input type="radio" name="purpose" value="content" id="p-content"><b>محتوى لمقهى</b></label>
         </div>
       </fieldset>
       <fieldset data-for="supply">
@@ -993,7 +993,7 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
 menu.addEventListener('click',()=>{const o=hdr.classList.toggle('open');menu.setAttribute('aria-expanded',o);menu.setAttribute('aria-label',o?'إغلاق القائمة':'فتح القائمة')});
 $$('.nav a').forEach(a=>a.addEventListener('click',()=>{hdr.classList.remove('open');menu.setAttribute('aria-expanded','false')}));
 
-/* news: latest 5 from the dashboard (sample stories until the database is connected) */
+/* news: latest 4 from the dashboard (sample stories until the database is connected) */
 {
   const NA=window.NewsAPI,list=$('#list');let stories=[],items=[],cur=-1;
   const href=s=>'article.html?id='+encodeURIComponent(s.id);
@@ -1019,8 +1019,8 @@ $$('.nav a').forEach(a=>a.addEventListener('click',()=>{hdr.classList.remove('op
     show(0,false);
     if(window.ScrollTrigger)ScrollTrigger.refresh();
   }
-  render(NA.SAMPLE.slice(0,5));
-  if(NA.ready)NA.latest(5).then(render).catch(()=>{});
+  render(NA.SAMPLE.slice(0,4));
+  if(NA.ready)NA.latest(4).then(render).catch(()=>{});
 }
 
 /* numbers */

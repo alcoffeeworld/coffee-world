@@ -22,17 +22,37 @@ textarea.inp{resize:vertical;line-height:1.85}
 .login{min-height:100vh;display:grid;place-items:center;padding:20px}
 .lbox{width:min(100%,400px);display:grid;gap:16px}
 .lbox h1{font-size:1.6rem;color:var(--forest)}
-/* shell */
-.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--cream) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:clamp(16px,3vw,40px);height:60px}
-.top .tabs{border:0;height:100%;align-items:stretch}
-.top .tabs button{display:flex;align-items:center;gap:6px;padding:0}
-.top .who{margin-inline-start:auto;display:flex;align-items:center;gap:18px;font-size:.85rem;color:var(--muted)}
-.count{font-size:.75rem;color:var(--cherry);font-weight:700}
-.main{padding-block:clamp(22px,3.5vw,40px) 60px}
+/* shell: green sidebar + light work area */
+body{background:#efeadf}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--forest);color:var(--cream);padding:24px 16px;display:flex;flex-direction:column;gap:6px}
+.side .brand{color:var(--cream);padding-inline:10px}
+.side .sub{font-size:.8rem;color:#f5f2e980;padding-inline:10px;margin:2px 0 22px}
+.snav{display:grid;gap:4px}
+.snav button,.snav a{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border:0;background:none;color:#f5f2e9b3;padding:11px 12px;border-radius:8px;cursor:pointer;text-decoration:none;font-size:.95rem;transition:background .2s,color .2s}
+.snav svg{width:19px;height:19px;flex:none}
+.snav button:hover,.snav a:hover{background:#ffffff12;color:var(--cream)}
+.snav button.on{background:#ffffff1c;color:var(--cream);font-weight:600;box-shadow:inset -3px 0 0 var(--agri)}
+.count{margin-inline-start:auto;font-size:.75rem;background:var(--cherry);color:#fff;border-radius:4px;padding:0 6px;font-weight:700}
+.count:empty{display:none}
+.side .foot{margin-top:auto;display:grid;gap:8px;padding:14px 10px 0;border-top:1px solid #f5f2e91f;font-size:.8rem;color:#f5f2e980;overflow-wrap:anywhere}
+.side .foot button{border:0;background:none;color:var(--cream);text-align:start;padding:0;cursor:pointer;font-size:.9rem}
+.side .foot button:hover{color:var(--sand)}
+.main{padding:clamp(22px,3.5vw,40px) clamp(18px,3vw,44px) 60px;max-width:1240px;width:100%}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:10px 14px;gap:8px;z-index:30}.side .sub,.side .foot span{display:none}.snav{display:flex;gap:2px}.snav button,.snav a{padding:8px 10px;font-size:.85rem}.snav a{display:none}.side .foot{margin:0 auto 0 0;border:0;padding:0}}
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
 .head h1{font-size:clamp(1.5rem,1.2rem + 1vw,2rem);color:var(--forest)}
 .head p{color:var(--muted);font-size:.92rem}
+/* white work cards */
+.tblw,.mlist,.cats,.ed>.col{background:var(--paper);border:1px solid #e3dccb;border-radius:12px}
+.tblw{padding:4px 18px 8px}
+.mlist{padding:0 18px}
+.cats{padding:16px 20px;margin-bottom:18px;border-bottom:1px solid #e3dccb}
+.ed>.col{padding:20px}
+.mrow.unread::before{inset-inline-start:-18px}
+.mdet{background:#f8f4ea;margin-inline:-18px;padding-inline:22px}
+.mrow:hover,.mrow[aria-expanded=true]{background:#f8f4ea;margin-inline:-18px;padding-inline:22px;width:calc(100% + 36px)}
+#nfilter,#mfilter{border-bottom:0;margin-bottom:12px!important}
 /* news table */
 .tbl{width:100%;border-collapse:collapse;font-size:.93rem}
 .tblw{overflow-x:auto}
@@ -50,11 +70,11 @@ textarea.inp{resize:vertical;line-height:1.85}
 /* editor */
 .ed{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
 .col{display:grid;gap:18px;align-content:start}
-.side{position:sticky;top:84px}
+.eside{position:sticky;top:24px}
 .sect{display:grid;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line)}
 .sect:last-child{border-bottom:0}
 .sect h2{font-size:.95rem;color:var(--forest)}
-.cats{display:grid;gap:12px;padding:14px 0 18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.cats{display:grid;gap:12px}
 .cats .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
 .ctok{display:inline-flex;align-items:center;gap:8px;font-size:.93rem;color:var(--roast);padding-bottom:3px;border-bottom:1px solid var(--line2)}
 .ctok button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:1rem;line-height:1;padding:0}
@@ -108,8 +128,8 @@ textarea.inp{resize:vertical;line-height:1.85}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--forest);color:var(--cream);padding:10px 18px;border-radius:6px;z-index:99;box-shadow:0 10px 30px -10px #0007}
 .confirm{position:fixed;inset:0;background:#1e1a1688;display:grid;place-items:center;z-index:98;padding:20px}
 .confirm>div{background:var(--paper);border-radius:10px;padding:22px;max-width:380px;display:grid;gap:16px}
-@media (max-width:900px){.ed{grid-template-columns:minmax(0,1fr)}.side{position:static}.mdet{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:640px){.top .who span{display:none}.mrow{grid-template-columns:minmax(0,1fr) auto}.mrow .pv{grid-column:1/-1;grid-row:2}}
+@media (max-width:900px){.ed{grid-template-columns:minmax(0,1fr)}.eside{position:static}.mdet{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.mrow{grid-template-columns:minmax(0,1fr) auto}.mrow .pv{grid-column:1/-1;grid-row:2}}
 </style>
 </head>
 <body>
@@ -126,16 +146,21 @@ textarea.inp{resize:vertical;line-height:1.85}
   </form>
 </div>
 
-<div id="app" hidden>
-  <header class="top"><div class="wrap">
+<div id="app" class="app" hidden>
+  <aside class="side">
     <a class="brand" href="../index.html" target="_blank"><img src="../assets/coffee/beans/roasted-bean-34.svg" alt="">عالم القهوة</a>
-    <nav class="tabs" aria-label="أقسام لوحة التحكم"><button type="button" class="on" data-v="news">الأخبار</button><button type="button" data-v="messages">الرسائل <span class="count" id="unread"></span></button></nav>
-    <div class="who"><span id="who"></span><a class="link muted" href="../news.html" target="_blank">عرض الموقع</a><button class="link muted" type="button" id="logout">خروج</button></div>
-  </div></header>
+    <p class="sub">لوحة التحكم</p>
+    <nav class="snav" aria-label="أقسام لوحة التحكم">
+      <button type="button" class="on" data-v="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 17h3"/></svg>الأخبار والقصص</button>
+      <button type="button" data-v="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>رسائل التواصل <span class="count" id="unread"></span></button>
+      <a href="../news.html" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>عرض الموقع</a>
+    </nav>
+    <div class="foot"><span id="who"></span><button type="button" id="logout">تسجيل الخروج</button></div>
+  </aside>
 
-  <main class="main wrap">
+  <main class="main">
     <section id="v-news">
-      <div class="head"><div><h1>الأخبار والقصص</h1><p>الصفحة الرئيسية تعرض آخر 5 أخبار منشورة، وصفحة الأخبار تعرضها كلها.</p></div><button class="btn" type="button" id="newBtn">خبر جديد</button></div>
+      <div class="head"><div><h1>الأخبار والقصص</h1><p>الصفحة الرئيسية تعرض آخر 4 أخبار منشورة، وصفحة الأخبار تعرضها كلها.</p></div><button class="btn" type="button" id="newBtn">خبر جديد</button></div>
       <div class="tabs" id="nfilter" style="margin-bottom:6px"><button type="button" class="on" data-f="all">الكل</button><button type="button" data-f="pub">منشور</button><button type="button" data-f="draft">مسودات</button><button type="button" data-f="sch">مجدول</button></div>
       <div class="tblw"><table class="tbl"><thead><tr><th>الخبر</th><th>التصنيف</th><th>الحالة</th><th>تاريخ النشر</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">نحمّل…</td></tr></tbody></table></div>
     </section>
@@ -161,7 +186,7 @@ textarea.inp{resize:vertical;line-height:1.85}
             </div>
           </div>
         </div>
-        <div class="col side">
+        <div class="col eside">
           <div class="sect"><h2>النشر</h2>
             <div class="radio"><label><input type="radio" name="st" value="published" checked>منشور</label><label><input type="radio" name="st" value="draft">مسودة</label></div>
             <div class="fld"><label for="f-date">تاريخ ووقت النشر</label><input class="inp" id="f-date" type="datetime-local"><small>تاريخ مستقبلي يعني نشرًا مجدولًا.</small></div>
@@ -206,7 +231,7 @@ const ago=d=>{const s=(Date.now()-new Date(d))/1000;if(s<3600)return`قبل ${Ma
 
 if(!sb){$('#setup').hidden=false}
 else{
-  const show=v=>{['news','edit','messages'].forEach(k=>$('#v-'+k).hidden=k!==v);$$('.top [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===(v==='edit'?'news':v)));scrollTo(0,0)};
+  const show=v=>{['news','edit','messages'].forEach(k=>$('#v-'+k).hidden=k!==v);$$('.snav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===(v==='edit'?'news':v)));scrollTo(0,0)};
   async function boot(){
     const {data:{session}}=await sb.auth.getSession();
     if(!session){$('#login').hidden=false;$('#app').hidden=true;return}
@@ -219,7 +244,7 @@ else{
     const {error}=await sb.auth.signInWithPassword({email:$('#lemail').value.trim(),password:$('#lpass').value});
     b.disabled=false;if(error){$('#lmsg').innerHTML='<p class="msg bad">البريد أو كلمة المرور غير صحيحة.</p>';return}boot()});
   $('#logout').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
-  $$('.top [data-v]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.v);if(b.dataset.v==='messages')loadMessages()}));
+  $$('.snav [data-v]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.v);if(b.dataset.v==='messages')loadMessages()}));
 
   /* ---------- categories ---------- */
   let CATS=[],CAT_OK=true,curCat='';

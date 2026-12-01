@@ -118,3 +118,4 @@
 .whenrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .whenrow .inp{width:auto;flex:0 1 200px}
 .whenrow #ie-time{flex-basis:140px}
+.tfback{margin:0;color:var(--forest);background:#eef1e6;border-radius:8px;padding:10px 14px;font-size:.9rem}

@@ -35,7 +35,7 @@
   };
 
   let IDEAS = [], TARGETS = [], PLAN = {}, READY = false, ERR = '';
-  let flt = { plat: '', target: '', q: '' }, cur = null, step = 0, calMonth = new Date(), dragId = null;
+  let flt = { plat: '', target: '', q: '' }, backTo = null, cur = null, step = 0, calMonth = new Date(), dragId = null;
   const tName = id => (TARGETS.find(t => t.id === id) || {}).name || '';
   const pad = n => String(n).padStart(2, '0');
   const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -181,7 +181,7 @@
     $('#ie-clr') && ($('#ie-clr').onclick = () => { $('#ie-date').value = ''; $('#ie-time').value = '' });
     $('#ieDone') && ($('#ieDone').onclick = async () => { collect(); if (cur.caption && cur.scheduled_at && STAGES.indexOf(cur.stage) < STAGES.indexOf('جاهز')) cur.stage = 'جاهز'; if (await persist()) { window.__showView('ideas'); renderBank() } });
     $('#ieDel') && ($('#ieDel').onclick = async () => { if (!await ask(`حذف الفكرة «${cur.title}»؟`)) return; await sb.from('ideas').delete().eq('id', cur.id); IDEAS = IDEAS.filter(x => x.id !== cur.id); window.__showView('ideas'); renderBank() });
-    $('#ie-newt') && ($('#ie-newt').onclick = async () => { const n = prompt('اسم الجهة (مقهى، شركة، محمصة…)'); if (!n || !n.trim()) return; const { data, error } = await sb.from('targets').insert({ name: n.trim() }).select('*').single(); if (error) { toast('تعذّرت الإضافة: ' + error.message); return } TARGETS.push(data); collect(); cur.target_id = data.id; renderIdea() });
+    $('#ie-newt') && ($('#ie-newt').onclick = () => { collect(); backTo = { idea: cur, step }; window.__showView('targets'); renderTargets(); tedit = {}; tform() });
     $('#addref') && ($('#addref').onclick = () => { $('#refs').insertAdjacentHTML('beforeend', '<div class="ref"><input class="inp" dir="ltr" placeholder="https://"><button class="link danger" type="button" aria-label="حذف">×</button></div>'); bindRefs() });
     bindRefs();
     const recount = () => { const t = $$('[data-f=secs]').reduce((a, i) => a + (+i.value || 0), 0); if ($('#tsecs')) $('#tsecs').textContent = t };
@@ -280,9 +280,13 @@
     $$('[data-te]').forEach(b => b.onclick = () => { tedit = TARGETS.find(x => x.id === b.dataset.te); tform() });
     $$('[data-td]').forEach(b => b.onclick = async () => { const t = TARGETS.find(x => x.id === b.dataset.td); if (!await ask(`حذف «${t.name}»؟ الأفكار المرتبطة تبقى بدون جهة.`)) return; await sb.from('targets').delete().eq('id', t.id); TARGETS = TARGETS.filter(x => x.id !== t.id); IDEAS.forEach(i => { if (i.target_id === t.id) i.target_id = null }); renderTargets() });
   }
+  function backToIdea(id) {
+    const b = backTo; backTo = null; cur = b.idea; step = b.step; if (id) cur.target_id = id;
+    window.__showView('idea'); renderIdea();
+  }
   function tform() {
     const t = tedit || {};
-    $('#tform').innerHTML = `<div class="ecard tf"><div class="grid3">
+    $('#tform').innerHTML = `<div class="ecard tf">${backTo ? `<p class="tfback">جهة جديدة للفكرة «${esc(backTo.idea.title || 'فكرة جديدة')}». بعد الحفظ ترجع للفكرة والجهة مختارة.</p>` : ''}<div class="grid3">
       <div class="fld"><label for="tf-name">الاسم *</label><input class="inp" id="tf-name" value="${esc(t.name || '')}"></div>
       <div class="fld"><label for="tf-kind">النوع</label><select class="inp" id="tf-kind">${KINDS.map(k => `<option${k === t.kind ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
       <div class="fld"><label for="tf-status">الحالة</label><select class="inp" id="tf-status">${TSTAT.map(s => `<option${s === t.status ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
@@ -292,16 +296,16 @@
       <div class="fld"><label for="tf-ig">إنستغرام</label><input class="inp" id="tf-ig" dir="ltr" placeholder="@" value="${esc(t.instagram || '')}"></div>
       <div class="fld"><label for="tf-web">الموقع</label><input class="inp" id="tf-web" dir="ltr" value="${esc(t.website || '')}"></div></div>
       <div class="fld"><label for="tf-notes">ملاحظات</label><textarea class="inp" id="tf-notes" rows="3">${esc(t.notes || '')}</textarea></div>
-      <div class="ract"><button class="btn" type="button" id="tfSave">حفظ</button><button class="link muted" type="button" id="tfCancel">إلغاء</button></div></div>`;
+      <div class="ract"><button class="btn" type="button" id="tfSave">حفظ</button><button class="link muted" type="button" id="tfCancel">${backTo ? 'إلغاء والرجوع للفكرة' : 'إلغاء'}</button></div></div>`;
     $('#tf-name').focus();
-    $('#tfCancel').onclick = () => { tedit = null; $('#tform').innerHTML = '' };
+    $('#tfCancel').onclick = () => { tedit = null; if (backTo) { backToIdea(); return } $('#tform').innerHTML = '' };
     $('#tfSave').onclick = async () => {
       const v = { name: $('#tf-name').value.trim(), kind: $('#tf-kind').value, status: $('#tf-status').value, city: $('#tf-city').value.trim(), country: $('#tf-country').value.trim(), contact: $('#tf-contact').value.trim(), instagram: $('#tf-ig').value.trim(), website: $('#tf-web').value.trim(), notes: $('#tf-notes').value.trim() };
       if (!v.name) { toast('اكتب اسم الجهة'); return }
       const q = t.id ? sb.from('targets').update(v).eq('id', t.id).select('*').single() : sb.from('targets').insert(v).select('*').single();
       const { data, error } = await q; if (error) { toast('تعذّر الحفظ: ' + error.message); return }
       const k = TARGETS.findIndex(x => x.id === data.id); if (k >= 0) TARGETS[k] = data; else TARGETS.push(data);
-      tedit = null; toast('حُفظت الجهة'); renderTargets();
+      tedit = null; toast('حُفظت الجهة'); if (backTo && !t.id) { backToIdea(data.id); return } renderTargets();
     };
   }
 
@@ -309,6 +313,7 @@
   window.Content = {
     async open(v) {
       if (!READY) await load();
+      backTo = null;
       if (v === 'ideas') renderBank(); else if (v === 'calendar') renderCal(); else if (v === 'targets') renderTargets();
     }
   };

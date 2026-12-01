@@ -101,6 +101,20 @@ body{background:#efeadf}
 .radio label{display:flex;align-items:center;gap:8px;font-size:.93rem;cursor:pointer}
 .radio input{accent-color:var(--forest);width:16px;height:16px}
 .savebar{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+/* map data */
+.sync{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;background:var(--paper);border:1px solid #e3dccb;border-radius:12px;padding:14px 18px;margin-bottom:14px;font-size:.92rem}
+.sync b{color:var(--forest)}
+.sync .ok{color:var(--forest)}.sync .bad{color:var(--cherry)}
+.cin{width:96px;min-height:36px;padding:4px 8px;border:1px solid var(--line2);border-radius:6px;background:#fff;font-size:15px;font-variant-numeric:tabular-nums}
+.lock{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);cursor:pointer}
+.lock input{accent-color:var(--forest);width:16px;height:16px}
+tr.ced td{background:#f8f4ea}
+.cform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;padding:6px 0 10px}
+.cform .full{grid-column:1/-1}
+.months{display:grid;grid-template-columns:auto repeat(12,minmax(0,1fr));gap:4px;align-items:center;font-size:.75rem;color:var(--muted)}
+.months label{display:grid;justify-items:center;gap:2px;cursor:pointer}
+.months input{accent-color:var(--forest)}
+@media (max-width:760px){.cform{grid-template-columns:minmax(0,1fr)}.months{grid-template-columns:auto repeat(6,minmax(0,1fr))}}
 /* messages */
 #v-messages{max-width:980px;margin-inline:auto}
 .mlist{background:none!important;border:0!important;padding:0!important;display:grid;gap:10px}
@@ -169,6 +183,7 @@ body{background:#efeadf}
     <nav class="snav" aria-label="أقسام لوحة التحكم">
       <button type="button" class="on" data-v="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 17h3"/></svg>الأخبار والقصص</button>
       <button type="button" data-v="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>رسائل التواصل <span class="count" id="unread"></span></button>
+      <button type="button" data-v="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.3 3 14.7 0 18M12 3c-3 3.3-3 14.7 0 18"/></svg>بيانات الخريطة</button>
       <a href="../news.html" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>عرض الموقع</a>
     </nav>
     <div class="foot"><span id="who"></span><button type="button" id="logout">تسجيل الخروج</button></div>
@@ -218,6 +233,12 @@ body{background:#efeadf}
       </form>
     </section>
 
+    <section id="v-data" hidden>
+      <div class="head"><div><h1>بيانات الخريطة</h1><p>أرقام الإنتاج تتحدث تلقائيًا من وزارة الزراعة الأمريكية (USDA). تقدر تعدّل أي رقم أو تفصيل بيدك، وتثبّته حتى لا يتغيّر بالتحديث التلقائي.</p></div><button class="btn" type="button" id="syncNow">تحديث الآن من USDA</button></div>
+      <div class="sync" id="syncBox"><p class="meta">نحمّل حالة التحديث…</p></div>
+      <div class="tblw"><table class="tbl"><thead><tr><th>الدولة</th><th>الإنتاج (مليون كيس)</th><th>الموسم</th><th>المصدر</th><th>تثبيت يدوي</th><th></th></tr></thead><tbody id="crows"><tr><td colspan="6" class="empty">نحمّل…</td></tr></tbody></table></div>
+    </section>
+
     <section id="v-messages" hidden>
       <div class="head"><div><h1>رسائل التواصل</h1><p>اضغط على أي رسالة لعرض تفاصيلها والرد عليها.</p></div></div>
       <div class="tabs" id="mfilter" style="margin-bottom:6px"><button type="button" class="on" data-f="all">الكل</button><button type="button" data-f="unread">غير مقروءة</button><button type="button" data-f="replied">تم الرد</button></div>
@@ -247,7 +268,7 @@ const ago=d=>{const s=(Date.now()-new Date(d))/1000;if(s<3600)return`قبل ${Ma
 
 if(!sb){$('#setup').hidden=false}
 else{
-  const show=v=>{['news','edit','messages'].forEach(k=>$('#v-'+k).hidden=k!==v);$$('.snav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===(v==='edit'?'news':v)));scrollTo(0,0)};
+  const show=v=>{['news','edit','messages','data'].forEach(k=>$('#v-'+k).hidden=k!==v);$$('.snav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===(v==='edit'?'news':v)));scrollTo(0,0)};
   async function boot(){
     const {data:{session}}=await sb.auth.getSession();
     if(!session){$('#login').hidden=false;$('#app').hidden=true;return}
@@ -436,6 +457,61 @@ else{
     $('#rDel').addEventListener('click',async()=>{if(!await ask('حذف هذه الرسالة وكل ردودها؟'))return;await sb.from('messages').delete().eq('id',m.id);open=null;loadMessages()});
   }
   $$('#mfilter button').forEach(b=>b.addEventListener('click',()=>{mf=b.dataset.f;$$('#mfilter button').forEach(x=>x.classList.toggle('on',x===b));renderMessages()}));
+  /* ---------- map data ---------- */
+  let CROWS=[],cedit=null;
+  const MON=['ينا','فبر','مار','أبر','ماي','يون','يول','أغس','سبت','أكت','نوف','ديس'];
+  async function loadSync(){
+    const {data,error}=await sb.from('data_meta').select('key,value');
+    if(error){$('#syncBox').innerHTML='<p class="bad">جدول بيانات الخريطة غير موجود بعد. شغّل ملف 003_countries.sql في Supabase.</p>';return}
+    const ok=(data||[]).find(r=>r.key==='coffee_sync')?.value,bad=(data||[]).find(r=>r.key==='coffee_sync_error')?.value;
+    $('#syncBox').innerHTML=(ok?`<span class="ok">آخر تحديث تلقائي: <b>${when(ok.synced_at)}</b></span><span>الموسم: <b>${esc(ok.season)}</b></span><span>تحدّثت ${ok.updated} دولة${ok.locked?`، و${ok.locked} مثبّتة يدويًا`:''}</span>`:'<span>لم يجرِ أي تحديث تلقائي بعد.</span>')+(bad?`<span class="bad">آخر محاولة فشلت (${when(bad.at)}): ${esc(bad.error)}</span>`:'');
+  }
+  async function loadCountries(){
+    const {data,error}=await sb.from('countries').select('*').order('bags',{ascending:false,nullsFirst:false});
+    if(error){$('#crows').innerHTML=`<tr><td colspan="6" class="empty">تعذّر التحميل: ${esc(error.message)}</td></tr>`;return}
+    CROWS=data;renderCountries();
+  }
+  function renderCountries(){
+    $('#crows').innerHTML=CROWS.map(c=>`<tr data-c="${c.id}"${cedit===c.id?' class="ced"':''}><td><b>${esc(c.ar)}</b><br><span class="meta">${esc(c.en)}</span></td>
+      <td><input class="cin" type="number" step="0.01" min="0" value="${c.bags??''}" data-b="${c.id}" aria-label="إنتاج ${esc(c.ar)}"></td>
+      <td class="meta">${esc(c.season||'—')}</td><td class="meta">${esc(c.source||'—')}</td>
+      <td><label class="lock"><input type="checkbox" data-l="${c.id}"${c.bags_locked?' checked':''}>مثبّت</label></td>
+      <td><div class="acts"><button class="link" data-s="${c.id}">حفظ</button><button class="link muted" data-x="${c.id}">${cedit===c.id?'إغلاق':'التفاصيل'}</button></div></td></tr>${cedit===c.id?`<tr class="ced"><td colspan="6">${cform(c)}</td></tr>`:''}`).join('')||'<tr><td colspan="6" class="empty">ما في دول.</td></tr>';
+    $$('[data-s]').forEach(b=>b.addEventListener('click',()=>saveCountry(b.dataset.s)));
+    $$('[data-x]').forEach(b=>b.addEventListener('click',()=>{cedit=cedit===b.dataset.x?null:b.dataset.x;renderCountries()}));
+  }
+  function cform(c){
+    const hv=c.harvest||{main:[],second:[]};
+    const row=(k,lbl)=>`<span>${lbl}</span>${MON.map((m,i)=>`<label>${m}<input type="checkbox" data-hm="${k}" value="${i+1}"${(hv[k]||[]).includes(i+1)?' checked':''}></label>`).join('')}`;
+    return `<div class="cform">
+      <div class="fld"><label>النوع</label><input class="inp" id="cf-sp" value="${esc(c.species)}"></div>
+      <div class="fld"><label>المعالجة الشائعة</label><input class="inp" id="cf-pr" value="${esc(c.process)}"></div>
+      <div class="fld"><label>موسم الحصاد (نص)</label><input class="inp" id="cf-hv" value="${esc(c.harvest_text)}"></div>
+      <div class="fld"><label>القارة أو المنطقة</label><input class="inp" id="cf-rg" value="${esc(c.region)}"></div>
+      <div class="fld"><label>أبرز المناطق <small>(افصل بفاصلة)</small></label><input class="inp" id="cf-ar" value="${esc((c.areas||[]).join('، '))}"></div>
+      <div class="fld"><label>السلالات <small>(افصل بفاصلة)</small></label><input class="inp" id="cf-cr" value="${esc((c.crops||[]).join('، '))}"></div>
+      <div class="fld full"><label>النكهات <small>(افصل بفاصلة)</small></label><input class="inp" id="cf-nt" value="${esc((c.notes||[]).join('، '))}"></div>
+      <div class="fld full"><label>معلومة مميزة</label><textarea class="inp" id="cf-fc" rows="2">${esc(c.fact)}</textarea></div>
+      <div class="fld full"><label>أشهر الحصاد</label><div class="months">${row('main','رئيسي')}${row('second','ثانوي')}</div></div>
+    </div>`;
+  }
+  const list=v=>v.split(/[،,]/).map(s=>s.trim()).filter(Boolean);
+  async function saveCountry(id){
+    const c=CROWS.find(x=>x.id===id),b=$(`[data-b="${id}"]`).value.trim(),locked=$(`[data-l="${id}"]`).checked;
+    const v={bags:b===''?null:Number(b),bags_locked:locked};
+    if(b!==''&&Number(b)!==Number(c.bags)){v.source='تعديل يدوي';v.bags_locked=true}
+    if(cedit===id){Object.assign(v,{species:$('#cf-sp').value.trim(),process:$('#cf-pr').value.trim(),harvest_text:$('#cf-hv').value.trim(),region:$('#cf-rg').value.trim(),areas:list($('#cf-ar').value),crops:list($('#cf-cr').value),notes:list($('#cf-nt').value),fact:$('#cf-fc').value.trim(),
+      harvest:{main:$$('[data-hm=main]:checked').map(i=>+i.value),second:$$('[data-hm=second]:checked').map(i=>+i.value)}})}
+    const {error}=await sb.from('countries').update(v).eq('id',id);
+    if(error){toast('تعذّر الحفظ: '+error.message);return}
+    toast(v.source==='تعديل يدوي'?'حُفظ الرقم وثُبّت يدويًا':'تم الحفظ');cedit=null;loadCountries();
+  }
+  $('#syncNow').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='نحدّث…';
+    const {data,error}=await sb.functions.invoke('sync-coffee',{body:{}});b.disabled=false;b.textContent='تحديث الآن من USDA';
+    if(error||!data?.ok){let why=data?.error||'';try{const j=await error?.context?.json?.();why=j?.error||why}catch(_){}toast('ما تم التحديث'+(why?': '+why:''))}
+    else toast(`تم التحديث: موسم ${data.season}، ${data.updated} دولة`);
+    loadSync();loadCountries()});
+  $$('.snav [data-v=data]').forEach(b=>b.addEventListener('click',()=>{loadSync();loadCountries()}));
   boot();
 }
 }

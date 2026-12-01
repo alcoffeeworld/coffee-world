@@ -769,7 +769,7 @@ legend{font-weight:600;color:var(--forest);margin-bottom:10px;padding:0}
       <div class="asearch"><input id="aq" type="search" placeholder="ابحث عن دولة: البرازيل، إثيوبيا، اليمن…" autocomplete="off" aria-label="ابحث عن دولة منتجة للقهوة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><div class="sugg" id="sugg" hidden></div></div>
       <div class="legend"><span><i style="background:var(--forest)"></i>أكبر 3 منتجين</span><span><i style="background:#4c6a4b"></i>ضمن أكبر 9</span><span><i style="background:#9aa37c"></i>منتجون آخرون</span><span><i style="background:var(--cherry)"></i>الدولة المختارة</span></div>
     </div>
-    <div class="t9wrap"><p class="t9cap">أكبر 9 دول منتجة، بملايين الأكياس (الكيس 60 كغ) لموسم 2024/25</p><div class="top9" id="top9" aria-label="أكبر 9 دول منتجة للقهوة"></div></div>
+    <div class="t9wrap"><p class="t9cap" id="t9cap">أكبر 9 دول منتجة، بملايين الأكياس (الكيس 60 كغ) لموسم 2024/25</p><div class="top9" id="top9" aria-label="أكبر 9 دول منتجة للقهوة"></div></div>
     <div class="mapbox" id="mapbox">
       <div class="zoom" role="group" aria-label="التحكم في التكبير"><button type="button" id="zin" aria-label="تكبير">+</button><button type="button" id="zout" aria-label="تصغير">−</button><button type="button" id="zreset" aria-label="عرض العالم كاملًا"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></button></div>
       <span class="zlvl" id="zlvl">التكبير ×1</span>
@@ -780,7 +780,7 @@ legend{font-weight:600;color:var(--forest);margin-bottom:10px;padding:0}
       <p class="msg" id="mapmsg">نحمّل الخريطة…</p>
     </div>
     <div class="det" id="det" aria-live="polite"></div>
-    <p class="asrc">أرقام الإنتاج لأكبر 9 دول فقط: تقديرات وزارة الزراعة الأمريكية (USDA) لموسم 2024/25 كما تنقلها مصادر ثانوية، بملايين الأكياس (الكيس 60 كغ)، وتختلف قليلًا بين الإصدارات. باقي التفاصيل عامة وتقريبية.</p>
+    <p class="asrc" id="asrc"></p>
   </div>
   </div>
 </section>
@@ -1292,7 +1292,30 @@ if(G&&window.ScrollTrigger&&!reduce){
   const tier=c=>c.rank&&c.rank<=3?1:c.rank?2:3;
   const box=$('#mapbox'),det=$('#det'),q=$('#aq'),sug=$('#sugg'),t9=$('#top9');
   const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-  const maxBags=65.3,top=C.filter(c=>c.rank).sort((a,b)=>a.rank-b.rank);
+  let maxBags=65.3,top=[],META={season:'2024/25',source:'USDA (عبر مصادر ثانوية)',at:null};
+  function rerank(){
+    const withBags=C.filter(c=>c.bags>0).sort((a,b)=>b.bags-a.bags);
+    C.forEach(c=>c.rank=0);withBags.forEach((c,i)=>c.rank=i+1);
+    maxBags=withBags[0]?withBags[0].bags:1;top=withBags.slice(0,9);
+    const seasons=withBags.slice(0,9).map(c=>c.season).filter(Boolean);
+    if(seasons.length)META.season=seasons.sort().at(-1);
+  }
+  rerank();
+  /* live data from the dashboard / automatic USDA sync replaces the built-in copy */
+  function mergeRows(rows){
+    (rows||[]).forEach(r=>{const c=byId[r.id];if(!c)return;
+      Object.assign(c,{ar:r.ar||c.ar,en:r.en||c.en,al:r.aliases??c.al,reg:r.region||c.reg,bags:r.bags!=null?Number(r.bags):null,season:r.season||'',src:r.source||'',
+        sp:r.species||c.sp,hv:r.harvest_text||c.hv,pr:r.process||c.pr,areas:r.areas?.length?r.areas:c.areas,crops:r.crops?.length?r.crops:c.crops,notes:r.notes?.length?r.notes:c.notes,fact:r.fact||c.fact});
+      if(r.harvest&&Array.isArray(r.harvest.main)&&r.harvest.main.length)HM[r.id]=[r.harvest.main,...(r.harvest.second&&r.harvest.second.length?[r.harvest.second]:[])];
+    });
+    rerank();
+  }
+  function fmtCap(){
+    const src=META.live?'تقديرات وزارة الزراعة الأمريكية (USDA)':'تقديرات وزارة الزراعة الأمريكية (USDA) كما تنقلها مصادر ثانوية';
+    const at=META.at?`، آخر تحديث ${new Date(META.at).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'})}`:'';
+    $('#t9cap').textContent=`أكبر 9 دول منتجة، بملايين الأكياس (الكيس 60 كغ) لموسم ${META.season}`;
+    $('#asrc').textContent=`أرقام الإنتاج: ${src} لموسم ${META.season}${at}. باقي التفاصيل عامة وتقريبية.`;
+  }
   let M=null,svg=null,vb={x:0,y:0,w:1000,h:520},vbTw=null,sel=null;
   /* view box helpers: the box keeps the map's aspect, zoom 1 shows the whole world */
   const ar=()=>box.clientHeight/box.clientWidth||.52;
@@ -1310,13 +1333,14 @@ if(G&&window.ScrollTrigger&&!reduce){
   const centerZoom=f=>{const r=box.getBoundingClientRect();zoomAt(f,r.left+r.width/2,r.top+r.height/2,true)};
   function zoomTo(id){if(!id){animTo(full());return}const b=M.c[id].b,cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;let w=Math.max((b[2]-b[0])*2.4,(b[3]-b[1])*2.4/ar(),160);const h=w*ar();animTo({x:cx-w/2,y:cy-h/2,w,h})}
   /* top 9 strip */
-  t9.innerHTML=top.map(c=>`<button type="button" class="t9" data-id="${c.id}"><span class="h"><img alt="" data-flag="${c.id}"><b>${esc(c.ar)}</b><span class="r">${c.rank}</span></span><span class="v">${c.bags}</span><span class="bar"><i style="transform:scaleX(${(c.bags/maxBags).toFixed(3)})"></i></span></button>`).join('');
+  function renderTop9(){t9.innerHTML=top.map(c=>`<button type="button" class="t9" data-id="${c.id}"><span class="h"><img alt="" data-flag="${c.id}"><b>${esc(c.ar)}</b><span class="r">${c.rank}</span></span><span class="v">${c.bags}</span><span class="bar"><i style="transform:scaleX(${(c.bags/maxBags).toFixed(3)})"></i></span></button>`).join('');
   $$('.t9',t9).forEach(b=>b.addEventListener('click',()=>select(b.dataset.id,true)));
+  if(M)$$('img[data-flag]',t9).forEach(i=>i.src=M.flags[i.dataset.flag]);fmtCap()}
   /* details under the map */
   function detail(c){
     const hm=HM[c.id];
     const cal=hm?`<div class="cal">${MONTHS.map((m,i)=>`<span class="${hm[0].includes(i+1)?'m':hm[1]&&hm[1].includes(i+1)?'s':''}">${m}</span>`).join('')}</div><div class="calk"><span><i style="background:var(--forest)"></i>الحصاد الرئيسي</span>${hm[1]?'<span><i style="background:#a4ad87"></i>محصول ثانوي</span>':''}</div>`:'';
-    const prod=c.bags?`<div class="prod"><b>${c.bags}<span>مليون كيس سنويًا تقريبًا</span></b><div class="pt"><i style="transform:scaleX(${(c.bags/maxBags).toFixed(3)})"></i></div><p>الشريط مقارنة بالبرازيل، الأكبر عالميًا (65.3 مليون كيس).</p></div>`:`<p class="dnote">من الدول المنتجة الأصغر حجمًا أو المتخصصة، لذلك لا نعرض لها رقم إنتاج.</p>`;
+    const prod=c.bags?`<div class="prod"><b>${c.bags}<span>مليون كيس سنويًا تقريبًا</span></b><div class="pt"><i style="transform:scaleX(${(c.bags/maxBags).toFixed(3)})"></i></div><p>الشريط مقارنة بـ${esc(top[0]?top[0].ar:'')}، الأكبر عالميًا (${top[0]?top[0].bags:''} مليون كيس)${c.season?` · موسم ${esc(c.season)}`:''}.</p></div>`:`<p class="dnote">من الدول المنتجة الأصغر حجمًا أو المتخصصة، لذلك لا نعرض لها رقم إنتاج.</p>`;
     det.innerHTML=`<div class="dp"><div class="did"><img src="${M.flags[c.id]}" alt="علم ${esc(c.ar)}"><div><h3>${esc(c.ar)}</h3><small>${esc(c.en)} · ${esc(c.reg)}</small></div></div><span class="rank">${c.rank?`المرتبة ${c.rank} عالميًا في الإنتاج`:'منتج متخصص'}</span>${prod}</div>
       <div class="dp"><h4>موسم الحصاد: ${esc(c.hv)}</h4>${cal}<div class="tiles"><div><small>النوع</small><b>${esc(c.sp)}</b></div><div><small>المعالجة الشائعة</small><b>${esc(c.pr)}</b></div><div><small>القارة</small><b>${esc(c.reg)}</b></div></div></div>
       <div class="dp"><div class="tg"><small>أبرز مناطق الزراعة</small><div>${c.areas.map(a=>`<span>${esc(a)}</span>`).join('')}</div></div><div class="tg c"><small>أبرز السلالات والمحاصيل</small><div>${c.crops.map(a=>`<span>${esc(a)}</span>`).join('')}</div></div><div class="tg n"><small>نكهات شائعة</small><div>${c.notes.map(a=>`<span>${esc(a)}</span>`).join('')}</div></div><p class="dfact"><img src="assets/coffee/beans/roasted-bean-34.svg" alt="">${esc(c.fact)}</p></div>`;
@@ -1383,7 +1407,8 @@ if(G&&window.ScrollTrigger&&!reduce){
       ScrollTrigger.refresh();
     }
   }
-  fetch('map.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(build).catch(()=>{const m=$('#mapmsg');if(m)m.textContent='تعذّر تحميل الخريطة. حدّث الصفحة وحاول مرة أخرى.'});
+  const live=(window.NewsAPI&&NewsAPI.ready)?Promise.all([NewsAPI.client.from('countries').select('*'),NewsAPI.client.from('data_meta').select('value').eq('key','coffee_sync').maybeSingle()]).then(([c,m])=>{if(!c.error&&c.data&&c.data.length){mergeRows(c.data);META.live=c.data.some(r=>/PSD/.test(r.source||''))}if(!m.error&&m.data){META.at=m.data.value.synced_at;if(m.data.value.season)META.season=m.data.value.season}}).catch(()=>{}):Promise.resolve();
+  Promise.all([fetch('map.json').then(r=>{if(!r.ok)throw 0;return r.json()}),live]).then(([m])=>{renderTop9();build(m)}).catch(()=>{const m=$('#mapmsg');if(m)m.textContent='تعذّر تحميل الخريطة. حدّث الصفحة وحاول مرة أخرى.'});
 }
 
 /* barcode */

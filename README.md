@@ -64,3 +64,16 @@
 1. شغّل `supabase/migrations/002_categories_replies.sql` مرة واحدة في **SQL Editor** (ينشئ جدول التصنيفات وجدول الردود).
 2. انشر الدالة `supabase/functions/send-reply` بنفس طريقة `contact-email`، واترك **Verify JWT** مفعّلًا. تستخدم نفس الأسرار (`RESEND_API_KEY`).
 3. الرد بالبريد يُرسل من Gmail عبر SMTP: أضف في **Edge Functions > Secrets** القيمتين `GMAIL_USER` (بريد Gmail) و`GMAIL_APP_PASSWORD` (كلمة مرور تطبيق من حساب Google، وليست كلمة مرور Gmail العادية). بعد شراء دومين يمكن التحويل لـ Resend.
+
+## بيانات الخريطة (تحديث تلقائي من USDA)
+
+أرقام إنتاج القهوة في الخريطة تُقرأ من جدول `countries`، وتتحدث تلقائيًا من وزارة الزراعة الأمريكية (USDA FAS · PSD Online، رمز السلعة 0711100). أي رقم تعدّله يدويًا من «بيانات الخريطة» يُثبَّت ولا يغيّره التحديث التلقائي.
+
+1. شغّل `supabase/migrations/003_countries.sql` في **SQL Editor**.
+2. خذ مفتاح API مجاني من بوابة USDA FAS Open Data (apps.fas.usda.gov/opendatawebV2).
+3. انشر الدالة `supabase/functions/sync-coffee` وأوقف **Verify JWT** فيها.
+4. **Edge Functions > Secrets**: أضف `USDA_API_KEY` و`SYNC_SECRET` (نص عشوائي طويل).
+5. **Integrations > Cron > Create job**: أسبوعيًا (مثلًا `0 6 * * 1`)، نوع **HTTP Request**، `POST` إلى `https://<project-ref>.supabase.co/functions/v1/sync-coffee` مع Header `x-sync-secret` بنفس القيمة.
+6. من لوحة التحكم > بيانات الخريطة اضغط «تحديث الآن من USDA» للتجربة.
+
+الدالة لا تكتب أي شيء إذا كانت البيانات ناقصة أو غير منطقية، وتسجّل سبب الفشل في لوحة التحكم.

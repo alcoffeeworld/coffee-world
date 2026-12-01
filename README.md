@@ -47,3 +47,14 @@
 4. النص يدعم العناوين والقوائم والاقتباسات والروابط والصور داخل الخبر من شريط الأدوات، وتقدر تشوف المعاينة قبل الحفظ.
 
 الأخبار تظهر مباشرة في الموقع بدون إعادة نشر، لأن الصفحات تقرأها من قاعدة البيانات.
+
+## إيميلات التواصل المصمّمة (Resend)
+
+الدالة `supabase/functions/contact-email` ترسل إيميلًا مصمّمًا بألوان الموقع لكل رسالة جديدة من النموذج.
+
+1. سجّل في resend.com بنفس بريد الأدمن، وأنشئ **API Key** من صفحة API Keys.
+2. في Supabase: **Edge Functions > Deploy a new function > Via Editor**، وسمّها `contact-email`، والصق محتوى `index.ts`، ثم **Deploy**. من إعدادات الدالة أوقف **Verify JWT** (الحماية بالمفتاح السري في الخطوة التالية).
+3. **Edge Functions > Secrets**: أضف `RESEND_API_KEY` (المفتاح من Resend) و`WEBHOOK_SECRET` (أي نص طويل عشوائي تختاره).
+4. **Database > Webhooks > Create a new hook**: الجدول `messages`، الحدث `Insert`، النوع **HTTP Request**، الطريقة `POST`، الرابط `https://<project-ref>.supabase.co/functions/v1/contact-email`، وأضف Header باسم `x-webhook-secret` وقيمته نفس `WEBHOOK_SECRET`.
+
+قبل توثيق دومين في Resend، المرسل `onboarding@resend.dev` والإيميل يصل لبريد صاحب حساب Resend فقط، وهذا يكفي لإشعارات الأدمن.

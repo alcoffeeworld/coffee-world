@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الأخبار والقصص | عالم القهوة</title>
+<meta name="description" content="كل أخبار وقصص عالم القهوة: من المنشأ والسوق إلى داخل المقهى.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/pages.css">
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.filters button{border:1px solid var(--line2);background:#fff;border-radius:99px;padding:6px 16px;cursor:pointer;color:var(--roast);transition:background .25s,color .25s}
+.filters button.on{background:var(--forest);color:var(--cream);border-color:var(--forest)}
+.filters input{margin-inline-start:auto;min-height:42px;border:1px solid var(--line2);border-radius:99px;padding:6px 16px;background:#fff;font-size:16px;width:min(100%,280px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(14px,2vw,22px)}
+.card{display:grid;grid-template-rows:auto 1fr;background:var(--cream2);border:1px solid var(--line);border-radius:22px;overflow:hidden;text-decoration:none;transition:transform .4s var(--ease),box-shadow .4s}
+.card:hover{transform:translateY(-4px);box-shadow:0 22px 36px -28px #23271f77}
+.card .im{aspect-ratio:16/10;background:var(--sand);overflow:hidden}
+.card .im img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.card:hover .im img{transform:scale(1.05)}
+.card .b{padding:16px 18px 18px;display:grid;gap:6px;align-content:start}
+.card h2{font-size:1.15rem;color:var(--forest);line-height:1.45}
+.card p{color:var(--muted);font-size:.95rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card.lead{grid-column:1/-1;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:auto}
+.card.lead .im{aspect-ratio:16/10}
+.card.lead .b{align-content:center;padding:clamp(18px,3vw,36px)}
+.card.lead h2{font-size:clamp(1.4rem,1.1rem + 1vw,2rem)}
+.empty,.err{padding:40px;text-align:center;color:var(--muted);background:var(--cream2);border:1px dashed var(--line2);border-radius:22px}
+.skel{height:320px;border-radius:22px;background:linear-gradient(90deg,#ece5d6,#f4efe4,#ece5d6);background-size:200% 100%;animation:sk 1.4s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media (max-width:760px){.card.lead{grid-template-columns:minmax(0,1fr)}.card.lead .im{min-height:0;aspect-ratio:16/10}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+</style>
+</head>
+<body>
+<header class="hdr"><div class="wrap"><a class="brand" href="index.html"><img src="assets/coffee/beans/roasted-bean-34.svg" alt="">عالم القهوة</a>
+<nav aria-label="التنقل الرئيسي"><a href="index.html">الرئيسية</a><a href="news.html" aria-current="page">الأخبار والقصص</a><a href="index.html#map">خريطة القهوة</a><a href="index.html#trade">التوريد</a><a href="index.html#contact">تواصل معنا</a></nav></div></header>
+<main class="wrap">
+  <div class="page-head"><span class="cat">الأخبار والقصص</span><h1>كل ما يحدث في عالم القهوة</h1><p>أخبار السوق، وقصص المنشأ، وتفاصيل من داخل المقاهي. اختر تصنيفًا أو ابحث بكلمة.</p></div>
+  <div class="filters" id="filters"><input id="q" type="search" placeholder="ابحث في الأخبار…" aria-label="ابحث في الأخبار"></div>
+  <p class="note" id="sampleNote" hidden>هذه أخبار تجريبية. تظهر أخبارك الحقيقية هنا بعد ربط قاعدة البيانات وإضافتها من لوحة التحكم.</p>
+  <div class="grid" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+</main>
+<footer class="ftr"><div class="wrap"><a class="brand" href="index.html"><img src="assets/coffee/beans/roasted-bean-34.svg" alt="">عالم القهوة</a><small>© 2026 عالم القهوة</small></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/news-api.js"></script>
+<script>
+{
+  const A=window.NewsAPI,grid=document.getElementById('grid'),fl=document.getElementById('filters'),q=document.getElementById('q');
+  let items=[],cat='الكل';
+  const card=(n,lead)=>`<a class="card${lead?' lead':''}" href="article.html?id=${encodeURIComponent(n.id)}"><div class="im">${A.safeUrl(n.cover_url)?`<img src="${A.esc(A.safeUrl(n.cover_url))}" alt="${A.esc(n.cover_alt||'')}" loading="lazy">`:''}</div><div class="b"><span class="cat">${A.esc(n.category)}</span><h2>${A.esc(n.title)}</h2><p>${A.esc(n.excerpt)}</p><span class="meta">${A.fmtDate(n.published_at)}</span></div></a>`;
+  function render(){
+    const t=q.value.trim();
+    const list=items.filter(n=>(cat==='الكل'||n.category===cat)&&(!t||(n.title+' '+n.excerpt).includes(t)));
+    grid.innerHTML=list.length?list.map((n,i)=>card(n,i===0&&cat==='الكل'&&!t)).join(''):'<p class="empty">ما في أخبار تطابق بحثك.</p>';
+  }
+  A.all().then(d=>{
+    items=d||[];document.getElementById('sampleNote').hidden=A.ready;
+    const cats=['الكل',...new Set(items.map(n=>n.category))];
+    fl.insertAdjacentHTML('afterbegin',cats.map(c=>`<button type="button" class="${c===cat?'on':''}">${A.esc(c)}</button>`).join(''));
+    fl.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{cat=b.textContent;fl.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));render()}));
+    q.addEventListener('input',render);
+    if(!items.length){grid.innerHTML='<p class="empty">ما في أخبار منشورة بعد.</p>';return}
+    render();
+  }).catch(()=>{grid.innerHTML='<p class="err">تعذّر تحميل الأخبار الآن. حدّث الصفحة وحاول مرة أخرى.</p>'});
+}
+</script>
+</body>
+</html>

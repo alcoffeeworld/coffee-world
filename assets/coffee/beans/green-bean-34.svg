@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-label="green-bean-34">
+  <defs>
+    <radialGradient id="b" cx="34%" cy="28%" r="80%">
+      <stop offset="0" stop-color="#E3E5C7"/>
+      <stop offset=".55" stop-color="#B9BF92"/>
+      <stop offset="1" stop-color="#7C875A"/>
+    </radialGradient>
+    <linearGradient id="h" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.45"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    
+  <filter id="t" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+    <feColorMatrix in="n" type="saturate" values="0"/>
+    <feComponentTransfer><feFuncA type="linear" slope="0.22"/></feComponentTransfer>
+    <feComposite in2="SourceGraphic" operator="in" result="g"/>
+    <feBlend in="SourceGraphic" in2="g" mode="multiply"/>
+  </filter>
+  </defs>
+  <g transform="rotate(-18 100 130)" filter="url(#t)">
+    <ellipse cx="100" cy="130" rx="59.2" ry="104" fill="url(#b)"/>
+    <path d="M104.8 32 C 79.2 84, 124 160, 96.8 228"
+          fill="none" stroke="#5F6A44" stroke-width="6.6000000000000005" stroke-linecap="round"/>
+    <path d="M100.8 40 C 76 90, 119.2 160, 92.8 222"
+          fill="none" stroke="#fff" stroke-opacity="0.315" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="77.6" cy="86" rx="24" ry="48" fill="url(#h)"/>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 430" role="img" aria-label="pouch-dark">
+  <defs>
+    <linearGradient id="p" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#54402F"/><stop offset=".55" stop-color="#3A2B21"/><stop offset="1" stop-color="#221812"/>
+    </linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1C130E"/><stop offset="1" stop-color="#221812"/></linearGradient>
+    
+  <filter id="t" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+    <feColorMatrix in="n" type="saturate" values="0"/>
+    <feComponentTransfer><feFuncA type="linear" slope="0.2"/></feComponentTransfer>
+    <feComposite in2="SourceGraphic" operator="in" result="g"/>
+    <feBlend in="SourceGraphic" in2="g" mode="multiply"/>
+  </filter>
+  </defs>
+  <g filter="url(#t)">
+    <path d="M40 40 L260 40 L270 400 Q150 418 30 400 Z" fill="url(#p)"/>
+    <path d="M232 40 L260 40 L270 400 L246 404 Z" fill="url(#g)" opacity=".7"/>
+    <rect x="40" y="30" width="220" height="26" fill="#3A2B21"/>
+    <path d="M40 56 H260" stroke="#000" stroke-opacity=".12" stroke-width="2"/>
+    <path d="M40 44 h8 M252 44 h8" stroke="#000" stroke-opacity=".25" stroke-width="2"/>
+    <path d="M80 80 C 100 160, 70 260, 96 380" stroke="#fff" stroke-opacity=".12" stroke-width="5" fill="none"/>
+    <path d="M200 90 C 210 200, 190 300, 214 392" stroke="#000" stroke-opacity=".08" stroke-width="6" fill="none"/>
+    <rect x="72" y="170" width="150" height="150" fill="#E3D8C2" opacity=".94"/>
+    <rect x="72" y="170" width="150" height="150" fill="none" stroke="#000" stroke-opacity=".08"/>
+    <path d="M30 400 Q150 418 270 400" stroke="#000" stroke-opacity=".18" stroke-width="3" fill="none"/>
+  </g>
+</svg>

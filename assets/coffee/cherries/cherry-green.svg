@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 210" role="img" aria-label="cherry-green">
+  <defs>
+    <radialGradient id="c" cx="34%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#D6DDA6"/><stop offset=".6" stop-color="#97A266"/><stop offset="1" stop-color="#5D6838"/>
+    </radialGradient>
+    
+  <filter id="t" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+    <feColorMatrix in="n" type="saturate" values="0"/>
+    <feComponentTransfer><feFuncA type="linear" slope="0.12"/></feComponentTransfer>
+    <feComposite in2="SourceGraphic" operator="in" result="g"/>
+    <feBlend in="SourceGraphic" in2="g" mode="multiply"/>
+  </filter>
+  </defs>
+  <g filter="url(#t)">
+    <ellipse cx="100" cy="112" rx="82" ry="90" fill="url(#c)"/>
+    <ellipse cx="70" cy="74" rx="24" ry="16" fill="#fff" opacity=".28" transform="rotate(-28 70 74)"/>
+    <path d="M100 26 l6 10 11-3 -6 10 9 7 -12 2 -2 11 -6-9 -6 9 -2-11 -12-2 9-7 -6-10 11 3z" fill="#3B2A1C" opacity=".85"/>
+  </g>
+</svg>

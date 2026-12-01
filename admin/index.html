@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة التحكم | عالم القهوة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<style>
+body{background:#efeadf}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lbox{width:min(100%,420px);background:var(--cream2);border:1px solid var(--line);border-radius:24px;padding:28px;display:grid;gap:14px;box-shadow:0 30px 60px -40px #23271f66}
+.lbox h1{font-size:1.5rem;color:var(--forest)}
+.fld{display:grid;gap:6px}
+.fld label{font-size:.9rem;font-weight:500;color:var(--roast)}
+.fld input,.fld select,.fld textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line2);border-radius:10px;background:#fff;font-size:16px}
+.fld textarea{resize:vertical;line-height:1.8}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--forest);box-shadow:0 0 0 3px #23382c22}
+.fld small{color:var(--muted);font-size:.8rem}
+.msg{font-size:.92rem;border-radius:10px;padding:10px 12px}
+.msg.bad{background:#f4ded7;color:#7a2c1d}.msg.ok{background:#e4ead8;color:var(--forest)}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--forest);color:var(--cream);padding:20px 14px;display:grid;align-content:start;gap:6px;position:sticky;top:0;height:100vh}
+.side .brand{color:var(--cream);margin-bottom:14px}
+.side button,.side a.sl{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:start;border:0;background:none;color:var(--cream);opacity:.8;padding:10px 12px;border-radius:12px;cursor:pointer;text-decoration:none;font-size:.95rem}
+.side button:hover,.side a.sl:hover{opacity:1;background:#ffffff14}
+.side button.on{opacity:1;background:#ffffff22}
+.side .who{margin-top:18px;font-size:.8rem;opacity:.7;overflow-wrap:anywhere}
+.badge{font-size:.72rem;background:var(--cherry);color:#fff;border-radius:99px;padding:0 8px}
+.main{padding:clamp(16px,3vw,32px);display:grid;gap:16px;align-content:start}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.top h1{font-size:1.6rem;color:var(--forest)}
+.panel{background:var(--cream2);border:1px solid var(--line);border-radius:20px;padding:16px}
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.tblw{overflow-x:auto}
+.tbl th{color:var(--muted);font-weight:500;text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .t{display:flex;gap:10px;align-items:center;min-width:240px}
+.tbl .t img{width:56px;height:40px;border-radius:8px;object-fit:cover;background:var(--sand);flex:none}
+.tbl .t b{color:var(--forest);font-weight:600;line-height:1.4}
+.st{font-size:.78rem;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.st.pub{background:#a4ad8740;color:var(--forest)}.st.dr{background:#ece5d6;color:var(--muted)}.st.sch{background:#f2b84b33;color:#7a5410}
+.acts{display:flex;gap:6px;justify-content:flex-end;white-space:nowrap}
+.acts .btn{min-height:34px;padding:0 12px;font-size:.85rem}
+.ed{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.ed .col{display:grid;gap:14px}
+.tb{display:flex;flex-wrap:wrap;gap:4px;padding:6px;border:1px solid var(--line2);border-bottom:0;border-radius:10px 10px 0 0;background:#f6f2e8}
+.tb button{border:0;background:none;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:.88rem;color:var(--roast)}
+.tb button:hover{background:#e9e1d1}
+.tb .sp{margin-inline-start:auto}
+.tb button.on{background:var(--forest);color:var(--cream)}
+#body{border-radius:0 0 10px 10px;min-height:380px;font-family:inherit}
+.prev{min-height:380px;border:1px solid var(--line2);border-radius:0 0 10px 10px;background:#fff;padding:16px 20px;line-height:2;overflow:auto}
+.prev h2{color:var(--forest);font-size:1.4rem;margin-block:1em .4em}.prev h3{color:var(--roast);margin-block:1em .4em}
+.prev blockquote{margin:1em 0;padding:10px 16px;border-inline-start:4px solid var(--cherry);background:var(--cream2);border-radius:10px}
+.prev img{border-radius:12px}
+.cov{aspect-ratio:16/10;border:2px dashed var(--line2);border-radius:14px;display:grid;place-items:center;overflow:hidden;background:#fff;color:var(--muted);text-align:center;cursor:pointer;position:relative}
+.cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cov input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.mcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px}
+.mcard.unread{border-color:var(--cherry);box-shadow:0 0 0 1px #b8473233}
+.mcard .h{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.mcard .h b{color:var(--forest)}
+.mcard dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:.9rem}
+.mcard dt{color:var(--muted)}.mcard dd{margin:0;overflow-wrap:anywhere}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--forest);color:var(--cream);padding:10px 18px;border-radius:99px;z-index:99;box-shadow:0 10px 30px -10px #0007}
+.confirm{position:fixed;inset:0;background:#1e1a1688;display:grid;place-items:center;z-index:98;padding:20px}
+.confirm div{background:var(--cream2);border-radius:20px;padding:22px;max-width:380px;display:grid;gap:14px}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;align-items:center}.side .brand,.side .who{display:none}.ed{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="setup" class="login" hidden><div class="lbox"><h1>لوحة التحكم غير مربوطة بعد</h1><p class="meta">أضف رابط مشروع Supabase والمفتاح العام في الملف <b>assets/js/config.js</b>، ثم شغّل الملف <b>supabase/schema.sql</b> مرة واحدة. التفاصيل في ملف README.</p><a class="btn ghost" href="../index.html">الرجوع للموقع</a></div></div>
+
+<div id="login" class="login" hidden>
+  <form class="lbox" id="lform">
+    <a class="brand" href="../index.html"><img src="../assets/coffee/beans/roasted-bean-34.svg" alt="">عالم القهوة</a>
+    <h1>دخول لوحة التحكم</h1>
+    <div class="fld"><label for="lemail">البريد الإلكتروني</label><input id="lemail" type="email" autocomplete="username" dir="ltr" required></div>
+    <div class="fld"><label for="lpass">كلمة المرور</label><input id="lpass" type="password" autocomplete="current-password" dir="ltr" required></div>
+    <button class="btn" type="submit" id="lbtn">دخول</button>
+    <div id="lmsg"></div>
+  </form>
+</div>
+
+<div id="app" class="app" hidden>
+  <aside class="side">
+    <a class="brand" href="../index.html" target="_blank"><img src="../assets/coffee/beans/roasted-bean-34.svg" alt="">عالم القهوة</a>
+    <button type="button" class="on" data-v="news">الأخبار والقصص</button>
+    <button type="button" data-v="messages">رسائل التواصل <span class="badge" id="unread" hidden></span></button>
+    <a class="sl" href="../news.html" target="_blank">عرض صفحة الأخبار ↗</a>
+    <button type="button" id="logout">تسجيل الخروج</button>
+    <p class="who" id="who"></p>
+  </aside>
+  <main class="main">
+    <section id="v-news">
+      <div class="top"><h1>الأخبار والقصص</h1><button class="btn" type="button" id="newBtn">+ خبر جديد</button></div>
+      <p class="meta" style="margin-block:6px 12px">الصفحة الرئيسية تعرض آخر 5 أخبار منشورة، وصفحة الأخبار تعرضها كلها.</p>
+      <div class="panel tblw"><table class="tbl"><thead><tr><th>الخبر</th><th>التصنيف</th><th>الحالة</th><th>تاريخ النشر</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">نحمّل…</td></tr></tbody></table></div>
+    </section>
+
+    <section id="v-edit" hidden>
+      <div class="top"><h1 id="edTitle">خبر جديد</h1><div class="row"><button class="btn ghost" type="button" id="cancel">رجوع</button><button class="btn" type="button" id="save">حفظ</button></div></div>
+      <form class="ed" id="ef" novalidate>
+        <div class="col">
+          <div class="fld"><label for="f-title">عنوان الخبر *</label><input id="f-title" maxlength="200" required></div>
+          <div class="fld"><label for="f-excerpt">ملخص قصير *</label><textarea id="f-excerpt" rows="3" maxlength="400" required></textarea><small><span id="exN">0</span>/400 · يظهر في البطاقات وتحت العنوان في صفحة الخبر</small></div>
+          <div class="fld"><label for="body">نص الخبر الكامل *</label>
+            <div class="tb" id="tb"><button type="button" data-md="h2">عنوان</button><button type="button" data-md="h3">عنوان فرعي</button><button type="button" data-md="b"><b>غامق</b></button><button type="button" data-md="ul">قائمة</button><button type="button" data-md="q">اقتباس</button><button type="button" data-md="a">رابط</button><button type="button" data-md="img">صورة داخل النص</button><input type="file" id="inlineImg" accept="image/*" hidden><span class="sp"></span><button type="button" class="on" id="tWrite">كتابة</button><button type="button" id="tPrev">معاينة</button></div>
+            <textarea id="body" required placeholder="اكتب الخبر هنا. السطر الفارغ يبدأ فقرة جديدة."></textarea>
+            <div class="prev" id="prev" hidden></div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="panel col">
+            <div class="fld"><label for="f-status">الحالة</label><select id="f-status"><option value="published">منشور</option><option value="draft">مسودة (لا يظهر في الموقع)</option></select></div>
+            <div class="fld"><label for="f-date">تاريخ ووقت النشر</label><input id="f-date" type="datetime-local"><small>تاريخ مستقبلي يعني نشر مجدول: يظهر الخبر تلقائيًا في وقته.</small></div>
+            <div class="fld"><label for="f-cat">التصنيف *</label><input id="f-cat" list="cats" required><datalist id="cats"><option>أخبار</option><option>من المنشأ</option><option>من السوق</option><option>من داخل المقهى</option><option>قصص</option></datalist></div>
+            <div class="fld"><label for="f-author">الكاتب (اختياري)</label><input id="f-author" maxlength="80"></div>
+          </div>
+          <div class="panel col">
+            <div class="fld"><label>صورة الغلاف</label><label class="cov" id="cov"><span id="covT">اضغط لاختيار صورة<br><small>JPG أو PNG أو WebP، أقل من 5 ميغابايت</small></span><img id="covImg" alt="" hidden><input type="file" id="covFile" accept="image/*"></label></div>
+            <div class="fld"><label for="f-alt">وصف الصورة</label><input id="f-alt" maxlength="160" placeholder="مثال: ثمار بن على أسرّة التجفيف"><small>يظهر تحت الصورة ويساعد قارئات الشاشة.</small></div>
+            <button class="btn ghost" type="button" id="covDel" hidden>إزالة الصورة</button>
+          </div>
+          <div id="emsg"></div>
+        </div>
+      </form>
+    </section>
+
+    <section id="v-messages" hidden>
+      <div class="top"><h1>رسائل التواصل</h1></div>
+      <div id="mlist" style="display:grid;gap:10px"><p class="empty">نحمّل…</p></div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/news-api.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const A=window.NewsAPI,sb=A.client,cfg=window.SITE_CONFIG,esc=A.esc;
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)};
+const ask=t=>new Promise(res=>{const d=document.createElement('div');d.className='confirm';d.innerHTML=`<div><p>${esc(t)}</p><div class="row"><button class="btn danger" type="button">نعم، احذف</button><button class="btn ghost" type="button">إلغاء</button></div></div>`;document.body.appendChild(d);const [y,n]=$$('button',d);y.onclick=()=>{d.remove();res(true)};n.onclick=()=>{d.remove();res(false)}});
+const img=u=>{u=A.safeUrl(u);return u.startsWith('assets/')?'../'+u:u};
+const PURPOSE={supply:'طلب توريد',export:'عرض للتصدير',content:'محتوى لمقهى'};
+
+if(!sb){$('#setup').hidden=false}
+else{
+  const show=v=>{['news','edit','messages'].forEach(k=>$('#v-'+k).hidden=k!==v);$$('.side [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===(v==='edit'?'news':v)))};
+  async function boot(){
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session){$('#login').hidden=false;$('#app').hidden=true;return}
+    const {data:isAdmin}=await sb.rpc('is_admin');
+    if(!isAdmin){$('#login').hidden=false;$('#app').hidden=true;$('#lmsg').innerHTML='<p class="msg bad">هذا الحساب ليس له صلاحية الإدارة. أضف بريده في جدول admins.</p>';await sb.auth.signOut();return}
+    $('#login').hidden=true;$('#app').hidden=false;$('#who').textContent=session.user.email;
+    loadNews();loadMessages();
+  }
+  $('#lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lbtn');b.disabled=true;$('#lmsg').innerHTML='';
+    const {error}=await sb.auth.signInWithPassword({email:$('#lemail').value.trim(),password:$('#lpass').value});
+    b.disabled=false;if(error){$('#lmsg').innerHTML='<p class="msg bad">البريد أو كلمة المرور غير صحيحة.</p>';return}boot()});
+  $('#logout').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+  $$('.side [data-v]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.v);if(b.dataset.v==='messages')loadMessages()}));
+
+  /* news list */
+  let NEWS=[];
+  async function loadNews(){
+    const {data,error}=await sb.from('news').select('id,title,category,status,published_at,cover_url').order('published_at',{ascending:false});
+    if(error){$('#rows').innerHTML=`<tr><td colspan="5" class="empty">تعذّر التحميل: ${esc(error.message)}</td></tr>`;return}
+    NEWS=data;
+    if(!data.length){$('#rows').innerHTML='<tr><td colspan="5" class="empty">ما في أخبار بعد. اضغط «خبر جديد».</td></tr>';return}
+    const now=Date.now();
+    $('#rows').innerHTML=data.map(n=>{const fut=new Date(n.published_at)>now;const st=n.status==='draft'?'<span class="st dr">مسودة</span>':fut?'<span class="st sch">مجدول</span>':'<span class="st pub">منشور</span>';
+      return `<tr><td><div class="t">${img(n.cover_url)?`<img src="${esc(img(n.cover_url))}" alt="">`:'<img alt="">'}<b>${esc(n.title)}</b></div></td><td>${esc(n.category)}</td><td>${st}</td><td class="meta">${A.fmtDate(n.published_at)}</td><td><div class="acts"><a class="btn ghost" target="_blank" href="../article.html?id=${n.id}">عرض</a><button class="btn ghost" data-e="${n.id}">تعديل</button><button class="btn danger" data-d="${n.id}">حذف</button></div></td></tr>`}).join('');
+    $$('[data-e]').forEach(b=>b.addEventListener('click',()=>edit(b.dataset.e)));
+    $$('[data-d]').forEach(b=>b.addEventListener('click',async()=>{const n=NEWS.find(x=>x.id===b.dataset.d);if(!await ask(`حذف «${n.title}»؟ لا يمكن التراجع.`))return;const {error}=await sb.from('news').delete().eq('id',n.id);if(error){toast('تعذّر الحذف: '+error.message);return}toast('تم حذف الخبر');loadNews()}));
+  }
+
+  /* editor */
+  let cur=null,cover=null;
+  const toLocal=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,16)};
+  function setCover(u){cover=u||null;const s=img(u);$('#covImg').hidden=!s;if(s)$('#covImg').src=s;$('#covT').hidden=!!s;$('#covDel').hidden=!s}
+  async function edit(id){
+    cur=id||null;$('#emsg').innerHTML='';$('#edTitle').textContent=id?'تعديل الخبر':'خبر جديد';
+    let n={title:'',excerpt:'',body:'',category:'أخبار',author:'',status:'published',published_at:new Date().toISOString(),cover_url:null,cover_alt:''};
+    if(id){const {data,error}=await sb.from('news').select('*').eq('id',id).single();if(error){toast('تعذّر فتح الخبر');return}n=data}
+    $('#f-title').value=n.title;$('#f-excerpt').value=n.excerpt;$('#body').value=n.body;$('#f-cat').value=n.category;$('#f-author').value=n.author||'';$('#f-status').value=n.status;$('#f-date').value=toLocal(n.published_at);$('#f-alt').value=n.cover_alt||'';
+    $('#exN').textContent=n.excerpt.length;setCover(n.cover_url);preview(false);show('edit');scrollTo(0,0);
+  }
+  $('#newBtn').addEventListener('click',()=>edit(null));
+  $('#cancel').addEventListener('click',()=>show('news'));
+  $('#f-excerpt').addEventListener('input',e=>$('#exN').textContent=e.target.value.length);
+
+  async function upload(file){
+    if(!file.type.startsWith('image/'))throw new Error('اختر ملف صورة');
+    if(file.size>5*1024*1024)throw new Error('حجم الصورة أكبر من 5 ميغابايت');
+    const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const path=`${new Date().getFullYear()}/${crypto.randomUUID()}.${ext}`;
+    const {error}=await sb.storage.from(cfg.newsBucket||'news').upload(path,file,{cacheControl:'31536000',contentType:file.type});
+    if(error)throw error;
+    return sb.storage.from(cfg.newsBucket||'news').getPublicUrl(path).data.publicUrl;
+  }
+  $('#covFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('#covT').innerHTML='نرفع الصورة…';$('#covT').hidden=false;try{setCover(await upload(f));toast('تم رفع الصورة')}catch(err){$('#covT').innerHTML='اضغط لاختيار صورة';toast(err.message)}e.target.value=''});
+  $('#covDel').addEventListener('click',()=>setCover(null));
+
+  const ta=$('#body');
+  const wrap=(a,b,ph)=>{const s=ta.selectionStart,e=ta.selectionEnd,t=ta.value.slice(s,e)||ph;ta.setRangeText(a+t+b,s,e,'select');ta.focus()};
+  const line=(p,ph)=>{const s=ta.selectionStart,e=ta.selectionEnd,t=ta.value.slice(s,e)||ph;ta.setRangeText('\n'+t.split('\n').map(l=>p+l).join('\n')+'\n',s,e,'end');ta.focus()};
+  $$('#tb [data-md]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.md;
+    if(k==='h2')line('## ','عنوان القسم');else if(k==='h3')line('### ','عنوان فرعي');else if(k==='b')wrap('**','**','نص غامق');else if(k==='ul')line('- ','عنصر');else if(k==='q')line('> ','اقتباس');
+    else if(k==='a'){const u=prompt('الرابط (يبدأ بـ https://)');if(u&&/^https:\/\//.test(u))wrap('[','](' + u + ')','نص الرابط')}
+    else if(k==='img')$('#inlineImg').click()}));
+  $('#inlineImg').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;toast('نرفع الصورة…');try{const u=await upload(f);line('','![وصف الصورة]('+u+')');toast('أضيفت الصورة للنص')}catch(err){toast(err.message)}e.target.value=''});
+  function preview(on){$('#prev').hidden=!on;ta.hidden=on;$('#tWrite').classList.toggle('on',!on);$('#tPrev').classList.toggle('on',on);if(on)$('#prev').innerHTML=DOMPurify.sanitize(marked.parse(ta.value||'*لا يوجد نص بعد*'))}
+  $('#tWrite').addEventListener('click',()=>preview(false));$('#tPrev').addEventListener('click',()=>preview(true));
+
+  $('#save').addEventListener('click',async()=>{
+    const v={title:$('#f-title').value.trim(),excerpt:$('#f-excerpt').value.trim(),body:ta.value.trim(),category:$('#f-cat').value.trim(),author:$('#f-author').value.trim()||null,status:$('#f-status').value,published_at:new Date($('#f-date').value||Date.now()).toISOString(),cover_url:cover,cover_alt:$('#f-alt').value.trim()||null};
+    const miss=[!v.title&&'العنوان',!v.excerpt&&'الملخص',!v.body&&'نص الخبر',!v.category&&'التصنيف'].filter(Boolean);
+    if(miss.length){$('#emsg').innerHTML=`<p class="msg bad">ناقص: ${miss.join('، ')}</p>`;return}
+    const b=$('#save');b.disabled=true;b.textContent='نحفظ…';
+    const q=cur?sb.from('news').update(v).eq('id',cur).select('id').single():sb.from('news').insert(v).select('id').single();
+    const {data,error}=await q;b.disabled=false;b.textContent='حفظ';
+    if(error){$('#emsg').innerHTML=`<p class="msg bad">تعذّر الحفظ: ${esc(error.message)}</p>`;return}
+    cur=data.id;toast(v.status==='published'?'تم الحفظ والنشر':'تم حفظ المسودة');loadNews();show('news');
+  });
+
+  /* messages */
+  async function loadMessages(){
+    const {data,error}=await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(200);
+    if(error){$('#mlist').innerHTML=`<p class="empty">تعذّر التحميل: ${esc(error.message)}</p>`;return}
+    const un=data.filter(m=>!m.is_read).length;$('#unread').hidden=!un;$('#unread').textContent=un;
+    if(!data.length){$('#mlist').innerHTML='<p class="empty">ما في رسائل بعد.</p>';return}
+    const L={item:'المنتج',qty:'الكمية',avail:'الكمية المتاحة',unit:'الوحدة',dest:'التسليم',market:'السوق المستهدف',kind:'نوع التوريد',cafe:'المقهى',city:'المدينة',url:'الحساب',goal:'الهدف'};
+    $('#mlist').innerHTML=data.map(m=>`<article class="mcard${m.is_read?'':' unread'}"><div class="h"><b>${esc(m.name)}</b><span class="st pub">${esc(PURPOSE[m.purpose]||m.purpose)}</span><span class="meta">${new Date(m.created_at).toLocaleString('ar-EG-u-nu-latn')}</span></div>
+      <dl><dt>التواصل</dt><dd dir="ltr" style="text-align:right">${esc(m.contact)} (${esc(m.via)})</dd>${Object.entries(m.details||{}).filter(([,x])=>x).map(([k,x])=>`<dt>${esc(L[k]||k)}</dt><dd>${esc(x)}</dd>`).join('')}${m.notes?`<dt>ملاحظات</dt><dd>${esc(m.notes)}</dd>`:''}</dl>
+      <div class="acts" style="justify-content:flex-start">${m.is_read?'':`<button class="btn ghost" data-r="${m.id}">تمّت القراءة</button>`}<button class="btn danger" data-x="${m.id}">حذف</button></div></article>`).join('');
+    $$('[data-r]').forEach(b=>b.addEventListener('click',async()=>{await sb.from('messages').update({is_read:true}).eq('id',b.dataset.r);loadMessages()}));
+    $$('[data-x]').forEach(b=>b.addEventListener('click',async()=>{if(!await ask('حذف هذه الرسالة؟'))return;await sb.from('messages').delete().eq('id',b.dataset.x);loadMessages()}));
+  }
+  boot();
+}
+}
+</script>
+</body>
+</html>

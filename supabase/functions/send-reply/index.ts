@@ -29,7 +29,7 @@ export function replyHtml(name: string, body: string, original: string) {
 <body style="margin:0;background:#efeadf;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#efeadf;"><tr><td align="center" style="padding:28px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;direction:rtl;text-align:right;">
-  <tr><td style="background:#23382c;border-radius:20px 20px 0 0;padding:24px 28px;color:#f5f2e9;font-size:21px;font-weight:700;">☕ عالم القهوة</td></tr>
+  <tr><td style="background:#23382c;border-radius:20px 20px 0 0;padding:24px 28px;color:#f5f2e9;font-size:21px;font-weight:700;">عالم القهوة</td></tr>
   <tr><td style="background:#faf8f3;padding:30px 28px 10px;">
     <p style="margin:0 0 14px;color:#23382c;font-size:19px;font-weight:700;">أهلًا ${esc(name)}،</p>
     <div style="color:#2c2620;font-size:16px;line-height:2;white-space:pre-wrap;">${esc(body)}</div>
@@ -39,9 +39,7 @@ export function replyHtml(name: string, body: string, original: string) {
     <p style="margin:0 0 6px;color:#8a8273;font-size:13px;">رسالتك السابقة</p>
     <p style="margin:0;border-right:3px solid #d6c6ac;padding:6px 12px;color:#5e675c;font-size:14px;line-height:1.8;white-space:pre-wrap;">${esc(original)}</p>
   </td></tr>` : ""}
-  <tr><td style="background:#faf8f3;padding:22px 28px 28px;border-radius:0 0 20px 20px;">
-    <a href="${esc(SITE_URL)}" style="color:#23382c;font-size:14px;font-weight:600;text-decoration:none;border-bottom:1px solid #23382c;">زيارة موقع عالم القهوة</a>
-  </td></tr>
+  <tr><td style="background:#faf8f3;padding:8px 28px 26px;border-radius:0 0 20px 20px;color:#8a8273;font-size:13px;">عالم القهوة · ${esc(SITE_URL.replace(/^https?:\/\//, ""))}</td></tr>
   <tr><td align="center" style="padding:16px;color:#8a8273;font-size:12px;">للرد، اكتب ردك مباشرة على هذا الإيميل.</td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -49,7 +47,7 @@ export function replyHtml(name: string, body: string, original: string) {
 async function sendMail(to: string, subject: string, html: string, text: string) {
   if (GMAIL_USER && GMAIL_APP_PASSWORD) {
     const t = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD } });
-    const info = await t.sendMail({ from: { name: "عالم القهوة", address: GMAIL_USER }, to, replyTo: GMAIL_USER, subject, html, text });
+    const info = await t.sendMail({ from: { name: "عالم القهوة", address: GMAIL_USER }, to, replyTo: GMAIL_USER, subject, html, text, headers: { "Auto-Submitted": "no" } });
     return info.messageId as string;
   }
   if (!RESEND_API_KEY) throw new Error("no email sender configured: set GMAIL_USER and GMAIL_APP_PASSWORD");
@@ -82,7 +80,7 @@ Deno.serve(async (req) => {
   const original = [m.details?.item || m.details?.cafe, m.notes].filter(Boolean).join("\n");
   let id = "";
   try {
-    id = await sendMail(m.contact, "رد من عالم القهوة على استفسارك", replyHtml(m.name, text, original),
+    id = await sendMail(m.contact, `${m.name}، ردنا على استفسارك لدى عالم القهوة`, replyHtml(m.name, text, original),
       `أهلًا ${m.name}،\n\n${text}\n\nمع التحية،\nفريق عالم القهوة\n${SITE_URL}`);
   } catch (e) {
     console.error("send failed", e);

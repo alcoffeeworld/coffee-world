@@ -58,3 +58,9 @@
 4. **Database > Webhooks > Create a new hook**: الجدول `messages`، الحدث `Insert`، النوع **HTTP Request**، الطريقة `POST`، الرابط `https://<project-ref>.supabase.co/functions/v1/contact-email`، وأضف Header باسم `x-webhook-secret` وقيمته نفس `WEBHOOK_SECRET`.
 
 قبل توثيق دومين في Resend، المرسل `onboarding@resend.dev` والإيميل يصل لبريد صاحب حساب Resend فقط، وهذا يكفي لإشعارات الأدمن.
+
+## التصنيفات والرد على الرسائل
+
+1. شغّل `supabase/migrations/002_categories_replies.sql` مرة واحدة في **SQL Editor** (ينشئ جدول التصنيفات وجدول الردود).
+2. انشر الدالة `supabase/functions/send-reply` بنفس طريقة `contact-email`، واترك **Verify JWT** مفعّلًا. تستخدم نفس الأسرار (`RESEND_API_KEY`).
+3. الرد بالبريد من لوحة التحكم يصل للعملاء بعد توثيق دومين في Resend وتغيير `MAIL_FROM` لعنوان على الدومين. قبل ذلك استخدم «فتح في بريدي» أو واتساب، وكلها تُسجَّل في سجل الردود.

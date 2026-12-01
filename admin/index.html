@@ -9,133 +9,178 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../assets/css/pages.css">
 <style>
-body{background:#efeadf}
-.login{min-height:100vh;display:grid;place-items:center;padding:20px}
-.lbox{width:min(100%,420px);background:var(--cream2);border:1px solid var(--line);border-radius:24px;padding:28px;display:grid;gap:14px;box-shadow:0 30px 60px -40px #23271f66}
-.lbox h1{font-size:1.5rem;color:var(--forest)}
+body{background:var(--cream)}
 .fld{display:grid;gap:6px}
-.fld label{font-size:.9rem;font-weight:500;color:var(--roast)}
-.fld input,.fld select,.fld textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line2);border-radius:10px;background:#fff;font-size:16px}
-.fld textarea{resize:vertical;line-height:1.8}
-.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--forest);box-shadow:0 0 0 3px #23382c22}
-.fld small{color:var(--muted);font-size:.8rem}
-.msg{font-size:.92rem;border-radius:10px;padding:10px 12px}
-.msg.bad{background:#f4ded7;color:#7a2c1d}.msg.ok{background:#e4ead8;color:var(--forest)}
-.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
-.side{background:var(--forest);color:var(--cream);padding:20px 14px;display:grid;align-content:start;gap:6px;position:sticky;top:0;height:100vh}
-.side .brand{color:var(--cream);margin-bottom:14px}
-.side button,.side a.sl{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:start;border:0;background:none;color:var(--cream);opacity:.8;padding:10px 12px;border-radius:12px;cursor:pointer;text-decoration:none;font-size:.95rem}
-.side button:hover,.side a.sl:hover{opacity:1;background:#ffffff14}
-.side button.on{opacity:1;background:#ffffff22}
-.side .who{margin-top:18px;font-size:.8rem;opacity:.7;overflow-wrap:anywhere}
-.badge{font-size:.72rem;background:var(--cherry);color:#fff;border-radius:99px;padding:0 8px}
-.main{padding:clamp(16px,3vw,32px);display:grid;gap:16px;align-content:start}
-.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.top h1{font-size:1.6rem;color:var(--forest)}
-.panel{background:var(--cream2);border:1px solid var(--line);border-radius:20px;padding:16px}
-.tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.fld>label,.lbl{font-size:.86rem;font-weight:600;color:var(--roast)}
+.fld small,.hint{color:var(--muted);font-size:.8rem}
+.inp{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line2);border-radius:6px;background:var(--paper);font-size:16px;transition:border-color .2s,box-shadow .2s}
+textarea.inp{resize:vertical;line-height:1.85}
+.inp:focus{outline:none;border-color:var(--forest);box-shadow:0 0 0 3px #23382c1a}
+.msg{font-size:.9rem;padding:8px 12px;border-inline-start:3px solid}
+.msg.bad{color:#8a3324;border-color:var(--cherry);background:#b8473210}.msg.ok{color:var(--forest);border-color:var(--agri);background:#a4ad8722}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lbox{width:min(100%,400px);display:grid;gap:16px}
+.lbox h1{font-size:1.6rem;color:var(--forest)}
+/* shell */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--cream) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:clamp(16px,3vw,40px);height:60px}
+.top .tabs{border:0;height:100%;align-items:stretch}
+.top .tabs button{display:flex;align-items:center;gap:6px;padding:0}
+.top .who{margin-inline-start:auto;display:flex;align-items:center;gap:18px;font-size:.85rem;color:var(--muted)}
+.count{font-size:.75rem;color:var(--cherry);font-weight:700}
+.main{padding-block:clamp(22px,3.5vw,40px) 60px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
+.head h1{font-size:clamp(1.5rem,1.2rem + 1vw,2rem);color:var(--forest)}
+.head p{color:var(--muted);font-size:.92rem}
+/* news table */
+.tbl{width:100%;border-collapse:collapse;font-size:.93rem}
 .tblw{overflow-x:auto}
-.tbl th{color:var(--muted);font-weight:500;text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-.tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
-.tbl tr:last-child td{border-bottom:0}
-.tbl .t{display:flex;gap:10px;align-items:center;min-width:240px}
-.tbl .t img{width:56px;height:40px;border-radius:8px;object-fit:cover;background:var(--sand);flex:none}
-.tbl .t b{color:var(--forest);font-weight:600;line-height:1.4}
-.st{font-size:.78rem;border-radius:99px;padding:2px 10px;white-space:nowrap}
-.st.pub{background:#a4ad8740;color:var(--forest)}.st.dr{background:#ece5d6;color:var(--muted)}.st.sch{background:#f2b84b33;color:#7a5410}
-.acts{display:flex;gap:6px;justify-content:flex-end;white-space:nowrap}
-.acts .btn{min-height:34px;padding:0 12px;font-size:.85rem}
-.ed{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
-.ed .col{display:grid;gap:14px}
-.tb{display:flex;flex-wrap:wrap;gap:4px;padding:6px;border:1px solid var(--line2);border-bottom:0;border-radius:10px 10px 0 0;background:#f6f2e8}
-.tb button{border:0;background:none;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:.88rem;color:var(--roast)}
-.tb button:hover{background:#e9e1d1}
+.tbl th{color:var(--muted);font-weight:500;font-size:.8rem;text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:14px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:hover td{background:#faf7f0}
+.tbl .t{display:flex;gap:14px;align-items:center;min-width:260px}
+.tbl .t img,.tbl .t .ph{width:64px;height:44px;border-radius:4px;object-fit:cover;background:var(--sand);flex:none}
+.tbl .t b{color:var(--forest);font-weight:600;line-height:1.45}
+.st{font-size:.82rem;white-space:nowrap}
+.st::before{content:"";display:inline-block;width:8px;height:2px;margin-inline-end:6px;vertical-align:middle;background:currentColor}
+.st.pub{color:var(--forest)}.st.dr{color:var(--muted)}.st.sch{color:#9a6a12}
+.acts{display:flex;gap:16px;justify-content:flex-end;white-space:nowrap;font-size:.88rem}
+.empty{padding:40px 0;text-align:center;color:var(--muted)}
+/* editor */
+.ed{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.col{display:grid;gap:18px;align-content:start}
+.side{position:sticky;top:84px}
+.sect{display:grid;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.sect:last-child{border-bottom:0}
+.sect h2{font-size:.95rem;color:var(--forest)}
+.cats{display:grid;gap:12px;padding:14px 0 18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.cats .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.ctok{display:inline-flex;align-items:center;gap:8px;font-size:.93rem;color:var(--roast);padding-bottom:3px;border-bottom:1px solid var(--line2)}
+.ctok button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:1rem;line-height:1;padding:0}
+.ctok button:hover{color:var(--cherry)}
+.cadd{display:flex;gap:8px;align-items:center}
+.cadd .inp{min-height:38px;width:200px;padding:4px 10px}
+.cpick{display:flex;flex-wrap:wrap;gap:6px 18px;border-bottom:1px solid var(--line)}
+.cpick button{border:0;background:none;padding:6px 0 9px;margin-bottom:-1px;border-bottom:2px solid transparent;color:var(--muted);cursor:pointer}
+.cpick button.on{color:var(--forest);border-bottom-color:var(--cherry);font-weight:600}
+.tb{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
+.tb button{border:0;background:none;padding:2px 0;cursor:pointer;font-size:.86rem;color:var(--muted)}
+.tb button:hover{color:var(--forest)}
 .tb .sp{margin-inline-start:auto}
-.tb button.on{background:var(--forest);color:var(--cream)}
-#body{border-radius:0 0 10px 10px;min-height:380px;font-family:inherit}
-.prev{min-height:380px;border:1px solid var(--line2);border-radius:0 0 10px 10px;background:#fff;padding:16px 20px;line-height:2;overflow:auto}
+.tb .mode.on{color:var(--forest);border-bottom:2px solid var(--cherry);font-weight:600}
+#body{border:0;border-radius:0;background:none;box-shadow:none;min-height:420px;padding:16px 2px;font-size:1.05rem}
+.prev{min-height:420px;padding:16px 2px;line-height:2;font-size:1.05rem}
 .prev h2{color:var(--forest);font-size:1.4rem;margin-block:1em .4em}.prev h3{color:var(--roast);margin-block:1em .4em}
-.prev blockquote{margin:1em 0;padding:10px 16px;border-inline-start:4px solid var(--cherry);background:var(--cream2);border-radius:10px}
-.prev img{border-radius:12px}
-.cov{aspect-ratio:16/10;border:2px dashed var(--line2);border-radius:14px;display:grid;place-items:center;overflow:hidden;background:#fff;color:var(--muted);text-align:center;cursor:pointer;position:relative}
+.prev blockquote{margin:1em 0;padding:2px 16px;border-inline-start:3px solid var(--cherry);color:var(--roast)}
+.prev img{border-radius:6px}
+.bodywrap{border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.cov{aspect-ratio:16/10;border:1px dashed var(--line2);border-radius:6px;display:grid;place-items:center;overflow:hidden;color:var(--muted);text-align:center;cursor:pointer;position:relative;font-size:.9rem}
 .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cov input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.mcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px}
-.mcard.unread{border-color:var(--cherry);box-shadow:0 0 0 1px #b8473233}
-.mcard .h{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
-.mcard .h b{color:var(--forest)}
-.mcard dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:.9rem}
-.mcard dt{color:var(--muted)}.mcard dd{margin:0;overflow-wrap:anywhere}
-.empty{padding:30px;text-align:center;color:var(--muted)}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--forest);color:var(--cream);padding:10px 18px;border-radius:99px;z-index:99;box-shadow:0 10px 30px -10px #0007}
+.radio{display:flex;gap:22px}
+.radio label{display:flex;align-items:center;gap:8px;font-size:.93rem;cursor:pointer}
+.radio input{accent-color:var(--forest);width:16px;height:16px}
+.savebar{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+/* messages */
+.mlist{}
+.mrow{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(0,2.4fr) auto;gap:14px 24px;align-items:center;width:100%;text-align:start;border:0;background:none;padding:16px 4px;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
+.mrow:hover{background:#faf7f0}
+.mrow.unread::before{content:"";position:absolute;inset-block:14px;inset-inline-start:-12px;width:2px;background:var(--cherry)}
+.mrow .nm{font-weight:600;color:var(--forest);display:grid}
+.mrow .nm small{font-weight:400;color:var(--muted);font-size:.8rem}
+.mrow.unread .nm{color:var(--ink)}
+.mrow .pv{color:var(--muted);font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .dt{color:var(--muted);font-size:.8rem;white-space:nowrap;display:grid;justify-items:end}
+.mrow .rp{color:var(--forest);font-size:.76rem}
+.mrow[aria-expanded=true]{background:#faf7f0}
+.mdet{padding:6px 4px 26px;border-bottom:1px solid var(--line);background:#faf7f0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px clamp(24px,4vw,48px)}
+.dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 18px;margin:0;font-size:.93rem;align-content:start}
+.dl dt{color:var(--muted)}.dl dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+.dl dd.ltr{direction:ltr;text-align:right}
+.notes{grid-column:1/-1;border-inline-start:3px solid var(--sand);padding:4px 14px;color:var(--roast);line-height:1.9;white-space:pre-wrap}
+.reply{display:grid;gap:12px;align-content:start}
+.reply h3{font-size:.95rem;color:var(--forest)}
+.hist{display:grid;gap:10px}
+.hist div{font-size:.9rem;border-inline-start:2px solid var(--agri);padding:2px 12px;white-space:pre-wrap}
+.hist small{display:block;color:var(--muted);font-size:.78rem}
+.ract{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--forest);color:var(--cream);padding:10px 18px;border-radius:6px;z-index:99;box-shadow:0 10px 30px -10px #0007}
 .confirm{position:fixed;inset:0;background:#1e1a1688;display:grid;place-items:center;z-index:98;padding:20px}
-.confirm div{background:var(--cream2);border-radius:20px;padding:22px;max-width:380px;display:grid;gap:14px}
-@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;align-items:center}.side .brand,.side .who{display:none}.ed{grid-template-columns:minmax(0,1fr)}}
+.confirm>div{background:var(--paper);border-radius:10px;padding:22px;max-width:380px;display:grid;gap:16px}
+@media (max-width:900px){.ed{grid-template-columns:minmax(0,1fr)}.side{position:static}.mdet{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.top .who span{display:none}.mrow{grid-template-columns:minmax(0,1fr) auto}.mrow .pv{grid-column:1/-1;grid-row:2}}
 </style>
 </head>
 <body>
-<div id="setup" class="login" hidden><div class="lbox"><h1>لوحة التحكم غير مربوطة بعد</h1><p class="meta">أضف رابط مشروع Supabase والمفتاح العام في الملف <b>assets/js/config.js</b>، ثم شغّل الملف <b>supabase/schema.sql</b> مرة واحدة. التفاصيل في ملف README.</p><a class="btn ghost" href="../index.html">الرجوع للموقع</a></div></div>
+<div id="setup" class="login" hidden><div class="lbox"><h1>لوحة التحكم غير مربوطة بعد</h1><p class="meta">أضف رابط مشروع Supabase والمفتاح العام في <b>assets/js/config.js</b>، ثم شغّل <b>supabase/schema.sql</b>.</p><a class="link" href="../index.html">الرجوع للموقع</a></div></div>
 
 <div id="login" class="login" hidden>
   <form class="lbox" id="lform">
     <a class="brand" href="../index.html"><img src="../assets/coffee/beans/roasted-bean-34.svg" alt="">عالم القهوة</a>
     <h1>دخول لوحة التحكم</h1>
-    <div class="fld"><label for="lemail">البريد الإلكتروني</label><input id="lemail" type="email" autocomplete="username" dir="ltr" required></div>
-    <div class="fld"><label for="lpass">كلمة المرور</label><input id="lpass" type="password" autocomplete="current-password" dir="ltr" required></div>
-    <button class="btn" type="submit" id="lbtn">دخول</button>
+    <div class="fld"><label for="lemail">البريد الإلكتروني</label><input class="inp" id="lemail" type="email" autocomplete="username" dir="ltr" required></div>
+    <div class="fld"><label for="lpass">كلمة المرور</label><input class="inp" id="lpass" type="password" autocomplete="current-password" dir="ltr" required></div>
+    <div><button class="btn" type="submit" id="lbtn">دخول</button></div>
     <div id="lmsg"></div>
   </form>
 </div>
 
-<div id="app" class="app" hidden>
-  <aside class="side">
+<div id="app" hidden>
+  <header class="top"><div class="wrap">
     <a class="brand" href="../index.html" target="_blank"><img src="../assets/coffee/beans/roasted-bean-34.svg" alt="">عالم القهوة</a>
-    <button type="button" class="on" data-v="news">الأخبار والقصص</button>
-    <button type="button" data-v="messages">رسائل التواصل <span class="badge" id="unread" hidden></span></button>
-    <a class="sl" href="../news.html" target="_blank">عرض صفحة الأخبار ↗</a>
-    <button type="button" id="logout">تسجيل الخروج</button>
-    <p class="who" id="who"></p>
-  </aside>
-  <main class="main">
+    <nav class="tabs" aria-label="أقسام لوحة التحكم"><button type="button" class="on" data-v="news">الأخبار</button><button type="button" data-v="messages">الرسائل <span class="count" id="unread"></span></button></nav>
+    <div class="who"><span id="who"></span><a class="link muted" href="../news.html" target="_blank">عرض الموقع</a><button class="link muted" type="button" id="logout">خروج</button></div>
+  </div></header>
+
+  <main class="main wrap">
     <section id="v-news">
-      <div class="top"><h1>الأخبار والقصص</h1><button class="btn" type="button" id="newBtn">+ خبر جديد</button></div>
-      <p class="meta" style="margin-block:6px 12px">الصفحة الرئيسية تعرض آخر 5 أخبار منشورة، وصفحة الأخبار تعرضها كلها.</p>
-      <div class="panel tblw"><table class="tbl"><thead><tr><th>الخبر</th><th>التصنيف</th><th>الحالة</th><th>تاريخ النشر</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">نحمّل…</td></tr></tbody></table></div>
+      <div class="head"><div><h1>الأخبار والقصص</h1><p>الصفحة الرئيسية تعرض آخر 5 أخبار منشورة، وصفحة الأخبار تعرضها كلها.</p></div><button class="btn" type="button" id="newBtn">خبر جديد</button></div>
+      <div class="tabs" id="nfilter" style="margin-bottom:6px"><button type="button" class="on" data-f="all">الكل</button><button type="button" data-f="pub">منشور</button><button type="button" data-f="draft">مسودات</button><button type="button" data-f="sch">مجدول</button></div>
+      <div class="tblw"><table class="tbl"><thead><tr><th>الخبر</th><th>التصنيف</th><th>الحالة</th><th>تاريخ النشر</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">نحمّل…</td></tr></tbody></table></div>
     </section>
 
     <section id="v-edit" hidden>
-      <div class="top"><h1 id="edTitle">خبر جديد</h1><div class="row"><button class="btn ghost" type="button" id="cancel">رجوع</button><button class="btn" type="button" id="save">حفظ</button></div></div>
+      <div class="head"><h1 id="edTitle">خبر جديد</h1><button class="link muted" type="button" id="cancel">رجوع للأخبار</button></div>
+      <div class="cats">
+        <div class="row"><span class="lbl">التصنيفات</span><span class="hint">أضف التصنيفات مرة واحدة، ثم اختر واحدًا لكل خبر.</span></div>
+        <div class="row" id="catList"></div>
+        <form class="cadd" id="catForm"><input class="inp" id="catNew" maxlength="40" placeholder="تصنيف جديد" aria-label="اسم التصنيف الجديد"><button class="link" type="submit">إضافة</button></form>
+        <div id="catMsg"></div>
+      </div>
       <form class="ed" id="ef" novalidate>
         <div class="col">
-          <div class="fld"><label for="f-title">عنوان الخبر *</label><input id="f-title" maxlength="200" required></div>
-          <div class="fld"><label for="f-excerpt">ملخص قصير *</label><textarea id="f-excerpt" rows="3" maxlength="400" required></textarea><small><span id="exN">0</span>/400 · يظهر في البطاقات وتحت العنوان في صفحة الخبر</small></div>
-          <div class="fld"><label for="body">نص الخبر الكامل *</label>
-            <div class="tb" id="tb"><button type="button" data-md="h2">عنوان</button><button type="button" data-md="h3">عنوان فرعي</button><button type="button" data-md="b"><b>غامق</b></button><button type="button" data-md="ul">قائمة</button><button type="button" data-md="q">اقتباس</button><button type="button" data-md="a">رابط</button><button type="button" data-md="img">صورة داخل النص</button><input type="file" id="inlineImg" accept="image/*" hidden><span class="sp"></span><button type="button" class="on" id="tWrite">كتابة</button><button type="button" id="tPrev">معاينة</button></div>
-            <textarea id="body" required placeholder="اكتب الخبر هنا. السطر الفارغ يبدأ فقرة جديدة."></textarea>
-            <div class="prev" id="prev" hidden></div>
+          <div class="fld"><label>التصنيف *</label><div class="cpick" id="catPick"></div></div>
+          <div class="fld"><label for="f-title">العنوان *</label><input class="inp" id="f-title" maxlength="200" required style="font-size:1.25rem;font-weight:600"></div>
+          <div class="fld"><label for="f-excerpt">الملخص *</label><textarea class="inp" id="f-excerpt" rows="2" maxlength="400" required></textarea><small><span id="exN">0</span>/400 · يظهر في القوائم وتحت العنوان</small></div>
+          <div class="fld"><label for="body">نص الخبر *</label>
+            <div class="bodywrap">
+              <div class="tb" id="tb"><button type="button" data-md="h2">عنوان</button><button type="button" data-md="h3">عنوان فرعي</button><button type="button" data-md="b">غامق</button><button type="button" data-md="ul">قائمة</button><button type="button" data-md="q">اقتباس</button><button type="button" data-md="a">رابط</button><button type="button" data-md="img">صورة</button><input type="file" id="inlineImg" accept="image/*" hidden><span class="sp"></span><button type="button" class="mode on" id="tWrite">كتابة</button><button type="button" class="mode" id="tPrev">معاينة</button></div>
+              <textarea class="inp" id="body" required placeholder="اكتب الخبر هنا. السطر الفارغ يبدأ فقرة جديدة."></textarea>
+              <div class="prev" id="prev" hidden></div>
+            </div>
           </div>
         </div>
-        <div class="col">
-          <div class="panel col">
-            <div class="fld"><label for="f-status">الحالة</label><select id="f-status"><option value="published">منشور</option><option value="draft">مسودة (لا يظهر في الموقع)</option></select></div>
-            <div class="fld"><label for="f-date">تاريخ ووقت النشر</label><input id="f-date" type="datetime-local"><small>تاريخ مستقبلي يعني نشر مجدول: يظهر الخبر تلقائيًا في وقته.</small></div>
-            <div class="fld"><label for="f-cat">التصنيف *</label><input id="f-cat" list="cats" required><datalist id="cats"><option>أخبار</option><option>من المنشأ</option><option>من السوق</option><option>من داخل المقهى</option><option>قصص</option></datalist></div>
-            <div class="fld"><label for="f-author">الكاتب (اختياري)</label><input id="f-author" maxlength="80"></div>
+        <div class="col side">
+          <div class="sect"><h2>النشر</h2>
+            <div class="radio"><label><input type="radio" name="st" value="published" checked>منشور</label><label><input type="radio" name="st" value="draft">مسودة</label></div>
+            <div class="fld"><label for="f-date">تاريخ ووقت النشر</label><input class="inp" id="f-date" type="datetime-local"><small>تاريخ مستقبلي يعني نشرًا مجدولًا.</small></div>
+            <div class="fld"><label for="f-author">الكاتب</label><input class="inp" id="f-author" maxlength="80" placeholder="اختياري"></div>
           </div>
-          <div class="panel col">
-            <div class="fld"><label>صورة الغلاف</label><label class="cov" id="cov"><span id="covT">اضغط لاختيار صورة<br><small>JPG أو PNG أو WebP، أقل من 5 ميغابايت</small></span><img id="covImg" alt="" hidden><input type="file" id="covFile" accept="image/*"></label></div>
-            <div class="fld"><label for="f-alt">وصف الصورة</label><input id="f-alt" maxlength="160" placeholder="مثال: ثمار بن على أسرّة التجفيف"><small>يظهر تحت الصورة ويساعد قارئات الشاشة.</small></div>
-            <button class="btn ghost" type="button" id="covDel" hidden>إزالة الصورة</button>
+          <div class="sect"><h2>صورة الغلاف</h2>
+            <label class="cov" id="cov"><span id="covT">اختر صورة<br><small>JPG أو PNG أو WebP، أقل من 5 ميغابايت</small></span><img id="covImg" alt="" hidden><input type="file" id="covFile" accept="image/*"></label>
+            <div class="fld"><label for="f-alt">وصف الصورة</label><input class="inp" id="f-alt" maxlength="160" placeholder="مثال: ثمار بن على أسرّة التجفيف"></div>
+            <button class="link danger" type="button" id="covDel" hidden>إزالة الصورة</button>
           </div>
-          <div id="emsg"></div>
+          <div class="sect"><div class="savebar"><button class="btn" type="button" id="save">حفظ</button><a class="link muted" id="viewLink" target="_blank" hidden>عرض في الموقع</a></div><div id="emsg"></div></div>
         </div>
       </form>
     </section>
 
     <section id="v-messages" hidden>
-      <div class="top"><h1>رسائل التواصل</h1></div>
-      <div id="mlist" style="display:grid;gap:10px"><p class="empty">نحمّل…</p></div>
+      <div class="head"><div><h1>رسائل التواصل</h1><p>اضغط على أي رسالة لعرض تفاصيلها والرد عليها.</p></div></div>
+      <div class="tabs" id="mfilter" style="margin-bottom:6px"><button type="button" class="on" data-f="all">الكل</button><button type="button" data-f="unread">غير مقروءة</button><button type="button" data-f="replied">تم الرد</button></div>
+      <div class="mlist" id="mlist"><p class="empty">نحمّل…</p></div>
     </section>
   </main>
 </div>
@@ -149,57 +194,91 @@ body{background:#efeadf}
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const A=window.NewsAPI,sb=A.client,cfg=window.SITE_CONFIG,esc=A.esc;
-const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)};
-const ask=t=>new Promise(res=>{const d=document.createElement('div');d.className='confirm';d.innerHTML=`<div><p>${esc(t)}</p><div class="row"><button class="btn danger" type="button">نعم، احذف</button><button class="btn ghost" type="button">إلغاء</button></div></div>`;document.body.appendChild(d);const [y,n]=$$('button',d);y.onclick=()=>{d.remove();res(true)};n.onclick=()=>{d.remove();res(false)}});
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)};
+const ask=(t,yes='نعم، احذف')=>new Promise(res=>{const d=document.createElement('div');d.className='confirm';d.innerHTML=`<div><p>${esc(t)}</p><div class="ract"><button class="btn" type="button">${esc(yes)}</button><button class="link muted" type="button">إلغاء</button></div></div>`;document.body.appendChild(d);const [y,n]=$$('button',d);y.onclick=()=>{d.remove();res(true)};n.onclick=()=>{d.remove();res(false)}});
 const img=u=>{u=A.safeUrl(u);return u.startsWith('assets/')?'../'+u:u};
 const PURPOSE={supply:'طلب توريد',export:'عرض للتصدير',content:'محتوى لمقهى'};
+const KIND={crops:'محاصيل البن',products:'منتجات المقاهي'};
+const VIA={email:'البريد الإلكتروني',phone:'اتصال هاتفي',whatsapp:'واتساب'};
+const CH={email:'بالبريد',whatsapp:'عبر واتساب',phone:'باتصال',note:'ملاحظة'};
+const when=d=>new Date(d).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'});
+const ago=d=>{const s=(Date.now()-new Date(d))/1000;if(s<3600)return`قبل ${Math.max(1,Math.round(s/60))} د`;if(s<86400)return`قبل ${Math.round(s/3600)} س`;return new Date(d).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short'})};
 
 if(!sb){$('#setup').hidden=false}
 else{
-  const show=v=>{['news','edit','messages'].forEach(k=>$('#v-'+k).hidden=k!==v);$$('.side [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===(v==='edit'?'news':v)))};
+  const show=v=>{['news','edit','messages'].forEach(k=>$('#v-'+k).hidden=k!==v);$$('.top [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===(v==='edit'?'news':v)));scrollTo(0,0)};
   async function boot(){
     const {data:{session}}=await sb.auth.getSession();
     if(!session){$('#login').hidden=false;$('#app').hidden=true;return}
     const {data:isAdmin}=await sb.rpc('is_admin');
-    if(!isAdmin){$('#login').hidden=false;$('#app').hidden=true;$('#lmsg').innerHTML='<p class="msg bad">هذا الحساب ليس له صلاحية الإدارة. أضف بريده في جدول admins.</p>';await sb.auth.signOut();return}
+    if(!isAdmin){$('#login').hidden=false;$('#app').hidden=true;$('#lmsg').innerHTML='<p class="msg bad">هذا الحساب ليس له صلاحية الإدارة.</p>';await sb.auth.signOut();return}
     $('#login').hidden=true;$('#app').hidden=false;$('#who').textContent=session.user.email;
-    loadNews();loadMessages();
+    loadNews();loadMessages();loadCats();
   }
   $('#lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lbtn');b.disabled=true;$('#lmsg').innerHTML='';
     const {error}=await sb.auth.signInWithPassword({email:$('#lemail').value.trim(),password:$('#lpass').value});
     b.disabled=false;if(error){$('#lmsg').innerHTML='<p class="msg bad">البريد أو كلمة المرور غير صحيحة.</p>';return}boot()});
   $('#logout').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
-  $$('.side [data-v]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.v);if(b.dataset.v==='messages')loadMessages()}));
+  $$('.top [data-v]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.v);if(b.dataset.v==='messages')loadMessages()}));
 
-  /* news list */
-  let NEWS=[];
+  /* ---------- categories ---------- */
+  let CATS=[],CAT_OK=true,curCat='';
+  async function loadCats(){
+    const {data,error}=await sb.from('categories').select('name,sort').order('sort').order('name');
+    if(error){CAT_OK=false;const used=[...new Set(NEWS.map(n=>n.category))];CATS=used.length?used:['أخبار'];$('#catMsg').innerHTML='<p class="msg bad">جدول التصنيفات غير موجود بعد. شغّل ملف 002_categories_replies.sql في Supabase.</p>'}
+    else{CAT_OK=true;CATS=data.map(c=>c.name);$('#catMsg').innerHTML=''}
+    renderCats();
+  }
+  function renderCats(){
+    $('#catList').innerHTML=CATS.length?CATS.map(c=>`<span class="ctok">${esc(c)}${CAT_OK?`<button type="button" data-del="${esc(c)}" aria-label="حذف ${esc(c)}">×</button>`:''}</span>`).join(''):'<span class="hint">ما في تصنيفات بعد.</span>';
+    $$('#catList [data-del]').forEach(b=>b.addEventListener('click',async()=>{const c=b.dataset.del;const used=NEWS.filter(n=>n.category===c).length;
+      if(!await ask(used?`التصنيف «${c}» مستخدم في ${used} خبر. حذفه من القائمة لا يغيّر الأخبار نفسها. متأكد؟`:`حذف التصنيف «${c}»؟`))return;
+      const {error}=await sb.from('categories').delete().eq('name',c);if(error){toast('تعذّر الحذف: '+error.message);return}if(curCat===c)curCat='';loadCats()}));
+    const list=curCat&&!CATS.includes(curCat)?[...CATS,curCat]:CATS;
+    $('#catPick').innerHTML=list.map(c=>`<button type="button" class="${c===curCat?'on':''}">${esc(c)}</button>`).join('')||'<span class="hint" style="padding:6px 0 9px">أضف تصنيفًا من الأعلى أولًا.</span>';
+    $$('#catPick button').forEach(b=>b.addEventListener('click',()=>{curCat=b.textContent;renderCats()}));
+  }
+  $('#catForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('#catNew').value.trim();if(!v)return;
+    if(CATS.includes(v)){toast('التصنيف موجود');return}
+    if(!CAT_OK){toast('شغّل ملف التصنيفات في Supabase أولًا');return}
+    const {error}=await sb.from('categories').insert({name:v,sort:CATS.length});if(error){toast('تعذّرت الإضافة: '+error.message);return}
+    $('#catNew').value='';curCat=curCat||v;toast('أضيف التصنيف');loadCats()});
+
+  /* ---------- news list ---------- */
+  let NEWS=[],nf='all';
+  const state=n=>n.status==='draft'?'draft':new Date(n.published_at)>Date.now()?'sch':'pub';
   async function loadNews(){
     const {data,error}=await sb.from('news').select('id,title,category,status,published_at,cover_url').order('published_at',{ascending:false});
     if(error){$('#rows').innerHTML=`<tr><td colspan="5" class="empty">تعذّر التحميل: ${esc(error.message)}</td></tr>`;return}
-    NEWS=data;
-    if(!data.length){$('#rows').innerHTML='<tr><td colspan="5" class="empty">ما في أخبار بعد. اضغط «خبر جديد».</td></tr>';return}
-    const now=Date.now();
-    $('#rows').innerHTML=data.map(n=>{const fut=new Date(n.published_at)>now;const st=n.status==='draft'?'<span class="st dr">مسودة</span>':fut?'<span class="st sch">مجدول</span>':'<span class="st pub">منشور</span>';
-      return `<tr><td><div class="t">${img(n.cover_url)?`<img src="${esc(img(n.cover_url))}" alt="">`:'<img alt="">'}<b>${esc(n.title)}</b></div></td><td>${esc(n.category)}</td><td>${st}</td><td class="meta">${A.fmtDate(n.published_at)}</td><td><div class="acts"><a class="btn ghost" target="_blank" href="../article.html?id=${n.id}">عرض</a><button class="btn ghost" data-e="${n.id}">تعديل</button><button class="btn danger" data-d="${n.id}">حذف</button></div></td></tr>`}).join('');
+    NEWS=data;renderNews();
+  }
+  function renderNews(){
+    const list=NEWS.filter(n=>nf==='all'||state(n)===nf);
+    if(!list.length){$('#rows').innerHTML=`<tr><td colspan="5" class="empty">${NEWS.length?'ما في أخبار هنا.':'ما في أخبار بعد. اضغط «خبر جديد».'}</td></tr>`;return}
+    const L={pub:['pub','منشور'],draft:['dr','مسودة'],sch:['sch','مجدول']};
+    $('#rows').innerHTML=list.map(n=>{const [c,t]=L[state(n)];
+      return `<tr><td><div class="t">${img(n.cover_url)?`<img src="${esc(img(n.cover_url))}" alt="">`:'<span class="ph"></span>'}<b>${esc(n.title)}</b></div></td><td>${esc(n.category)}</td><td><span class="st ${c}">${t}</span></td><td class="meta">${A.fmtDate(n.published_at)}</td><td><div class="acts"><a class="link muted" target="_blank" href="../article.html?id=${n.id}">عرض</a><button class="link" data-e="${n.id}">تعديل</button><button class="link danger" data-d="${n.id}">حذف</button></div></td></tr>`}).join('');
     $$('[data-e]').forEach(b=>b.addEventListener('click',()=>edit(b.dataset.e)));
     $$('[data-d]').forEach(b=>b.addEventListener('click',async()=>{const n=NEWS.find(x=>x.id===b.dataset.d);if(!await ask(`حذف «${n.title}»؟ لا يمكن التراجع.`))return;const {error}=await sb.from('news').delete().eq('id',n.id);if(error){toast('تعذّر الحذف: '+error.message);return}toast('تم حذف الخبر');loadNews()}));
   }
+  $$('#nfilter button').forEach(b=>b.addEventListener('click',()=>{nf=b.dataset.f;$$('#nfilter button').forEach(x=>x.classList.toggle('on',x===b));renderNews()}));
 
-  /* editor */
+  /* ---------- editor ---------- */
   let cur=null,cover=null;
   const toLocal=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,16)};
   function setCover(u){cover=u||null;const s=img(u);$('#covImg').hidden=!s;if(s)$('#covImg').src=s;$('#covT').hidden=!!s;$('#covDel').hidden=!s}
   async function edit(id){
     cur=id||null;$('#emsg').innerHTML='';$('#edTitle').textContent=id?'تعديل الخبر':'خبر جديد';
-    let n={title:'',excerpt:'',body:'',category:'أخبار',author:'',status:'published',published_at:new Date().toISOString(),cover_url:null,cover_alt:''};
+    let n={title:'',excerpt:'',body:'',category:CATS[0]||'',author:'',status:'published',published_at:new Date().toISOString(),cover_url:null,cover_alt:''};
     if(id){const {data,error}=await sb.from('news').select('*').eq('id',id).single();if(error){toast('تعذّر فتح الخبر');return}n=data}
-    $('#f-title').value=n.title;$('#f-excerpt').value=n.excerpt;$('#body').value=n.body;$('#f-cat').value=n.category;$('#f-author').value=n.author||'';$('#f-status').value=n.status;$('#f-date').value=toLocal(n.published_at);$('#f-alt').value=n.cover_alt||'';
-    $('#exN').textContent=n.excerpt.length;setCover(n.cover_url);preview(false);show('edit');scrollTo(0,0);
+    $('#f-title').value=n.title;$('#f-excerpt').value=n.excerpt;$('#body').value=n.body;$('#f-author').value=n.author||'';$('#f-date').value=toLocal(n.published_at);$('#f-alt').value=n.cover_alt||'';
+    $$('[name=st]').forEach(r=>r.checked=r.value===n.status);curCat=n.category;renderCats();
+    $('#viewLink').hidden=!id;if(id)$('#viewLink').href='../article.html?id='+id;
+    $('#exN').textContent=n.excerpt.length;setCover(n.cover_url);preview(false);show('edit');
   }
   $('#newBtn').addEventListener('click',()=>edit(null));
   $('#cancel').addEventListener('click',()=>show('news'));
   $('#f-excerpt').addEventListener('input',e=>$('#exN').textContent=e.target.value.length);
-
   async function upload(file){
     if(!file.type.startsWith('image/'))throw new Error('اختر ملف صورة');
     if(file.size>5*1024*1024)throw new Error('حجم الصورة أكبر من 5 ميغابايت');
@@ -209,9 +288,8 @@ else{
     if(error)throw error;
     return sb.storage.from(cfg.newsBucket||'news').getPublicUrl(path).data.publicUrl;
   }
-  $('#covFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('#covT').innerHTML='نرفع الصورة…';$('#covT').hidden=false;try{setCover(await upload(f));toast('تم رفع الصورة')}catch(err){$('#covT').innerHTML='اضغط لاختيار صورة';toast(err.message)}e.target.value=''});
+  $('#covFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('#covT').textContent='نرفع الصورة…';$('#covT').hidden=false;try{setCover(await upload(f));toast('تم رفع الصورة')}catch(err){$('#covT').textContent='اختر صورة';toast(err.message)}e.target.value=''});
   $('#covDel').addEventListener('click',()=>setCover(null));
-
   const ta=$('#body');
   const wrap=(a,b,ph)=>{const s=ta.selectionStart,e=ta.selectionEnd,t=ta.value.slice(s,e)||ph;ta.setRangeText(a+t+b,s,e,'select');ta.focus()};
   const line=(p,ph)=>{const s=ta.selectionStart,e=ta.selectionEnd,t=ta.value.slice(s,e)||ph;ta.setRangeText('\n'+t.split('\n').map(l=>p+l).join('\n')+'\n',s,e,'end');ta.focus()};
@@ -222,31 +300,88 @@ else{
   $('#inlineImg').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;toast('نرفع الصورة…');try{const u=await upload(f);line('','![وصف الصورة]('+u+')');toast('أضيفت الصورة للنص')}catch(err){toast(err.message)}e.target.value=''});
   function preview(on){$('#prev').hidden=!on;ta.hidden=on;$('#tWrite').classList.toggle('on',!on);$('#tPrev').classList.toggle('on',on);if(on)$('#prev').innerHTML=DOMPurify.sanitize(marked.parse(ta.value||'*لا يوجد نص بعد*'))}
   $('#tWrite').addEventListener('click',()=>preview(false));$('#tPrev').addEventListener('click',()=>preview(true));
-
   $('#save').addEventListener('click',async()=>{
-    const v={title:$('#f-title').value.trim(),excerpt:$('#f-excerpt').value.trim(),body:ta.value.trim(),category:$('#f-cat').value.trim(),author:$('#f-author').value.trim()||null,status:$('#f-status').value,published_at:new Date($('#f-date').value||Date.now()).toISOString(),cover_url:cover,cover_alt:$('#f-alt').value.trim()||null};
-    const miss=[!v.title&&'العنوان',!v.excerpt&&'الملخص',!v.body&&'نص الخبر',!v.category&&'التصنيف'].filter(Boolean);
+    const status=$('[name=st]:checked').value;
+    const v={title:$('#f-title').value.trim(),excerpt:$('#f-excerpt').value.trim(),body:ta.value.trim(),category:curCat,author:$('#f-author').value.trim()||null,status,published_at:new Date($('#f-date').value||Date.now()).toISOString(),cover_url:cover,cover_alt:$('#f-alt').value.trim()||null};
+    const miss=[!v.category&&'التصنيف',!v.title&&'العنوان',!v.excerpt&&'الملخص',!v.body&&'نص الخبر'].filter(Boolean);
     if(miss.length){$('#emsg').innerHTML=`<p class="msg bad">ناقص: ${miss.join('، ')}</p>`;return}
     const b=$('#save');b.disabled=true;b.textContent='نحفظ…';
     const q=cur?sb.from('news').update(v).eq('id',cur).select('id').single():sb.from('news').insert(v).select('id').single();
     const {data,error}=await q;b.disabled=false;b.textContent='حفظ';
     if(error){$('#emsg').innerHTML=`<p class="msg bad">تعذّر الحفظ: ${esc(error.message)}</p>`;return}
-    cur=data.id;toast(v.status==='published'?'تم الحفظ والنشر':'تم حفظ المسودة');loadNews();show('news');
+    cur=data.id;toast(status==='published'?'تم الحفظ والنشر':'تم حفظ المسودة');loadNews();show('news');
   });
 
-  /* messages */
+  /* ---------- messages ---------- */
+  let MSGS=[],REPLIES={},REP_OK=true,mf='all',open=null;
   async function loadMessages(){
-    const {data,error}=await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(200);
+    const {data,error}=await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(300);
     if(error){$('#mlist').innerHTML=`<p class="empty">تعذّر التحميل: ${esc(error.message)}</p>`;return}
-    const un=data.filter(m=>!m.is_read).length;$('#unread').hidden=!un;$('#unread').textContent=un;
-    if(!data.length){$('#mlist').innerHTML='<p class="empty">ما في رسائل بعد.</p>';return}
-    const L={item:'المنتج',qty:'الكمية',avail:'الكمية المتاحة',unit:'الوحدة',dest:'التسليم',market:'السوق المستهدف',kind:'نوع التوريد',cafe:'المقهى',city:'المدينة',url:'الحساب',goal:'الهدف'};
-    $('#mlist').innerHTML=data.map(m=>`<article class="mcard${m.is_read?'':' unread'}"><div class="h"><b>${esc(m.name)}</b><span class="st pub">${esc(PURPOSE[m.purpose]||m.purpose)}</span><span class="meta">${new Date(m.created_at).toLocaleString('ar-EG-u-nu-latn')}</span></div>
-      <dl><dt>التواصل</dt><dd dir="ltr" style="text-align:right">${esc(m.contact)} (${esc(m.via)})</dd>${Object.entries(m.details||{}).filter(([,x])=>x).map(([k,x])=>`<dt>${esc(L[k]||k)}</dt><dd>${esc(x)}</dd>`).join('')}${m.notes?`<dt>ملاحظات</dt><dd>${esc(m.notes)}</dd>`:''}</dl>
-      <div class="acts" style="justify-content:flex-start">${m.is_read?'':`<button class="btn ghost" data-r="${m.id}">تمّت القراءة</button>`}<button class="btn danger" data-x="${m.id}">حذف</button></div></article>`).join('');
-    $$('[data-r]').forEach(b=>b.addEventListener('click',async()=>{await sb.from('messages').update({is_read:true}).eq('id',b.dataset.r);loadMessages()}));
-    $$('[data-x]').forEach(b=>b.addEventListener('click',async()=>{if(!await ask('حذف هذه الرسالة؟'))return;await sb.from('messages').delete().eq('id',b.dataset.x);loadMessages()}));
+    MSGS=data;
+    const r=await sb.from('replies').select('*').order('created_at');
+    REP_OK=!r.error;REPLIES={};(r.data||[]).forEach(x=>(REPLIES[x.message_id]=REPLIES[x.message_id]||[]).push(x));
+    const un=MSGS.filter(m=>!m.is_read).length;$('#unread').textContent=un||'';
+    renderMessages();
   }
+  const preview_=m=>{const d=m.details||{};return[d.item||d.cafe,d.qty&&(d.qty+(d.unit?' '+d.unit:'')),d.dest||d.city,m.notes].filter(Boolean).join(' · ')||'بدون تفاصيل إضافية'};
+  function renderMessages(){
+    const list=MSGS.filter(m=>mf==='all'||(mf==='unread'&&!m.is_read)||(mf==='replied'&&(m.replied_at||REPLIES[m.id])));
+    if(!list.length){$('#mlist').innerHTML=`<p class="empty">${MSGS.length?'ما في رسائل هنا.':'ما في رسائل بعد.'}</p>`;return}
+    $('#mlist').innerHTML=list.map(m=>`<button type="button" class="mrow${m.is_read?'':' unread'}" data-m="${m.id}" aria-expanded="${open===m.id}"><span class="nm">${esc(m.name)}<small>${esc(PURPOSE[m.purpose]||m.purpose)}</small></span><span class="pv">${esc(preview_(m))}</span><span class="dt">${ago(m.created_at)}${(m.replied_at||REPLIES[m.id])?'<span class="rp">تم الرد</span>':''}</span></button>${open===m.id?detail(m):''}`).join('');
+    $$('.mrow').forEach(b=>b.addEventListener('click',()=>toggle(b.dataset.m)));
+    if(open)bindDetail(MSGS.find(m=>m.id===open));
+  }
+  async function toggle(id){
+    open=open===id?null:id;const m=MSGS.find(x=>x.id===id);
+    if(open&&!m.is_read){m.is_read=true;sb.from('messages').update({is_read:true}).eq('id',id).then(()=>{$('#unread').textContent=MSGS.filter(x=>!x.is_read).length||''})}
+    renderMessages();
+  }
+  function detail(m){
+    const d=m.details||{},u=d.unit?' '+d.unit:'';
+    const rows=[['التواصل',m.contact,'ltr'],['الوسيلة المفضّلة',VIA[m.via]||m.via],['نوع الطلب',PURPOSE[m.purpose]],['نوع التوريد',KIND[d.kind]],['المحصول أو المنتج',d.item],['الكمية',d.qty&&d.qty+u],['الكمية المتاحة',d.avail&&d.avail+u],['التسليم',d.dest],['السوق المستهدف',d.market],['المقهى',d.cafe],['المدينة',d.city],['حساب المقهى',d.url],['الهدف',d.goal],['وقت الإرسال',when(m.created_at)]].filter(r=>r[1]);
+    const hist=(REPLIES[m.id]||[]).map(r=>`<div>${esc(r.body)}<small>${CH[r.channel]||r.channel} · ${when(r.created_at)}</small></div>`).join('');
+    const isEmail=m.via==='email';
+    return `<div class="mdet" id="mdet">
+      <dl class="dl">${rows.map(([k,v,c])=>`<dt>${k}</dt><dd${c?` class="${c}"`:''}>${esc(v)}</dd>`).join('')}</dl>
+      <div class="reply">
+        <h3>الرد على ${esc(m.name)}</h3>
+        ${hist?`<div class="hist">${hist}</div>`:''}
+        <textarea class="inp" id="rtext" rows="5" placeholder="اكتب ردّك هنا…"></textarea>
+        <div class="ract">
+          ${isEmail?`<button class="btn" type="button" id="rEmail">إرسال بالبريد</button><a class="link" id="rMailto" href="#">فتح في بريدي</a>`:`<a class="btn" id="rWa" href="#" target="_blank" rel="noopener">إرسال عبر واتساب</a><a class="link" href="tel:+${esc(m.contact.replace(/[^\d]/g,''))}" id="rTel">اتصال</a>`}
+          <button class="link muted" type="button" id="rNote">حفظ كملاحظة فقط</button>
+          <span class="sp" style="margin-inline-start:auto"></span><button class="link danger" type="button" id="rDel">حذف الرسالة</button>
+        </div>
+        <div id="rmsg"></div>
+      </div>
+      ${m.notes?`<p class="notes">${esc(m.notes)}</p>`:''}
+    </div>`;
+  }
+  async function logReply(m,channel,body){
+    if(!REP_OK){$('#rmsg').innerHTML='<p class="msg bad">جدول الردود غير موجود بعد. شغّل ملف 002_categories_replies.sql في Supabase.</p>';return false}
+    const {error}=await sb.from('replies').insert({message_id:m.id,body,channel});
+    if(error){$('#rmsg').innerHTML=`<p class="msg bad">تعذّر حفظ الرد: ${esc(error.message)}</p>`;return false}
+    if(channel!=='note'){m.replied_at=new Date().toISOString();await sb.from('messages').update({replied_at:m.replied_at}).eq('id',m.id)}
+    return true;
+  }
+  function bindDetail(m){
+    if(!m||!$('#mdet'))return;
+    const txt=()=>$('#rtext').value.trim();
+    const need=()=>{if(!txt()){$('#rmsg').innerHTML='<p class="msg bad">اكتب الرد أولًا.</p>';return false}$('#rmsg').innerHTML='';return true};
+    const mailto=()=>`mailto:${encodeURIComponent(m.contact)}?subject=${encodeURIComponent('رد من عالم القهوة على استفسارك')}&body=${encodeURIComponent(`أهلًا ${m.name}،\n\n${txt()}\n\nمع التحية،\nفريق عالم القهوة`)}`;
+    const wa=()=>`https://wa.me/${m.contact.replace(/[^\d]/g,'')}?text=${encodeURIComponent(`أهلًا ${m.name}، معك فريق عالم القهوة.\n\n${txt()}`)}`;
+    $('#rEmail')?.addEventListener('click',async e=>{if(!need())return;const b=e.currentTarget;b.disabled=true;b.textContent='نرسل…';
+      const {data,error}=await sb.functions.invoke('send-reply',{body:{message_id:m.id,body:txt()}});
+      b.disabled=false;b.textContent='إرسال بالبريد';
+      if(error||!data?.ok){let why=data?.error||'';try{const j=await error?.context?.json?.();why=j?.error||why}catch(_){}
+        $('#rmsg').innerHTML=`<p class="msg bad">ما انرسل من لوحة التحكم${why?': '+esc(why):''}. ${/domain|verify|testing|own email/i.test(why)?'لازم توثّق دومينك في Resend أولًا. ':''}تقدر ترسله الآن من «فتح في بريدي».</p>`;return}
+      toast('انرسل الرد');await loadMessages()});
+    $('#rMailto')?.addEventListener('click',async e=>{if(!need()){e.preventDefault();return}e.currentTarget.href=mailto();await logReply(m,'email',txt());setTimeout(loadMessages,600)});
+    $('#rWa')?.addEventListener('click',async e=>{if(!need()){e.preventDefault();return}e.currentTarget.href=wa();await logReply(m,'whatsapp',txt());setTimeout(loadMessages,600)});
+    $('#rNote').addEventListener('click',async()=>{if(!need())return;if(await logReply(m,'note',txt())){toast('حُفظت الملاحظة');loadMessages()}});
+    $('#rDel').addEventListener('click',async()=>{if(!await ask('حذف هذه الرسالة وكل ردودها؟'))return;await sb.from('messages').delete().eq('id',m.id);open=null;loadMessages()});
+  }
+  $$('#mfilter button').forEach(b=>b.addEventListener('click',()=>{mf=b.dataset.f;$$('#mfilter button').forEach(x=>x.classList.toggle('on',x===b));renderMessages()}));
   boot();
 }
 }

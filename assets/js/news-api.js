@@ -44,11 +44,18 @@
     return data;
   }
 
+  async function categories() {
+    if (!client) return [...new Set(SAMPLE.map(s => s.category))];
+    const { data, error } = await client.from('categories').select('name').order('sort').order('name');
+    if (error) return null;
+    return data.map(c => c.name);
+  }
+
   const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const fmtDate = d => { try { return new Date(d).toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { return String(d).slice(0, 10); } };
   /* only allow http(s) or site-relative image urls */
   const safeUrl = u => { u = String(u || ''); return /^(https:\/\/|assets\/)/.test(u) ? u : ''; };
   const readMins = t => Math.max(1, Math.round(String(t || '').split(/\s+/).length / 180));
 
-  window.NewsAPI = { ready, client, latest, all, one, esc, fmtDate, safeUrl, readMins, SAMPLE };
+  window.NewsAPI = { ready, client, latest, all, one, categories, esc, fmtDate, safeUrl, readMins, SAMPLE };
 })();

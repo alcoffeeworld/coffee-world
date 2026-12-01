@@ -544,6 +544,74 @@ legend{font-weight:600;color:var(--forest);margin-bottom:10px;padding:0}
 }
 @media (max-width:440px){.gauges{grid-template-columns:repeat(3,minmax(0,1fr))}.gg b{font-size:1.05rem}.tk-rows{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* ===== simplified controls: plain text, a thin underline marks the selected item ===== */
+.btn{border-radius:6px}
+.btn.ghost,.dark .btn.ghost{background:none;border:0;border-radius:0;padding:0 0 3px;min-height:0;color:var(--forest);border-bottom:1px solid currentColor;font-weight:600}
+.dark .btn.ghost{color:var(--cream)}
+.btn.ghost:hover,.dark .btn.ghost:hover{background:none;color:var(--cherry)}
+.allnews .btn.ghost{font-size:1rem}
+/* tab groups */
+.seg,.ptabs{border:0;border-radius:0;padding:0;gap:22px;border-bottom:1px solid var(--line);display:flex;width:100%}
+.seg button,.ptabs button{border-radius:0;padding:6px 0 10px;margin-bottom:-1px;border-bottom:2px solid transparent;background:none!important;color:var(--muted);font-weight:500}
+.seg button.on,.ptabs button.on{color:var(--forest);border-bottom-color:var(--cherry);font-weight:600}
+/* hero steps */
+.steps{gap:14px}
+.steps li{border:0;border-radius:0;padding:2px 0 4px;border-bottom:2px solid transparent;background:none!important}
+.steps li.on{color:var(--forest)!important;border-bottom-color:var(--cherry)}
+/* contact: purpose + kind */
+.pps{gap:0 24px;border-bottom:1px solid var(--line)}
+.pp{border:0;border-radius:0;padding:10px 0 12px;margin-bottom:-1px;border-bottom:2px solid transparent;background:none!important}
+.pp:has(input:checked){border-bottom-color:var(--cherry)}
+.pp:has(input:checked) b{color:var(--forest)}
+.pp:has(input:checked) span{color:var(--muted)}
+.pp:not(:has(input:checked)) b{color:var(--muted);font-weight:500}
+.chs{gap:22px}
+.ch{border:0;border-radius:0;padding:4px 0 6px;border-bottom:2px solid transparent;background:none!important;color:var(--muted)}
+.ch:has(input:checked){border-bottom-color:var(--cherry);color:var(--forest);font-weight:600}
+/* cup + processing controls */
+.cupchips{gap:18px}
+.cchip,.cquick,.pnav button{border:0;border-radius:0;background:none!important;padding:4px 0 6px;border-bottom:2px solid transparent;color:var(--muted)}
+.cchip.on{color:var(--forest);border-bottom-color:var(--cherry);font-weight:600}
+.cquick{border-bottom:1px dashed var(--line2)}
+.pnav{gap:20px}
+.pnav button:hover{color:var(--forest);border-bottom-color:var(--forest)}
+.presult{border-radius:0;background:none;padding:0;color:var(--cherry);font-weight:500}
+/* tags become quiet text */
+.chips li,.tg span,.tk-tag,.rank{border-radius:4px}
+.flag{border-radius:6px}
+.rank{background:none;padding:0;border-bottom:1px solid currentColor;border-radius:0}
+/* map top 9: selected card keeps its colours, gets an underline */
+.t9.on{background:#fff;border-color:var(--line2);color:inherit;box-shadow:inset 0 -3px 0 var(--cherry)}
+.t9.on .r,.t9.on small{color:var(--muted)}
+.t9.on .v{color:var(--forest)}
+.t9.on .bar{background:#ece5d6}.t9.on .bar i{background:var(--forest)}
+.t9{border-radius:10px}
+/* journey stops */
+.jt{border-radius:12px}
+/* hero calls to action on phones: primary full width, links aligned */
+@media (max-width:600px){.ctas{align-items:flex-start;gap:16px}.ctas .btn:not(.ghost){width:100%}.ctas .btn.ghost{justify-content:flex-start}.seg,.ptabs{gap:16px;overflow-x:auto}}
+
+/* homepage news: editorial rows instead of boxed cards */
+.feat{background:none;border:0;border-radius:0;overflow:visible}
+.feat__img{border-radius:8px}
+.feat__body{padding:18px 0 0}
+.list{gap:0;border-top:1px solid var(--line)}
+.item{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 4px;background:none!important}
+.item:hover{transform:none}
+.item b{transition:color .2s}
+.item:hover b{color:var(--roast)}
+.item.on b{color:var(--cherry)}
+.item img{border-radius:6px}
+/* numbers without circles */
+.psteps .n{width:auto;height:auto;background:none!important;border-radius:0;color:var(--muted);font-size:1rem;padding-top:2px}
+.psteps li.on .n{color:var(--cherry)}
+.psteps li.done .n{color:var(--agri)}
+.psteps li{grid-template-columns:22px minmax(0,1fr);border-radius:0;border:0;border-inline-start:2px solid transparent}
+.psteps li.on{background:none;box-shadow:none;border-inline-start-color:var(--cherry)}
+.psteps li:hover{background:none}
+.cl .cw i{width:auto;height:auto;background:none!important;border-radius:0;color:var(--muted)}
+.cl.on .cw i{color:var(--cherry)}
+
 </style>
 
 <header class="hdr" id="hdr"><span class="prog" id="prog"></span>

@@ -9,38 +9,50 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/css/pages.css">
 <style>
-.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
-.filters button{border:1px solid var(--line2);background:#fff;border-radius:99px;padding:6px 16px;cursor:pointer;color:var(--roast);transition:background .25s,color .25s}
-.filters button.on{background:var(--forest);color:var(--cream);border-color:var(--forest)}
-.filters input{margin-inline-start:auto;min-height:42px;border:1px solid var(--line2);border-radius:99px;padding:6px 16px;background:#fff;font-size:16px;width:min(100%,280px)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(14px,2vw,22px)}
-.card{display:grid;grid-template-rows:auto 1fr;background:var(--cream2);border:1px solid var(--line);border-radius:22px;overflow:hidden;text-decoration:none;transition:transform .4s var(--ease),box-shadow .4s}
-.card:hover{transform:translateY(-4px);box-shadow:0 22px 36px -28px #23271f77}
-.card .im{aspect-ratio:16/10;background:var(--sand);overflow:hidden}
-.card .im img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
-.card:hover .im img{transform:scale(1.05)}
-.card .b{padding:16px 18px 18px;display:grid;gap:6px;align-content:start}
-.card h2{font-size:1.15rem;color:var(--forest);line-height:1.45}
-.card p{color:var(--muted);font-size:.95rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.card.lead{grid-column:1/-1;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:auto}
-.card.lead .im{aspect-ratio:16/10}
-.card.lead .b{align-content:center;padding:clamp(18px,3vw,36px)}
-.card.lead h2{font-size:clamp(1.4rem,1.1rem + 1vw,2rem)}
-.empty,.err{padding:40px;text-align:center;color:var(--muted);background:var(--cream2);border:1px dashed var(--line2);border-radius:22px}
-.skel{height:320px;border-radius:22px;background:linear-gradient(90deg,#ece5d6,#f4efe4,#ece5d6);background-size:200% 100%;animation:sk 1.4s infinite}
-@keyframes sk{to{background-position:-200% 0}}
-@media (max-width:760px){.card.lead{grid-template-columns:minmax(0,1fr)}.card.lead .im{min-height:0;aspect-ratio:16/10}}
-@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+.bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px;margin-bottom:clamp(22px,3vw,36px)}
+.bar .tabs{flex:1 1 420px}
+.search{flex:0 1 260px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line2);padding-bottom:6px}
+.search svg{width:16px;height:16px;color:var(--muted);flex:none}
+.search input{flex:1;border:0;background:none;padding:6px 0;font-size:16px;outline:none}
+/* lead story */
+.lead{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(18px,3vw,44px);align-items:center;text-decoration:none;padding-bottom:clamp(26px,3.5vw,44px);border-bottom:1px solid var(--line);margin-bottom:clamp(8px,1.4vw,16px)}
+.lead .im{aspect-ratio:16/10;border-radius:8px;overflow:hidden;background:var(--sand)}
+.lead .im img{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
+.lead:hover .im img{transform:scale(1.03)}
+.lead .tx{display:grid;gap:12px}
+.lead h2{font-size:clamp(1.55rem,1.15rem + 1.3vw,2.3rem);color:var(--forest);line-height:1.3}
+.lead p{color:var(--muted);font-size:1.05rem;line-height:1.85}
+.lead:hover h2{color:var(--roast)}
+/* rest of the stories */
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,4vw,56px)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 148px;gap:18px;align-items:start;padding-block:clamp(18px,2.4vw,26px);border-bottom:1px solid var(--line);text-decoration:none}
+.row .im{aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:var(--sand)}
+.row .im img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.row:hover .im img{transform:scale(1.05)}
+.row .tx{display:grid;gap:6px;align-content:start}
+.row h3{font-size:1.12rem;color:var(--forest);line-height:1.5}
+.row:hover h3{color:var(--roast)}
+.row p{color:var(--muted);font-size:.93rem;line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lead.noimg,.row.noimg{grid-template-columns:minmax(0,1fr)}
+.lead.noimg .tx{max-width:760px}
+.count{color:var(--muted);font-size:.85rem;margin-top:18px}
+.empty{padding:48px 0;color:var(--muted);text-align:center}
+.sk-lead{height:340px;margin-bottom:24px}.sk-row{height:120px;margin-block:12px}
+@media (max-width:860px){.list{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){.lead{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 108px;gap:14px}}
 </style>
 </head>
 <body>
 <header class="hdr"><div class="wrap"><a class="brand" href="index.html"><img src="assets/coffee/beans/roasted-bean-34.svg" alt="">عالم القهوة</a>
 <nav aria-label="التنقل الرئيسي"><a href="index.html">الرئيسية</a><a href="news.html" aria-current="page">الأخبار والقصص</a><a href="index.html#map">خريطة القهوة</a><a href="index.html#trade">التوريد</a><a href="index.html#contact">تواصل معنا</a></nav></div></header>
 <main class="wrap">
-  <div class="page-head"><span class="cat">الأخبار والقصص</span><h1>كل ما يحدث في عالم القهوة</h1><p>أخبار السوق، وقصص المنشأ، وتفاصيل من داخل المقاهي. اختر تصنيفًا أو ابحث بكلمة.</p></div>
-  <div class="filters" id="filters"><input id="q" type="search" placeholder="ابحث في الأخبار…" aria-label="ابحث في الأخبار"></div>
-  <p class="note" id="sampleNote" hidden>هذه أخبار تجريبية. تظهر أخبارك الحقيقية هنا بعد ربط قاعدة البيانات وإضافتها من لوحة التحكم.</p>
-  <div class="grid" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  <div class="page-head"><span class="cat">الأخبار والقصص</span><h1>كل ما يحدث في عالم القهوة</h1><p>أخبار السوق، وقصص المنشأ، وتفاصيل من داخل المقاهي.</p></div>
+  <div class="bar">
+    <div class="tabs" id="tabs" role="tablist" aria-label="التصنيفات"></div>
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="ابحث في الأخبار" aria-label="ابحث في الأخبار"></label>
+  </div>
+  <p class="note" id="sampleNote" hidden>هذه أخبار تجريبية. تظهر أخبارك الحقيقية هنا بعد ربط قاعدة البيانات.</p>
+  <div id="out"><div class="skel sk-lead"></div><div class="skel sk-row"></div><div class="skel sk-row"></div></div>
 </main>
 <footer class="ftr"><div class="wrap"><a class="brand" href="index.html"><img src="assets/coffee/beans/roasted-bean-34.svg" alt="">عالم القهوة</a><small>© 2026 عالم القهوة</small></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
@@ -48,23 +60,33 @@
 <script src="assets/js/news-api.js"></script>
 <script>
 {
-  const A=window.NewsAPI,grid=document.getElementById('grid'),fl=document.getElementById('filters'),q=document.getElementById('q');
+  const A=window.NewsAPI,out=document.getElementById('out'),tabs=document.getElementById('tabs'),q=document.getElementById('q');
   let items=[],cat='الكل';
-  const card=(n,lead)=>`<a class="card${lead?' lead':''}" href="article.html?id=${encodeURIComponent(n.id)}"><div class="im">${A.safeUrl(n.cover_url)?`<img src="${A.esc(A.safeUrl(n.cover_url))}" alt="${A.esc(n.cover_alt||'')}" loading="lazy">`:''}</div><div class="b"><span class="cat">${A.esc(n.category)}</span><h2>${A.esc(n.title)}</h2><p>${A.esc(n.excerpt)}</p><span class="meta">${A.fmtDate(n.published_at)}</span></div></a>`;
+  const im=(n,lazy)=>A.safeUrl(n.cover_url)?`<div class="im"><img src="${A.esc(A.safeUrl(n.cover_url))}" alt="${A.esc(n.cover_alt||'')}"${lazy?' loading="lazy"':''}></div>`:'';
+  const ni=n=>A.safeUrl(n.cover_url)?'':' noimg';
+  const meta=n=>`<span class="meta"><span class="cat">${A.esc(n.category)}</span><span class="dot">${A.fmtDate(n.published_at)}</span></span>`;
+  const href=n=>`article.html?id=${encodeURIComponent(n.id)}`;
   function render(){
     const t=q.value.trim();
-    const list=items.filter(n=>(cat==='الكل'||n.category===cat)&&(!t||(n.title+' '+n.excerpt).includes(t)));
-    grid.innerHTML=list.length?list.map((n,i)=>card(n,i===0&&cat==='الكل'&&!t)).join(''):'<p class="empty">ما في أخبار تطابق بحثك.</p>';
+    const list=items.filter(n=>(cat==='الكل'||n.category===cat)&&(!t||(n.title+' '+(n.excerpt||'')).includes(t)));
+    if(!list.length){out.innerHTML='<p class="empty">ما في أخبار تطابق اختيارك.</p>';return}
+    const [first,...rest]=list;
+    out.innerHTML=`<a class="lead${ni(first)}" href="${href(first)}">${im(first)}<div class="tx">${meta(first)}<h2>${A.esc(first.title)}</h2><p>${A.esc(first.excerpt||'')}</p><span class="link">اقرأ الخبر</span></div></a>
+      ${rest.length?`<div class="list">${rest.map(n=>`<a class="row${ni(n)}" href="${href(n)}"><div class="tx">${meta(n)}<h3>${A.esc(n.title)}</h3><p>${A.esc(n.excerpt||'')}</p></div>${im(n,true)}</a>`).join('')}</div>`:''}
+      <p class="count">${list.length} ${list.length>10?'خبرًا':list.length>2?'أخبار':list.length===2?'خبران':'خبر'}</p>`;
   }
-  A.all().then(d=>{
+  function setTabs(cats){
+    tabs.innerHTML=['الكل',...cats].map(c=>`<button type="button" role="tab" class="${c===cat?'on':''}" aria-selected="${c===cat}">${A.esc(c)}</button>`).join('');
+    tabs.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{cat=b.textContent;tabs.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});render()}));
+  }
+  Promise.all([A.all(),A.categories().catch(()=>null)]).then(([d,cats])=>{
     items=d||[];document.getElementById('sampleNote').hidden=A.ready;
-    const cats=['الكل',...new Set(items.map(n=>n.category))];
-    fl.insertAdjacentHTML('afterbegin',cats.map(c=>`<button type="button" class="${c===cat?'on':''}">${A.esc(c)}</button>`).join(''));
-    fl.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{cat=b.textContent;fl.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));render()}));
+    const used=[...new Set(items.map(n=>n.category))];
+    setTabs(cats?cats.filter(c=>used.includes(c)).concat(used.filter(c=>!cats.includes(c))):used);
     q.addEventListener('input',render);
-    if(!items.length){grid.innerHTML='<p class="empty">ما في أخبار منشورة بعد.</p>';return}
+    if(!items.length){out.innerHTML='<p class="empty">ما في أخبار منشورة بعد.</p>';return}
     render();
-  }).catch(()=>{grid.innerHTML='<p class="err">تعذّر تحميل الأخبار الآن. حدّث الصفحة وحاول مرة أخرى.</p>'});
+  }).catch(()=>{out.innerHTML='<p class="empty">تعذّر تحميل الأخبار الآن. حدّث الصفحة وحاول مرة أخرى.</p>'});
 }
 </script>
 </body>

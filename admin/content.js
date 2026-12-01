@@ -17,6 +17,33 @@
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 4l14 16M19 4 5 20"/></svg>',
     outreach: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 3.3 6.5L4 20l1.4-3.4A8 8 0 0 1 4 12z"/><path d="M9 11h6M9 14h4"/></svg>'
   };
+  const LI = {
+    web: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.2 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.2-3.5-8.5S9.6 5.9 12 3.5z"/></svg>',
+    email: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
+    whatsapp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8.2 8.2 0 1 1 8 18.8z"/><path d="M9 8.6c0 3.4 2.9 6.4 6.3 6.4l1-1.5-1.8-1-1 .8a4.4 4.4 0 0 1-2.4-2.4l.8-1-1-1.8z"/></svg>',
+    facebook: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 7.5H16V4.2h-2c-2.4 0-3.7 1.5-3.7 3.8V10H8v3.2h2.3V20h3.3v-6.8H16l.4-3.2h-2.8V8.4c0-.6.3-.9.9-.9z"/></svg>',
+    snapchat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4c2.8 0 4.6 2 4.6 4.6v2.2l1.8-.5c.5.1.6.6.1.9l-1.8.9c.6 1.8 2 3.1 3.3 3.5-.3.7-1.4 1-2.5 1.1l-.4 1.3-1.8-.2c-1 .1-1.9 1.4-3.3 1.4s-2.3-1.3-3.3-1.4l-1.8.2-.4-1.3c-1.1-.1-2.2-.4-2.5-1.1 1.3-.4 2.7-1.7 3.3-3.5l-1.8-.9c-.5-.3-.4-.8.1-.9l1.8.5V8.6C7.4 6 9.2 4 12 4z"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3.5"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></svg>',
+    threads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 10.8c-.6-2.6-2.4-3.8-4.6-3.8-3 0-4.9 2.3-4.9 5s1.8 5 5.1 5c2.6 0 4.6-1.4 4.6-3.6 0-1.9-1.7-3-3.9-3-1.9 0-3 .9-3 2.1 0 1.1 1 1.8 2.2 1.8 2.2 0 3.3-1.9 3.1-5.3"/></svg>'
+  };
+  const SOC = { instagram: ['إنستغرام', 'instagram.com/'], tiktok: ['تيك توك', 'tiktok.com/@'], x: ['إكس', 'x.com/'], facebook: ['فيسبوك', 'facebook.com/'], linkedin: ['لينكدإن', 'linkedin.com/company/'], snapchat: ['سناب شات', 'snapchat.com/add/'], youtube: ['يوتيوب', 'youtube.com/@'], threads: ['ثريدز', 'threads.net/@'] };
+  const ic = k => ICON[k] || LI[k] || '';
+  const socUrl = (k, v) => /^https?:\/\//i.test(v) ? v : 'https://' + (/^[\w-]+\.[a-z]{2,}\//i.test(v) ? v : SOC[k][1] + v.replace(/^@/, ''));
+  const webUrl = v => /^https?:\/\//i.test(v) ? v : 'https://' + v;
+  const waUrl = v => 'https://wa.me/' + v.replace(/\D/g, '').replace(/^00/, '');
+  function tSocials(t) { const o = Object.assign({}, t.socials || {}); if (t.instagram && !o.instagram) o.instagram = t.instagram; return o }
+  function tLinks(t) {
+    const L = [];
+    if (t.website) L.push(['web', 'الموقع', webUrl(t.website)]);
+    const em = t.email || (/@.+\./.test(t.contact || '') ? t.contact : '');
+    if (em) L.push(['email', em, 'mailto:' + em]);
+    const wa = t.whatsapp || (t.contact && !/@/.test(t.contact) ? t.contact : '');
+    if (wa) L.push(['whatsapp', 'واتساب ' + wa, waUrl(wa)]);
+    Object.entries(tSocials(t)).forEach(([k, v]) => { if (v && SOC[k]) L.push([k, SOC[k][0] + ' ' + v, socUrl(k, v)]) });
+    return L;
+  }
+  const linkIcons = t => tLinks(t).map(([k, title, href]) => `<a class="lic" data-k="${k}" href="${esc(href)}" target="_blank" rel="noopener" title="${esc(title)}" aria-label="${esc(title)}">${ic(k)}</a>`).join('');
+  const logo = (t, cls) => t.logo_url ? `<img class="${cls}" src="${esc(t.logo_url)}" alt="">` : `<span class="${cls} nologo">${esc((t.name || '؟').trim().charAt(0))}</span>`;
   const PLAT = { instagram: ['إنستغرام', '#b5367a'], tiktok: ['تيك توك', '#1f2937'], linkedin: ['لينكدإن', '#0a66c2'], x: ['إكس', '#3f3f46'], outreach: ['تواصل مباشر', '#b84732'] };
   const LIMIT = { x: 280, linkedin: 3000, instagram: 2200, tiktok: 2200 };
   const FORMATS = ['ريل', 'فيديو تيك توك', 'بوست صورة', 'كاروسيل', 'ستوري', 'منشور لينكدإن', 'مقال لينكدإن', 'تغريدة', 'ثريد', 'رسالة تواصل', 'زيارة', 'اتصال'];
@@ -145,7 +172,7 @@
       <div class="grid2"><div class="fld"><label for="ie-angle">الزاوية: ليش الفكرة مهمة؟</label><textarea class="inp" id="ie-angle" rows="3" placeholder="وش اللي يخلي الناس يتوقفون عندها؟">${esc(i.angle)}</textarea></div>
         <div class="fld"><label for="ie-priority">الأولوية</label><select class="inp" id="ie-priority"><option value="1"${i.priority === 1 ? ' selected' : ''}>عالية</option><option value="2"${i.priority === 2 ? ' selected' : ''}>متوسطة</option><option value="3"${i.priority === 3 ? ' selected' : ''}>منخفضة</option></select></div></div>`;
     if (step === 1) body = `
-      ${tgt ? `<div class="tcard"><b>${esc(tgt.name)}</b><span>${esc([tgt.kind, tgt.city, tgt.country].filter(Boolean).join(' · '))}</span>${tgt.instagram ? `<a class="link" target="_blank" rel="noopener" href="https://instagram.com/${esc(tgt.instagram.replace(/^@/, ''))}">${esc(tgt.instagram)}</a>` : ''}${tgt.website ? `<a class="link" target="_blank" rel="noopener" href="${esc(/^https?:/.test(tgt.website) ? tgt.website : 'https://' + tgt.website)}">الموقع</a>` : ''}${tgt.notes ? `<p>${esc(tgt.notes)}</p>` : ''}</div>` : ''}
+      ${tgt ? `<div class="tcard">${logo(tgt, 'tlogo')}<b>${esc(tgt.name)}</b><span>${esc([tgt.kind, tgt.city, tgt.country].filter(Boolean).join(' · '))}</span><span class="lics">${linkIcons(tgt)}</span>${tgt.notes ? `<p>${esc(tgt.notes)}</p>` : ''}</div>` : ''}
       <div class="fld"><label for="ie-research">التفاصيل والمعلومات</label><textarea class="inp" id="ie-research" rows="12" placeholder="اكتب كل اللي تعرفه عن الفكرة: معلومات عن الجهة، أرقام، أسماء المنتجات، أشخاص نصورهم، ملاحظات من الزيارة…">${esc(i.research)}</textarea><small>ابدأ كل نقطة بسطر جديد. تقدر ترجع وتضيف في أي وقت.</small></div>
       <div class="fld"><label>روابط ومراجع</label><div id="refs">${(i.refs.length ? i.refs : ['']).map(r => `<div class="ref"><input class="inp" dir="ltr" value="${esc(r)}" placeholder="https://"><button class="link danger" type="button" aria-label="حذف">×</button></div>`).join('')}</div><button class="link" type="button" id="addref">+ رابط</button></div>`;
     if (step === 2) {
@@ -270,10 +297,10 @@
   let tedit = null;
   function renderTargets() {
     const el = $('#v-targets');
-    el.innerHTML = `<div class="head"><div><h1>الجهات</h1><p>المقاهي والشركات والمحامص اللي نصنع لها محتوى أو نتواصل معها.</p></div><button class="btn" type="button" id="tNew">جهة جديدة</button></div><div id="tform"></div><div class="tblw"><table class="tbl"><thead><tr><th>الجهة</th><th>النوع</th><th>المدينة</th><th>الحالة</th><th>الأفكار</th><th></th></tr></thead><tbody id="trows"></tbody></table></div>`;
+    el.innerHTML = `<div class="head"><div><h1>الجهات</h1><p>المقاهي والشركات والمحامص اللي نصنع لها محتوى أو نتواصل معها.</p></div><button class="btn" type="button" id="tNew">جهة جديدة</button></div><div id="tform"></div><div class="tblw"><table class="tbl"><thead><tr><th>الجهة</th><th>النوع</th><th>المدينة</th><th>روابط</th><th>الحالة</th><th>الأفكار</th><th></th></tr></thead><tbody id="trows"></tbody></table></div>`;
     if (!READY) { missing($('#trows').parentNode.parentNode); return }
     $('#tNew').onclick = () => { tedit = {}; tform() };
-    $('#trows').innerHTML = TARGETS.map(t => { const n = IDEAS.filter(i => i.target_id === t.id).length; return `<tr><td><b>${esc(t.name)}</b>${t.instagram ? `<br><span class="meta" dir="ltr">${esc(t.instagram)}</span>` : ''}</td><td>${esc(t.kind)}</td><td>${esc([t.city, t.country].filter(Boolean).join('، '))}</td><td><select class="inp sm" data-ts="${t.id}">${TSTAT.map(s => `<option${s === t.status ? ' selected' : ''}>${s}</option>`).join('')}</select></td><td><button class="link" data-tf="${t.id}">${n} فكرة</button></td><td><div class="acts"><button class="link" data-ti="${t.id}">فكرة لها</button><button class="link muted" data-te="${t.id}">تعديل</button><button class="link danger" data-td="${t.id}">حذف</button></div></td></tr>` }).join('') || '<tr><td colspan="6" class="empty">ما في جهات بعد. أضف أول مقهى أو شركة.</td></tr>';
+    $('#trows').innerHTML = TARGETS.map(t => { const n = IDEAS.filter(i => i.target_id === t.id).length; return `<tr><td><div class="tname">${logo(t, 'tlogo')}<b>${esc(t.name)}</b></div></td><td>${esc(t.kind)}</td><td>${esc([t.city, t.country].filter(Boolean).join('، '))}</td><td><span class="lics">${linkIcons(t) || '<span class="meta">—</span>'}</span></td><td><select class="inp sm" data-ts="${t.id}">${TSTAT.map(s => `<option${s === t.status ? ' selected' : ''}>${s}</option>`).join('')}</select></td><td><button class="link" data-tf="${t.id}">${n} فكرة</button></td><td><div class="acts"><button class="link" data-ti="${t.id}">فكرة لها</button><button class="link muted" data-te="${t.id}">تعديل</button><button class="link danger" data-td="${t.id}">حذف</button></div></td></tr>` }).join('') || '<tr><td colspan="7" class="empty">ما في جهات بعد. أضف أول مقهى أو شركة.</td></tr>';
     $$('[data-ts]').forEach(s => s.onchange = async () => { const t = TARGETS.find(x => x.id === s.dataset.ts); t.status = s.value; const { error } = await sb.from('targets').update({ status: s.value }).eq('id', t.id); toast(error ? 'تعذّر الحفظ' : 'تم تحديث الحالة') });
     $$('[data-tf]').forEach(b => b.onclick = () => { flt = { plat: '', target: b.dataset.tf, q: '' }; window.__showView('ideas'); renderBank() });
     $$('[data-ti]').forEach(b => b.onclick = () => openIdea(null, { target_id: b.dataset.ti }));
@@ -286,24 +313,57 @@
   }
   function tform() {
     const t = tedit || {};
-    $('#tform').innerHTML = `<div class="ecard tf">${backTo ? `<p class="tfback">جهة جديدة للفكرة «${esc(backTo.idea.title || 'فكرة جديدة')}». بعد الحفظ ترجع للفكرة والجهة مختارة.</p>` : ''}<div class="grid3">
+    let soc = tSocials(t), logoUrl = t.logo_url || '';
+    const em0 = t.email || (/@/.test(t.contact || '') ? t.contact : ''), wa0 = t.whatsapp || (t.contact && !/@/.test(t.contact) ? t.contact : '');
+    const ifld = (id, k, label, val, ph, type) => `<div class="fld"><label for="${id}">${label}</label><div class="iin"><i>${ic(k)}</i><input class="inp" id="${id}" dir="ltr" type="${type || 'text'}" value="${esc(val || '')}" placeholder="${ph}"></div></div>`;
+    $('#tform').innerHTML = `<div class="ecard tf">${backTo ? `<p class="tfback">جهة جديدة للفكرة «${esc(backTo.idea.title || 'فكرة جديدة')}». بعد الحفظ ترجع للفكرة والجهة مختارة.</p>` : ''}
+      <div class="tftop"><div class="lup"><div id="lprev"></div><label class="link" for="tf-logo" id="lpick">رفع اللوقو</label><input type="file" id="tf-logo" accept="image/*" hidden><button class="link danger" type="button" id="lrm" hidden>إزالة</button></div>
+      <div class="grid3">
       <div class="fld"><label for="tf-name">الاسم *</label><input class="inp" id="tf-name" value="${esc(t.name || '')}"></div>
       <div class="fld"><label for="tf-kind">النوع</label><select class="inp" id="tf-kind">${KINDS.map(k => `<option${k === t.kind ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
       <div class="fld"><label for="tf-status">الحالة</label><select class="inp" id="tf-status">${TSTAT.map(s => `<option${s === t.status ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
       <div class="fld"><label for="tf-city">المدينة</label><input class="inp" id="tf-city" value="${esc(t.city || '')}"></div>
-      <div class="fld"><label for="tf-country">الدولة</label><input class="inp" id="tf-country" value="${esc(t.country || '')}"></div>
-      <div class="fld"><label for="tf-contact">التواصل (بريد أو رقم)</label><input class="inp" id="tf-contact" dir="ltr" value="${esc(t.contact || '')}"></div>
-      <div class="fld"><label for="tf-ig">إنستغرام</label><input class="inp" id="tf-ig" dir="ltr" placeholder="@" value="${esc(t.instagram || '')}"></div>
-      <div class="fld"><label for="tf-web">الموقع</label><input class="inp" id="tf-web" dir="ltr" value="${esc(t.website || '')}"></div></div>
+      <div class="fld"><label for="tf-country">الدولة</label><input class="inp" id="tf-country" value="${esc(t.country || '')}"></div></div></div>
+      <h3 class="tfh">التواصل</h3>
+      <div class="grid3">${ifld('tf-web', 'web', 'الموقع الإلكتروني', t.website, 'example.com')}${ifld('tf-email', 'email', 'الإيميل', em0, 'name@example.com', 'email')}${ifld('tf-wa', 'whatsapp', 'واتساب', wa0, '+962 7X XXX XXXX', 'tel')}</div>
+      <h3 class="tfh">السوشال ميديا</h3>
+      <div class="socpick">${Object.entries(SOC).map(([k, v]) => `<button type="button" class="sp" data-sp="${k}" aria-pressed="false" title="${v[0]}"><i>${ic(k)}</i>${v[0]}</button>`).join('')}</div>
+      <div class="grid3" id="socf"></div>
       <div class="fld"><label for="tf-notes">ملاحظات</label><textarea class="inp" id="tf-notes" rows="3">${esc(t.notes || '')}</textarea></div>
       <div class="ract"><button class="btn" type="button" id="tfSave">حفظ</button><button class="link muted" type="button" id="tfCancel">${backTo ? 'إلغاء والرجوع للفكرة' : 'إلغاء'}</button></div></div>`;
+    const readSoc = () => $$('#socf [data-sk]').forEach(i => { soc[i.dataset.sk] = i.value.trim() });
+    const drawSoc = () => {
+      $$('.sp').forEach(b => b.setAttribute('aria-pressed', b.dataset.sp in soc));
+      $('#socf').innerHTML = Object.keys(SOC).filter(k => k in soc).map(k => `<div class="fld"><label for="tf-s-${k}">${SOC[k][0]}</label><div class="iin"><i>${ic(k)}</i><input class="inp" id="tf-s-${k}" data-sk="${k}" dir="ltr" value="${esc(soc[k] || '')}" placeholder="@اسم_الحساب أو الرابط"></div></div>`).join('');
+    };
+    const drawLogo = () => { $('#lprev').innerHTML = logo({ logo_url: logoUrl, name: $('#tf-name').value }, 'lbig'); $('#lpick').textContent = logoUrl ? 'تغيير اللوقو' : 'رفع اللوقو'; $('#lrm').hidden = !logoUrl };
+    $$('.sp').forEach(b => b.onclick = () => { readSoc(); const k = b.dataset.sp; if (k in soc) delete soc[k]; else soc[k] = ''; drawSoc(); if (k in soc) $('#tf-s-' + k).focus() });
+    $('#tf-name').addEventListener('input', () => { if (!logoUrl) drawLogo() });
+    $('#tf-logo').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      if (f.size > 3 * 1024 * 1024) { toast('الصورة أكبر من 3 ميجا'); return }
+      $('#lpick').textContent = 'نرفع…';
+      const path = 'logos/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.' + ((f.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png');
+      const { error } = await sb.storage.from((window.SITE_CONFIG || {}).newsBucket || 'news').upload(path, f, { cacheControl: '31536000', contentType: f.type });
+      if (error) { toast('تعذّر رفع اللوقو: ' + error.message); drawLogo(); return }
+      logoUrl = sb.storage.from((window.SITE_CONFIG || {}).newsBucket || 'news').getPublicUrl(path).data.publicUrl; drawLogo();
+    };
+    $('#lrm').onclick = () => { logoUrl = ''; $('#tf-logo').value = ''; drawLogo() };
+    drawSoc(); drawLogo();
     $('#tf-name').focus();
     $('#tfCancel').onclick = () => { tedit = null; if (backTo) { backToIdea(); return } $('#tform').innerHTML = '' };
     $('#tfSave').onclick = async () => {
-      const v = { name: $('#tf-name').value.trim(), kind: $('#tf-kind').value, status: $('#tf-status').value, city: $('#tf-city').value.trim(), country: $('#tf-country').value.trim(), contact: $('#tf-contact').value.trim(), instagram: $('#tf-ig').value.trim(), website: $('#tf-web').value.trim(), notes: $('#tf-notes').value.trim() };
-      if (!v.name) { toast('اكتب اسم الجهة'); return }
-      const q = t.id ? sb.from('targets').update(v).eq('id', t.id).select('*').single() : sb.from('targets').insert(v).select('*').single();
-      const { data, error } = await q; if (error) { toast('تعذّر الحفظ: ' + error.message); return }
+      readSoc(); const socials = {}; Object.entries(soc).forEach(([k, v]) => { if (v) socials[k] = v });
+      const email = $('#tf-email').value.trim(), whatsapp = $('#tf-wa').value.trim();
+      const base = { name: $('#tf-name').value.trim(), kind: $('#tf-kind').value, status: $('#tf-status').value, city: $('#tf-city').value.trim(), country: $('#tf-country').value.trim(), website: $('#tf-web').value.trim(), instagram: socials.instagram || '', contact: email || whatsapp, notes: $('#tf-notes').value.trim() };
+      if (!base.name) { toast('اكتب اسم الجهة'); return }
+      const run = v => t.id ? sb.from('targets').update(v).eq('id', t.id).select('*').single() : sb.from('targets').insert(v).select('*').single();
+      let { data, error } = await run(Object.assign({}, base, { email, whatsapp, logo_url: logoUrl, socials }));
+      if (error && /column|schema cache/i.test(error.message || '')) {
+        ({ data, error } = await run(base));
+        if (!error) toast('انحفظت الجهة بدون اللوقو والسوشال: شغّل ملف 005_target_links.sql في Supabase');
+      }
+      if (error) { toast('تعذّر الحفظ: ' + error.message); return }
       const k = TARGETS.findIndex(x => x.id === data.id); if (k >= 0) TARGETS[k] = data; else TARGETS.push(data);
       tedit = null; toast('حُفظت الجهة'); if (backTo && !t.id) { backToIdea(data.id); return } renderTargets();
     };

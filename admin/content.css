@@ -119,3 +119,35 @@
 .whenrow .inp{width:auto;flex:0 1 200px}
 .whenrow #ie-time{flex-basis:140px}
 .tfback{margin:0;color:var(--forest);background:#eef1e6;border-radius:8px;padding:10px 14px;font-size:.9rem}
+/* organisation links, socials, logo */
+.tftop{display:grid;grid-template-columns:120px minmax(0,1fr);gap:22px;align-items:start}
+.lup{display:grid;justify-items:center;gap:6px;font-size:.88rem}
+.lbig{width:104px;height:104px;border-radius:16px;object-fit:contain;background:#fff;border:1px solid #e3dccb}
+.nologo{display:grid;place-items:center;background:#e7ead9;color:var(--forest);font-weight:700;border:0}
+.lbig.nologo{font-size:2.2rem}
+.tfh{font-size:.95rem;color:var(--forest);margin:4px 0 -6px;padding-top:14px;border-top:1px solid var(--line)}
+.iin{position:relative}
+.iin i{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);color:var(--muted);display:flex;pointer-events:none}
+.iin i svg{width:18px;height:18px}
+.iin .inp{padding-inline-end:40px}
+.socpick{display:flex;flex-wrap:wrap;gap:8px}
+.sp{display:inline-flex;align-items:center;gap:7px;border:1px solid #e3dccb;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit;font-size:.88rem;color:var(--muted);transition:border-color .2s,background .2s,color .2s}
+.sp i{display:flex}.sp svg{width:17px;height:17px}
+.sp[aria-pressed=true]{border-color:var(--forest);background:#eef1e6;color:var(--forest)}
+.sp:hover{border-color:#cfc5ae}
+#socf:empty{display:none}
+.tname{display:flex;align-items:center;gap:10px}
+.tlogo{width:36px;height:36px;border-radius:9px;object-fit:contain;background:#fff;border:1px solid #e3dccb;flex:none}
+.tlogo.nologo{font-size:1rem}
+.lics{display:inline-flex;flex-wrap:wrap;gap:4px}
+.lic{display:grid;place-items:center;width:30px;height:30px;border-radius:7px;color:var(--roast);transition:background .2s,color .2s}
+.lic svg{width:17px;height:17px}
+.lic:hover{background:#eef1e6;color:var(--forest)}
+.lic[data-k=whatsapp]:hover{color:#1f8f4e}.lic[data-k=instagram]:hover{color:#b5367a}.lic[data-k=linkedin]:hover{color:#0a66c2}.lic[data-k=facebook]:hover{color:#1d5bd8}.lic[data-k=youtube]:hover{color:#c4302b}
+.tcard .tlogo{width:40px;height:40px}
+@media (max-width:760px){.tftop{grid-template-columns:minmax(0,1fr)}.lup{justify-items:start;grid-template-columns:auto auto auto;align-items:center}.lbig{width:72px;height:72px}}
+.iin i{inset-inline-end:auto;right:12px;left:auto}
+.iin .inp{padding-inline-end:12px;padding-right:40px}
+.lics{flex-wrap:nowrap}
+.tbl td .link[data-tf]{white-space:nowrap}
+.tlogo.nologo{background:#e7ead9;border:0}

@@ -63,4 +63,4 @@
 
 1. شغّل `supabase/migrations/002_categories_replies.sql` مرة واحدة في **SQL Editor** (ينشئ جدول التصنيفات وجدول الردود).
 2. انشر الدالة `supabase/functions/send-reply` بنفس طريقة `contact-email`، واترك **Verify JWT** مفعّلًا. تستخدم نفس الأسرار (`RESEND_API_KEY`).
-3. الرد بالبريد من لوحة التحكم يصل للعملاء بعد توثيق دومين في Resend وتغيير `MAIL_FROM` لعنوان على الدومين. قبل ذلك استخدم «فتح في بريدي» أو واتساب، وكلها تُسجَّل في سجل الردود.
+3. الرد بالبريد يُرسل من Gmail عبر SMTP: أضف في **Edge Functions > Secrets** القيمتين `GMAIL_USER` (بريد Gmail) و`GMAIL_APP_PASSWORD` (كلمة مرور تطبيق من حساب Google، وليست كلمة مرور Gmail العادية). بعد شراء دومين يمكن التحويل لـ Resend.

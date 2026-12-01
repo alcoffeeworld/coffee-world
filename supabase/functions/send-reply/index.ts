@@ -1,13 +1,17 @@
-// Supabase Edge Function: send a reply to a contact-form message by email (Resend), from the admin dashboard.
+// Supabase Edge Function: send a reply to a contact-form message by email, from the admin dashboard.
 // Called by the dashboard with the admin's session (supabase.functions.invoke). Keep "Verify JWT" ON.
-// Uses the same secrets as contact-email: RESEND_API_KEY, MAIL_FROM, ADMIN_EMAIL, SITE_URL.
-// Note: until a domain is verified in Resend, Resend only delivers to the account owner's own address,
-// so replies to customers start working after you verify your domain and set MAIL_FROM to an address on it.
+//
+// Sending: Gmail SMTP (port 465, SSL) while there is no domain. Secrets:
+//   GMAIL_USER          - the Gmail address, e.g. alcoffeeworld@gmail.com
+//   GMAIL_APP_PASSWORD  - a Google "App password" (16 letters), NOT the normal Gmail password
+// Optional: SITE_URL. If GMAIL_* are not set, it falls back to Resend (RESEND_API_KEY + MAIL_FROM).
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import nodemailer from "npm:nodemailer@6.9.14";
 
+const GMAIL_USER = Deno.env.get("GMAIL_USER") ?? "";
+const GMAIL_APP_PASSWORD = (Deno.env.get("GMAIL_APP_PASSWORD") ?? "").replace(/\s+/g, "");
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const MAIL_FROM = Deno.env.get("MAIL_FROM") ?? "عالم القهوة <onboarding@resend.dev>";
-const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") ?? "alcoffeeworld@gmail.com";
 const SITE_URL = (Deno.env.get("SITE_URL") ?? "https://alcoffeeworld.github.io/coffee-world").replace(/\/$/, "");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -42,11 +46,27 @@ export function replyHtml(name: string, body: string, original: string) {
 </table></td></tr></table></body></html>`;
 }
 
+async function sendMail(to: string, subject: string, html: string, text: string) {
+  if (GMAIL_USER && GMAIL_APP_PASSWORD) {
+    const t = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD } });
+    const info = await t.sendMail({ from: { name: "عالم القهوة", address: GMAIL_USER }, to, replyTo: GMAIL_USER, subject, html, text });
+    return info.messageId as string;
+  }
+  if (!RESEND_API_KEY) throw new Error("no email sender configured: set GMAIL_USER and GMAIL_APP_PASSWORD");
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: MAIL_FROM, to: [to], subject, html, text }),
+  });
+  const out = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(out?.message ?? "email failed");
+  return out?.id as string;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
-  const auth = req.headers.get("Authorization") ?? "";
-  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { headers: { Authorization: auth } } });
+  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });
   const { data: isAdmin } = await sb.rpc("is_admin");
   if (!isAdmin) return json({ error: "not allowed" }, 403);
 
@@ -58,23 +78,18 @@ Deno.serve(async (req) => {
   const { data: m, error } = await sb.from("messages").select("id,name,contact,via,notes,details").eq("id", message_id).single();
   if (error || !m) return json({ error: "message not found" }, 404);
   if (m.via !== "email") return json({ error: "this message has no email address" }, 400);
-  if (!RESEND_API_KEY) return json({ error: "RESEND_API_KEY is not set" }, 500);
 
-  const original = [m.details?.item, m.notes].filter(Boolean).join("\n");
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: MAIL_FROM, to: [m.contact], reply_to: ADMIN_EMAIL,
-      subject: "رد من عالم القهوة على استفسارك",
-      html: replyHtml(m.name, text, original),
-      text: `أهلًا ${m.name}،\n\n${text}\n\nمع التحية،\nفريق عالم القهوة\n${SITE_URL}`,
-    }),
-  });
-  const out = await r.json().catch(() => ({}));
-  if (!r.ok) return json({ error: out?.message ?? "email failed", resend: out }, 502);
-
+  const original = [m.details?.item || m.details?.cafe, m.notes].filter(Boolean).join("\n");
+  let id = "";
+  try {
+    id = await sendMail(m.contact, "رد من عالم القهوة على استفسارك", replyHtml(m.name, text, original),
+      `أهلًا ${m.name}،\n\n${text}\n\nمع التحية،\nفريق عالم القهوة\n${SITE_URL}`);
+  } catch (e) {
+    console.error("send failed", e);
+    const msg = String((e as Error)?.message ?? e);
+    return json({ error: /Invalid login|Username and Password not accepted|535/i.test(msg) ? "gmail login failed: check GMAIL_USER and the app password" : msg }, 502);
+  }
   await sb.from("replies").insert({ message_id, body: text, channel: "email" });
   await sb.from("messages").update({ replied_at: new Date().toISOString(), is_read: true }).eq("id", message_id);
-  return json({ ok: true, id: out?.id });
+  return json({ ok: true, id });
 });

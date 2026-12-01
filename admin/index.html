@@ -38,8 +38,8 @@ body{background:#efeadf}
 .side .foot{margin-top:auto;display:grid;gap:8px;padding:14px 10px 0;border-top:1px solid #f5f2e91f;font-size:.8rem;color:#f5f2e980;overflow-wrap:anywhere}
 .side .foot button{border:0;background:none;color:var(--cream);text-align:start;padding:0;cursor:pointer;font-size:.9rem}
 .side .foot button:hover{color:var(--sand)}
-.main{padding:clamp(22px,3.5vw,40px) clamp(18px,3vw,44px) 60px;max-width:1240px;width:100%}
-@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:10px 14px;gap:8px;z-index:30}.side .sub,.side .foot span{display:none}.snav{display:flex;gap:2px}.snav button,.snav a{padding:8px 10px;font-size:.85rem}.snav a{display:none}.side .foot{margin:0 auto 0 0;border:0;padding:0}}
+.main{padding:clamp(26px,4vw,48px) clamp(20px,5vw,64px) 64px;max-width:1280px;width:100%;margin-inline:auto}
+@media (max-width:900px){.app{align-content:start}.side{position:static!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto;padding:10px 14px 6px!important;gap:6px 12px!important}.side .brand{grid-column:1}.side .foot{grid-column:2;grid-row:1;margin:0!important;align-self:center}.snav{grid-column:1/-1;display:flex!important;gap:4px;overflow-x:auto}.snav>*{flex:none}.snav button{width:auto;padding:8px 10px;white-space:nowrap}.side .foot button{font-size:.82rem}.side .brand{font-size:1rem}.app{grid-template-columns:minmax(0,1fr)}.side{height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:10px 14px;gap:8px;z-index:30}.side .sub,.side .foot span{display:none}.snav{display:flex;gap:2px}.snav button,.snav a{padding:8px 10px;font-size:.85rem}.snav a{display:none}.side .foot{margin:0 auto 0 0;border:0;padding:0}}
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
 .head h1{font-size:clamp(1.5rem,1.2rem + 1vw,2rem);color:var(--forest)}
 .head p{color:var(--muted);font-size:.92rem}
@@ -49,7 +49,6 @@ body{background:#efeadf}
 .mlist{padding:0 18px}
 .cats{padding:16px 20px;margin-bottom:18px;border-bottom:1px solid #e3dccb}
 .ed>.col{padding:20px}
-.mrow.unread::before{inset-inline-start:-18px}
 .mdet{background:#f8f4ea;margin-inline:-18px;padding-inline:22px}
 .mrow:hover,.mrow[aria-expanded=true]{background:#f8f4ea;margin-inline:-18px;padding-inline:22px;width:calc(100% + 36px)}
 #nfilter,#mfilter{border-bottom:0;margin-bottom:12px!important}
@@ -103,33 +102,50 @@ body{background:#efeadf}
 .radio input{accent-color:var(--forest);width:16px;height:16px}
 .savebar{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 /* messages */
-.mlist{}
-.mrow{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(0,2.4fr) auto;gap:14px 24px;align-items:center;width:100%;text-align:start;border:0;background:none;padding:16px 4px;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
-.mrow:hover{background:#faf7f0}
-.mrow.unread::before{content:"";position:absolute;inset-block:14px;inset-inline-start:-12px;width:2px;background:var(--cherry)}
-.mrow .nm{font-weight:600;color:var(--forest);display:grid}
-.mrow .nm small{font-weight:400;color:var(--muted);font-size:.8rem}
-.mrow.unread .nm{color:var(--ink)}
-.mrow .pv{color:var(--muted);font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mrow .dt{color:var(--muted);font-size:.8rem;white-space:nowrap;display:grid;justify-items:end}
-.mrow .rp{color:var(--forest);font-size:.76rem}
-.mrow[aria-expanded=true]{background:#faf7f0}
-.mdet{padding:6px 4px 26px;border-bottom:1px solid var(--line);background:#faf7f0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px clamp(24px,4vw,48px)}
-.dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 18px;margin:0;font-size:.93rem;align-content:start}
+#v-messages{max-width:980px;margin-inline:auto}
+.mlist{background:none!important;border:0!important;padding:0!important;display:grid;gap:10px}
+.mcard{background:var(--paper);border:1px solid #e6dfcf;border-radius:14px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.mcard:hover{border-color:#d9cfba}
+.mcard.open{border-color:#cbbfa6;box-shadow:0 14px 30px -24px #23271f66}
+.mrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:start;border:0;background:none;padding:14px 18px;cursor:pointer;margin:0!important}
+.mrow:hover,.mrow[aria-expanded=true]{background:none!important;width:100%!important;padding-inline:18px!important}
+.mic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.mic svg{width:21px;height:21px}
+.mic.supply{background:#e7ead9;color:#4c6a4b}.mic.export{background:#efe4d4;color:#8a5a3a}.mic.content{background:#f3e0da;color:#b84732}
+.mtxt{display:grid;gap:2px;min-width:0}
+.mtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mtop b{color:var(--ink);font-weight:600;font-size:1rem}
+.mcard:not(.unread) .mtop b{font-weight:500;color:var(--roast)}
+.tag{font-size:.74rem;color:var(--muted);background:#f1ece1;border-radius:4px;padding:1px 7px}
+.mcard.unread .tag.new{background:var(--cherry);color:#fff}
+.tag.done{background:#e7ead9;color:var(--forest)}
+.pv{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mside{display:grid;justify-items:end;gap:6px;color:var(--muted);font-size:.8rem;white-space:nowrap}
+.via{display:inline-flex;align-items:center;gap:5px}
+.via svg{width:15px;height:15px}
+.mdet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px 32px;padding:4px 18px 20px 18px;margin:0!important;background:none!important;border-top:1px solid #efe8da}
+.mdet h3{font-size:.9rem;color:var(--forest);margin:16px 0 10px;display:flex;align-items:center;gap:8px}
+.mdet h3 svg{width:17px;height:17px;color:var(--muted)}
+.dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:9px 16px;margin:0;font-size:.92rem}
 .dl dt{color:var(--muted)}.dl dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
 .dl dd.ltr{direction:ltr;text-align:right}
-.notes{grid-column:1/-1;border-inline-start:3px solid var(--sand);padding:4px 14px;color:var(--roast);line-height:1.9;white-space:pre-wrap}
+.notes{margin:14px 0 0;background:#f6f1e6;border-radius:10px;padding:12px 14px;color:var(--roast);line-height:1.85;white-space:pre-wrap;font-size:.93rem}
 .reply{display:grid;gap:12px;align-content:start}
-.reply h3{font-size:.95rem;color:var(--forest)}
-.hist{display:grid;gap:10px}
-.hist div{font-size:.9rem;border-inline-start:2px solid var(--agri);padding:2px 12px;white-space:pre-wrap}
-.hist small{display:block;color:var(--muted);font-size:.78rem}
-.ract{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.hist{display:grid;gap:8px}
+.hist div{font-size:.9rem;background:#eef1e6;border-radius:10px 10px 10px 2px;padding:9px 12px;white-space:pre-wrap;color:var(--ink)}
+.hist small{display:block;color:var(--muted);font-size:.76rem;margin-top:4px}
+.reply textarea{min-height:120px;background:#fff}
+.ract{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.ract .btn{gap:8px}
+.ract .btn svg{width:17px;height:17px}
+.ract .del{margin-inline-start:auto}
+.sendto{font-size:.82rem;color:var(--muted)}
+.sendto b{color:var(--forest);font-weight:500;direction:ltr;unicode-bidi:isolate}
+@media (max-width:760px){.mdet{grid-template-columns:minmax(0,1fr)}.mrow{grid-template-columns:40px minmax(0,1fr)}.mside{grid-column:2;justify-items:start;grid-auto-flow:column;gap:12px}.mic{width:40px;height:40px}}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--forest);color:var(--cream);padding:10px 18px;border-radius:6px;z-index:99;box-shadow:0 10px 30px -10px #0007}
 .confirm{position:fixed;inset:0;background:#1e1a1688;display:grid;place-items:center;z-index:98;padding:20px}
 .confirm>div{background:var(--paper);border-radius:10px;padding:22px;max-width:380px;display:grid;gap:16px}
 @media (max-width:900px){.ed{grid-template-columns:minmax(0,1fr)}.eside{position:static}.mdet{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:640px){.mrow{grid-template-columns:minmax(0,1fr) auto}.mrow .pv{grid-column:1/-1;grid-row:2}}
 </style>
 </head>
 <body>
@@ -338,6 +354,17 @@ else{
   });
 
   /* ---------- messages ---------- */
+  const IC={
+    supply:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></svg>',
+    export:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.3 3 14.7 0 18M12 3c-3 3.3-3 14.7 0 18"/></svg>',
+    content:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+    email:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
+    whatsapp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c.3 2.2 2.3 4.2 4.5 4.5l1-1.2 2 1-.6 1.6c-3.6.3-7.5-3.6-7.2-7.2L10.3 7l1 2z"/></svg>',
+    phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>',
+    info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+    reply:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 7 4 12l6 5v-3c4 0 7 1 10 5-1-6-4-9-10-10z"/></svg>',
+    send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="m10 13 4.5-4.5"/></svg>'
+  };
   let MSGS=[],REPLIES={},REP_OK=true,mf='all',open=null;
   async function loadMessages(){
     const {data,error}=await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(300);
@@ -345,18 +372,24 @@ else{
     MSGS=data;
     const r=await sb.from('replies').select('*').order('created_at');
     REP_OK=!r.error;REPLIES={};(r.data||[]).forEach(x=>(REPLIES[x.message_id]=REPLIES[x.message_id]||[]).push(x));
-    const un=MSGS.filter(m=>!m.is_read).length;$('#unread').textContent=un||'';
+    $('#unread').textContent=MSGS.filter(m=>!m.is_read).length||'';
     renderMessages();
   }
-  const preview_=m=>{const d=m.details||{};return[d.item||d.cafe,d.qty&&(d.qty+(d.unit?' '+d.unit:'')),d.dest||d.city,m.notes].filter(Boolean).join(' · ')||'بدون تفاصيل إضافية'};
+  const summary=m=>{const d=m.details||{};return[d.item||d.cafe,d.qty&&(d.qty+(d.unit?' '+d.unit:'')),d.dest||d.city,m.notes].filter(Boolean).join(' · ')||'بدون تفاصيل إضافية'};
+  const replied=m=>m.replied_at||(REPLIES[m.id]||[]).some(r=>r.channel!=='note');
   function renderMessages(){
-    const list=MSGS.filter(m=>mf==='all'||(mf==='unread'&&!m.is_read)||(mf==='replied'&&(m.replied_at||REPLIES[m.id])));
+    const list=MSGS.filter(m=>mf==='all'||(mf==='unread'&&!m.is_read)||(mf==='replied'&&replied(m)));
     if(!list.length){$('#mlist').innerHTML=`<p class="empty">${MSGS.length?'ما في رسائل هنا.':'ما في رسائل بعد.'}</p>`;return}
-    $('#mlist').innerHTML=list.map(m=>`<button type="button" class="mrow${m.is_read?'':' unread'}" data-m="${m.id}" aria-expanded="${open===m.id}"><span class="nm">${esc(m.name)}<small>${esc(PURPOSE[m.purpose]||m.purpose)}</small></span><span class="pv">${esc(preview_(m))}</span><span class="dt">${ago(m.created_at)}${(m.replied_at||REPLIES[m.id])?'<span class="rp">تم الرد</span>':''}</span></button>${open===m.id?detail(m):''}`).join('');
+    $('#mlist').innerHTML=list.map(m=>`<article class="mcard${m.is_read?'':' unread'}${open===m.id?' open':''}">
+      <button type="button" class="mrow" data-m="${m.id}" aria-expanded="${open===m.id}">
+        <span class="mic ${esc(m.purpose)}">${IC[m.purpose]||IC.info}</span>
+        <span class="mtxt"><span class="mtop"><b>${esc(m.name)}</b><span class="tag">${esc(PURPOSE[m.purpose]||m.purpose)}</span>${m.is_read?'':'<span class="tag new">جديدة</span>'}${replied(m)?'<span class="tag done">تم الرد</span>':''}</span><span class="pv">${esc(summary(m))}</span></span>
+        <span class="mside"><span>${ago(m.created_at)}</span><span class="via">${IC[m.via]||''}${esc(VIA[m.via]||m.via)}</span></span>
+      </button>${open===m.id?detail(m):''}</article>`).join('');
     $$('.mrow').forEach(b=>b.addEventListener('click',()=>toggle(b.dataset.m)));
     if(open)bindDetail(MSGS.find(m=>m.id===open));
   }
-  async function toggle(id){
+  function toggle(id){
     open=open===id?null:id;const m=MSGS.find(x=>x.id===id);
     if(open&&!m.is_read){m.is_read=true;sb.from('messages').update({is_read:true}).eq('id',id).then(()=>{$('#unread').textContent=MSGS.filter(x=>!x.is_read).length||''})}
     renderMessages();
@@ -364,46 +397,42 @@ else{
   function detail(m){
     const d=m.details||{},u=d.unit?' '+d.unit:'';
     const rows=[['التواصل',m.contact,'ltr'],['الوسيلة المفضّلة',VIA[m.via]||m.via],['نوع الطلب',PURPOSE[m.purpose]],['نوع التوريد',KIND[d.kind]],['المحصول أو المنتج',d.item],['الكمية',d.qty&&d.qty+u],['الكمية المتاحة',d.avail&&d.avail+u],['التسليم',d.dest],['السوق المستهدف',d.market],['المقهى',d.cafe],['المدينة',d.city],['حساب المقهى',d.url],['الهدف',d.goal],['وقت الإرسال',when(m.created_at)]].filter(r=>r[1]);
-    const hist=(REPLIES[m.id]||[]).map(r=>`<div>${esc(r.body)}<small>${CH[r.channel]||r.channel} · ${when(r.created_at)}</small></div>`).join('');
-    const isEmail=m.via==='email';
+    const hist=(REPLIES[m.id]||[]).filter(r=>r.channel!=='note').map(r=>`<div>${esc(r.body)}<small>${CH[r.channel]||r.channel} · ${when(r.created_at)}</small></div>`).join('');
+    const isEmail=m.via==='email',digits=m.contact.replace(/[^\d]/g,'');
     return `<div class="mdet" id="mdet">
-      <dl class="dl">${rows.map(([k,v,c])=>`<dt>${k}</dt><dd${c?` class="${c}"`:''}>${esc(v)}</dd>`).join('')}</dl>
-      <div class="reply">
-        <h3>الرد على ${esc(m.name)}</h3>
+      <div><h3>${IC.info}تفاصيل الرسالة</h3><dl class="dl">${rows.map(([k,v,c])=>`<dt>${k}</dt><dd${c?` class="${c}"`:''}>${esc(v)}</dd>`).join('')}</dl>${m.notes?`<p class="notes">${esc(m.notes)}</p>`:''}</div>
+      <div class="reply"><h3>${IC.reply}الرد على ${esc(m.name)}</h3>
         ${hist?`<div class="hist">${hist}</div>`:''}
         <textarea class="inp" id="rtext" rows="5" placeholder="اكتب ردّك هنا…"></textarea>
+        ${isEmail?`<p class="sendto">يوصل الرد من بريد عالم القهوة إلى <b>${esc(m.contact)}</b></p>`:''}
         <div class="ract">
-          ${isEmail?`<button class="btn" type="button" id="rEmail">إرسال بالبريد</button><a class="link" id="rMailto" href="#">فتح في بريدي</a>`:`<a class="btn" id="rWa" href="#" target="_blank" rel="noopener">إرسال عبر واتساب</a><a class="link" href="tel:+${esc(m.contact.replace(/[^\d]/g,''))}" id="rTel">اتصال</a>`}
-          <button class="link muted" type="button" id="rNote">حفظ كملاحظة فقط</button>
-          <span class="sp" style="margin-inline-start:auto"></span><button class="link danger" type="button" id="rDel">حذف الرسالة</button>
+          ${isEmail?`<button class="btn" type="button" id="rEmail">${IC.send}إرسال الرد</button>`:`<a class="btn" id="rWa" href="#" target="_blank" rel="noopener">${IC.whatsapp}إرسال عبر واتساب</a><a class="link" href="tel:+${esc(digits)}">اتصال</a>`}
+          <button class="link danger del" type="button" id="rDel">حذف الرسالة</button>
         </div>
         <div id="rmsg"></div>
       </div>
-      ${m.notes?`<p class="notes">${esc(m.notes)}</p>`:''}
     </div>`;
   }
   async function logReply(m,channel,body){
-    if(!REP_OK){$('#rmsg').innerHTML='<p class="msg bad">جدول الردود غير موجود بعد. شغّل ملف 002_categories_replies.sql في Supabase.</p>';return false}
+    if(!REP_OK)return false;
     const {error}=await sb.from('replies').insert({message_id:m.id,body,channel});
-    if(error){$('#rmsg').innerHTML=`<p class="msg bad">تعذّر حفظ الرد: ${esc(error.message)}</p>`;return false}
-    if(channel!=='note'){m.replied_at=new Date().toISOString();await sb.from('messages').update({replied_at:m.replied_at}).eq('id',m.id)}
+    if(error)return false;
+    m.replied_at=new Date().toISOString();await sb.from('messages').update({replied_at:m.replied_at}).eq('id',m.id);
     return true;
   }
   function bindDetail(m){
     if(!m||!$('#mdet'))return;
     const txt=()=>$('#rtext').value.trim();
     const need=()=>{if(!txt()){$('#rmsg').innerHTML='<p class="msg bad">اكتب الرد أولًا.</p>';return false}$('#rmsg').innerHTML='';return true};
-    const mailto=()=>`mailto:${encodeURIComponent(m.contact)}?subject=${encodeURIComponent('رد من عالم القهوة على استفسارك')}&body=${encodeURIComponent(`أهلًا ${m.name}،\n\n${txt()}\n\nمع التحية،\nفريق عالم القهوة`)}`;
     const wa=()=>`https://wa.me/${m.contact.replace(/[^\d]/g,'')}?text=${encodeURIComponent(`أهلًا ${m.name}، معك فريق عالم القهوة.\n\n${txt()}`)}`;
-    $('#rEmail')?.addEventListener('click',async e=>{if(!need())return;const b=e.currentTarget;b.disabled=true;b.textContent='نرسل…';
+    $('#rEmail')?.addEventListener('click',async e=>{if(!need())return;const b=e.currentTarget,old=b.innerHTML;b.disabled=true;b.textContent='نرسل…';
       const {data,error}=await sb.functions.invoke('send-reply',{body:{message_id:m.id,body:txt()}});
-      b.disabled=false;b.textContent='إرسال بالبريد';
+      b.disabled=false;b.innerHTML=old;
       if(error||!data?.ok){let why=data?.error||'';try{const j=await error?.context?.json?.();why=j?.error||why}catch(_){}
-        $('#rmsg').innerHTML=`<p class="msg bad">ما انرسل من لوحة التحكم${why?': '+esc(why):''}. ${/domain|verify|testing|own email/i.test(why)?'لازم توثّق دومينك في Resend أولًا. ':''}تقدر ترسله الآن من «فتح في بريدي».</p>`;return}
-      toast('انرسل الرد');await loadMessages()});
-    $('#rMailto')?.addEventListener('click',async e=>{if(!need()){e.preventDefault();return}e.currentTarget.href=mailto();await logReply(m,'email',txt());setTimeout(loadMessages,600)});
+        const hint=/gmail login/i.test(why)?'تأكد من GMAIL_USER وكلمة مرور التطبيق في أسرار Supabase.':/no email sender/i.test(why)?'أضف GMAIL_USER وGMAIL_APP_PASSWORD في أسرار Supabase.':/Failed to send|non-2xx|fetch/i.test(why+String(error?.message||''))?'تأكد إن دالة send-reply منشورة في Supabase.':'';
+        $('#rmsg').innerHTML=`<p class="msg bad">ما انرسل الرد${why?': '+esc(why):''}. ${hint}</p>`;return}
+      toast('انرسل الرد إلى '+m.contact);await loadMessages()});
     $('#rWa')?.addEventListener('click',async e=>{if(!need()){e.preventDefault();return}e.currentTarget.href=wa();await logReply(m,'whatsapp',txt());setTimeout(loadMessages,600)});
-    $('#rNote').addEventListener('click',async()=>{if(!need())return;if(await logReply(m,'note',txt())){toast('حُفظت الملاحظة');loadMessages()}});
     $('#rDel').addEventListener('click',async()=>{if(!await ask('حذف هذه الرسالة وكل ردودها؟'))return;await sb.from('messages').delete().eq('id',m.id);open=null;loadMessages()});
   }
   $$('#mfilter button').forEach(b=>b.addEventListener('click',()=>{mf=b.dataset.f;$$('#mfilter button').forEach(x=>x.classList.toggle('on',x===b));renderMessages()}));

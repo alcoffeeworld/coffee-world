@@ -94,24 +94,27 @@ $('#yr').textContent = new Date().getFullYear();
   $$('main>section').forEach(s => io.observe(s));
 }
 
-/* ---------- hero: a studio table of packs around the headline ---------- */
+/* ---------- hero: a lineup of packs on a display stand, largest in the middle ---------- */
 const HERO = {
-  d: [ /* side (s = inline-start, e = inline-end), symbol, preset, offset %, top %, width vw, rotation */
-    ['s', 'bag', 'kraftG', 2, 15, 9.5, -4], ['s', 'perfume', 'clearG', 13.5, 21, 7, 5], ['s', 'jar', 'whiteG', 22, 55, 5.5, -3],
-    ['s', 'box', 'greenG', 3, 52, 15, -2], ['s', 'cup', 'paperG', 21, 70, 6.2, 3], ['s', 'pouch', 'beigeG', 12, 77, 6.5, -6],
-    ['e', 'pump', 'stoneG', 15, 16, 6, 4], ['e', 'tube', 'sageL', 4, 20, 5.5, -8], ['e', 'foodbox', 'kraft', 19, 54, 8, 0],
-    ['e', 'mailer', 'kraft', 3, 52, 14, 2], ['e', 'pouch', 'greenG', 21, 71, 6.4, -6], ['e', 'dropper', 'amber', 11, 80, 5, 6]
+  d: [ /* symbol, preset, centre x %, width vw, rotation, depth (1 = front and centre) */
+    ['tube', 'sageL', 11, 3.4, -6, .2], ['jar', 'whiteG', 16.5, 4.8, 0, .3], ['cup', 'paperG', 23, 5, 0, .45], ['foodbox', 'kraft', 30.5, 7.2, 0, .6], ['bag', 'kraftG', 39.5, 8.4, -2, .8],
+    ['box', 'greenG', 50, 13.5, 0, 1],
+    ['mailer', 'kraft', 61.5, 9.6, 2, .8], ['pouch', 'greenG', 71, 6, 3, .6], ['perfume', 'clearG', 78, 5.2, 0, .45], ['pump', 'stoneG', 84, 4.2, 0, .3], ['dropper', 'amber', 89, 3.3, 0, .2]
   ],
   m: [
-    ['s', 'bag', 'kraftG', 3, 11, 19, -4], ['s', 'perfume', 'clearG', 24, 13, 12, 5], ['s', 'box', 'greenG', 3, 76, 27, -2], ['s', 'cup', 'paperG', 30, 82, 12, 3],
-    ['e', 'pump', 'stoneG', 22, 12, 11, 4], ['e', 'tube', 'sageL', 5, 14, 11, -8], ['e', 'mailer', 'kraft', 3, 77, 26, 2], ['e', 'pouch', 'greenG', 30, 81, 13, -6]
+    ['cup', 'paperG', 9, 11, 0, .4], ['bag', 'kraftG', 27, 19, -2, .7], ['box', 'greenG', 52, 31, 0, 1], ['mailer', 'kraft', 77, 20, 2, .7], ['pouch', 'greenG', 93, 11, 3, .4]
   ]
 };
 function buildHero() {
   const st = $('#heroStage'), list = innerWidth < 760 ? HERO.m : HERO.d;
-  st.innerHTML = list.map(([g, s, p, x, y, w, r], i) => `<div class="hp hp--${g}" style="inset-inline-${g === 's' ? 'start' : 'end'}:${x}%;top:${y}%;width:${w}vw;transform:rotate(${r}deg)"><div class="hp__f" style="animation-delay:${-i * 0.9}s">${P(s, p)}</div></div>`).join('');
+  st.innerHTML = list.map(([s, p, x, w, r, d], i) => `<div class="hp" data-x="${x}" data-d="${d}" style="left:${x}%;width:${w}vw;margin-left:${-w / 2}vw;z-index:${Math.round(d * 10)}"><div class="hp__d"><div class="hp__p"><div class="hp__f" style="animation-delay:${-i * 0.7}s"><div style="transform:rotate(${r}deg)">${P(s, p)}</div></div></div></div></div>`).join('');
 }
 buildHero();
+/* headline words animate one by one */
+{
+  const h = $('#hero-t');
+  h.innerHTML = h.textContent.trim().split(/\s+/).map(w => `<span class="w">${esc(w)}</span>`).join(' ');
+}
 
 /* ---------- three jobs of packaging ---------- */
 $('#rolesGrid').innerHTML = SD.ROLES.map(w => `<a class="world" href="#packaging" style="background:${w.bg}">
@@ -493,15 +496,23 @@ function motion() {
   G.registerPlugin(ST);
   const mm = G.matchMedia();
 
-  /* hero: packs glide in from the edges, then drift apart toward the next section */
-  const hp = $$('.hp');
-  G.from(hp, { x: i => (hp[i].classList.contains('hp--s') ? START : -START) * innerWidth * .35, y: () => G.utils.random(-60, 60), opacity: 0, rotation: () => G.utils.random(-25, 25), duration: 1.6, ease: 'expo.out', stagger: .06, delay: .15 });
-  G.from('.hero__copy > *', { y: 30, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: .1, delay: .35 });
+  /* hero: the stand opens, packs drop onto it from the centre out, then spread apart on scroll */
+  const hp = $$('.hp'), order = hp.map(el => Math.abs(+el.dataset.x - 50));
+  G.from('#heroPlinth', { scaleX: 0, opacity: 0, duration: 1.2, ease: 'expo.out', delay: .1 });
+  G.from(hp.map(el => $('.hp__d', el)), { y: () => -innerHeight * .55, opacity: 0, rotation: () => G.utils.random(-18, 18), duration: 1.15, ease: 'back.out(1.5)', delay: i => .45 + order[i] / 50 * .9 });
+  G.from('.hero h1 .w', { y: 46, opacity: 0, duration: 1, ease: 'expo.out', stagger: .09, delay: .15 });
+  G.from(['.hero__lead', '.hero__copy .row', '.hero__cue'], { y: 22, opacity: 0, duration: 1, ease: 'expo.out', stagger: .1, delay: .55 });
   G.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6 } })
-    .to('.hp--s', { x: () => START * innerWidth * .12, y: () => innerHeight * .32, scale: .86, ease: 'none' }, 0)
-    .to('.hp--e', { x: () => -START * innerWidth * .12, y: () => innerHeight * .32, scale: .86, ease: 'none' }, 0)
-    .to('.hero__copy', { y: -80, opacity: 0, ease: 'none' }, 0)
+    .to(hp, { x: i => (+hp[i].dataset.x - 50) / 50 * innerWidth * .22, y: i => -innerHeight * (.08 + (+hp[i].dataset.d) * .14), rotation: i => (+hp[i].dataset.x - 50) * .35, ease: 'none' }, 0)
+    .to('#heroPlinth', { scaleX: 1.2, opacity: 0, ease: 'none' }, 0)
+    .to('.hero__copy', { y: -90, opacity: 0, ease: 'none' }, 0)
     .to('.hero__cue', { opacity: 0, ease: 'none', duration: .2 }, 0);
+  /* depth: packs follow the pointer, front ones more */
+  if (matchMedia('(hover: hover)').matches) {
+    const qs = hp.map(el => { const p = $('.hp__p', el), d = +el.dataset.d; return { d, x: G.quickTo(p, 'x', { duration: .9, ease: 'power3' }), y: G.quickTo(p, 'y', { duration: .9, ease: 'power3' }), r: G.quickTo(p, 'rotation', { duration: 1.2, ease: 'power3' }) } });
+    $('.hero').addEventListener('pointermove', e => { const dx = e.clientX / innerWidth - .5, dy = e.clientY / innerHeight - .5; qs.forEach(q => { q.x(-dx * 46 * q.d); q.y(-dy * 18 * q.d); q.r(dx * 5 * q.d) }) });
+    $('.hero').addEventListener('pointerleave', () => qs.forEach(q => { q.x(0); q.y(0); q.r(0) }));
+  }
   G.from('.world', { y: 80, opacity: 0, stagger: .12, ease: 'none', scrollTrigger: { trigger: '#rolesGrid', start: 'top 95%', end: 'top 55%', scrub: .5 } });
   G.from('.world .wp', { y: -60, opacity: 0, stagger: .04, ease: 'none', scrollTrigger: { trigger: '#rolesGrid', start: 'top 85%', end: 'top 35%', scrub: .5 } });
 

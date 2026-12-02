@@ -37,7 +37,7 @@ main,main>section{overflow-x:clip}
 .center{text-align:center;justify-items:center;margin-inline:auto}
 .eyebrow{font-size:.82rem;font-weight:500;letter-spacing:.04em;color:var(--accent);display:flex;align-items:center;gap:10px}
 html[lang=en] .eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.72rem}
-.eyebrow::before{content:"";width:22px;height:1px;background:currentColor;opacity:.6}
+.eyebrow::before{content:none}
 .center .eyebrow,.center.eyebrow{justify-content:center}
 .dark .eyebrow{color:#76abae}
 .h2{font-size:clamp(2rem,1.1rem + 3.4vw,4.1rem);color:var(--accent);max-width:18ch}
@@ -107,19 +107,26 @@ html[dir=rtl] a:hover .arrow,html[dir=rtl] button:hover .arrow{transform:scaleX(
 @media (max-width:560px){.hdr__cta{display:none}}
 
 /* hero */
-.hero{position:relative;min-height:100svh;display:grid;place-items:center;overflow:clip;background:radial-gradient(120% 80% at 50% 40%,#e6f0f0 0%,var(--sky) 60%,#c9dfe0 100%)}
-.hero__copy{position:relative;z-index:3;text-align:center;display:grid;justify-items:center;gap:22px;padding-top:80px;padding-bottom:40px}
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,2vh,24px);overflow:clip;padding-top:72px;background:radial-gradient(120% 80% at 50% 40%,#e6f0f0 0%,var(--sky) 60%,#c9dfe0 100%)}
+.hero__copy{position:relative;z-index:3;text-align:center;display:grid;justify-items:center;gap:18px;padding-top:clamp(12px,3vh,40px)}
 .hero h1{font-size:clamp(2.6rem,1rem + 5.4vw,6rem);color:var(--accent);font-weight:600;line-height:1.02}
 html[lang=en] .hero h1{font-weight:600}
 .hero__lead{max-width:50ch;color:var(--muted);font-size:clamp(1rem,.95rem + .35vw,1.2rem)}
 .hero__copy .row{justify-content:center;margin-top:8px}
-.hero__stage{position:absolute;inset:0;z-index:2;pointer-events:none}
+.hero__set{position:relative;width:100%;height:clamp(200px,36vh,380px);z-index:2;pointer-events:none}
+.hero__stage{position:absolute;inset:0}
+.hero__plinth{position:absolute;inset-inline:0;margin-inline:auto;bottom:10%;width:min(92vw,1180px);height:clamp(34px,6vh,60px);border-radius:50%;background:radial-gradient(60% 100% at 50% 30%,#fbf8f2,#efe8dd 55%,#d9cdb9);box-shadow:0 30px 50px -24px #30384166,inset 0 -6px 14px -6px #0000001f}
+.hero__plinth::after{content:"";position:absolute;inset:18% 8% auto;height:30%;border-radius:50%;background:linear-gradient(90deg,transparent,#ffffffb3,transparent);opacity:.7}
+.hp{position:absolute;bottom:14%;transform-origin:50% 100%}
+.hp__d,.hp__p{transform-origin:50% 100%}
+.hp .pr{filter:drop-shadow(0 18px 16px rgba(48,56,65,.16))}
+.hp__p{will-change:transform}
 .hp{position:absolute;will-change:transform}
 .hp .pr{filter:drop-shadow(0 26px 24px rgba(23,61,53,.12))}
 .hero__cue{position:absolute;bottom:22px;left:50%;width:22px;height:36px;border:1.5px solid var(--line2);border-radius:12px;transform:translateX(-50%);z-index:3}
 .hero__cue span{position:absolute;left:50%;top:7px;width:3px;height:7px;border-radius:2px;background:var(--green);transform:translateX(-50%);animation:cue 1.8s var(--ease) infinite}
 @keyframes cue{0%{opacity:0;transform:translate(-50%,0)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,12px)}}
-@media (max-width:760px){.hero__copy{padding-top:40px}}
+@media (max-width:760px){.hero__set{height:clamp(170px,30vh,250px)}.hero__plinth{width:110vw}}
 
 /* two worlds */
 .worlds{background:var(--sky)}
@@ -141,8 +148,8 @@ html[lang=en] .hero h1{font-weight:600}
 .worlds__grid--3 .world{min-height:clamp(360px,32vw,460px)}
 .world:hover .wp,.world:focus-visible .wp{transform:translate(var(--dx),var(--dy)) rotate(var(--dr))!important}
 html[dir=ltr] .world__set{direction:ltr}
-.hp__f{animation:bob 7s ease-in-out infinite alternate}
-@keyframes bob{from{transform:translateY(-5px)}to{transform:translateY(6px)}}
+.hp__f{animation:bob 6s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-8px)}}
 @media (max-width:1000px){.worlds__grid--3{grid-template-columns:1fr 1fr}.worlds__grid--3 .world:last-child{grid-column:1/-1}}
 @media (max-width:760px){.worlds__grid,.worlds__grid--3{grid-template-columns:1fr}.world,.worlds__grid--3 .world{min-height:440px}}
 
@@ -533,3 +540,5 @@ html[dir=rtl] select.inp{padding-left:40px}
 .duo__vis{background:var(--sky2);border-radius:16px;padding:12px 10px 4px}
 .chips li{background:var(--sand)}
 .pc__in{background:var(--sky3)!important}
+.hero h1 .w{display:inline-block;will-change:transform}
+.hero__cue{bottom:14px}

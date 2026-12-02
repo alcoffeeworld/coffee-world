@@ -64,16 +64,16 @@ window.SD = (function () {
     { t: ['يحمي', 'Protects'], d: ['يصل المنتج سليمًا من خط الإنتاج إلى يد العميل، مهما طال الطريق.', 'The product arrives intact from the production line to the customer, however long the journey.'],
       bg: 'var(--sky3)', vis: [['mailer', 'kraft', 10, 26, 32, -3, '-12px,-10px,-4deg'], ['tape', 'kraft', 50, 50, 15, 0, '10px,-8px,8deg'], ['roll', 'film', 58, 8, 20, 0, '8px,-14px,3deg']] },
     { t: ['يعرّف', 'Presents'], d: ['أول ما يراه عميلك، يحمل اسمك ولونك ويصنع الانطباع قبل فتح العبوة.', 'The first thing your customer sees: your name and colour, making the impression before it is opened.'],
-      bg: 'var(--sky3)', vis: [['box', 'greenG', 8, 30, 34, -2, '-12px,-12px,-3deg'], ['bag', 'kraftG', 52, 4, 24, 3, '6px,-14px,4deg'], ['perfume', 'amber', 72, 40, 15, 5, '12px,-6px,8deg']] },
-    { t: ['يخدم الاستخدام', 'Serves the use'], d: ['يحفظ القهوة طازجة، ويضبط كمية الكريم، ويسهّل حمل الطلب. الشكل يتبع الاستخدام.', 'Keeps coffee fresh, doses the cream, makes the order easy to carry. Form follows use.'],
-      bg: 'var(--sky3)', vis: [['pouch', 'greenG', 8, 14, 24, -3, '-10px,-12px,-5deg'], ['pump', 'stoneG', 40, 8, 17, 2, '0,-16px,3deg'], ['cup', 'paperG', 64, 34, 17, 3, '10px,-8px,6deg']] }
+      bg: 'var(--sky3)', vis: [['box', 'greenG', 8, 30, 34, -2, '-12px,-12px,-3deg'], ['bag', 'kraftG', 52, 4, 24, 3, '6px,-14px,4deg'], ['burger', 'whiteG', 72, 40, 18, 0, '12px,-6px,6deg']] },
+    { t: ['يخدم الاستخدام', 'Serves the use'], d: ['يحفظ القهوة طازجة، ويحافظ على حرارة الوجبة، ويسهّل حمل الطلب. الشكل يتبع الاستخدام.', 'Keeps coffee fresh, keeps the meal warm, makes the order easy to carry. Form follows use.'],
+      bg: 'var(--sky3)', vis: [['pouch', 'greenG', 8, 14, 24, -3, '-10px,-12px,-5deg'], ['drink', 'paperG', 40, 8, 17, 0, '0,-16px,3deg'], ['cup', 'paperG', 64, 34, 17, 3, '10px,-8px,6deg']] }
   ];
 
   const PACK = [
     { id: 'food', bg: 'var(--sky3)', t: ['تغليف الأغذية والمشروبات', 'Food & beverage packaging'],
       d: ['عبوات تحافظ على الطعام وتقدّم علامتك في كل طلب، من المطبخ إلى يد العميل.', 'Packaging that keeps food right and presents your brand in every order, from kitchen to customer.'],
       items: [['الأكواب الورقية', 'Paper cups'], ['علب الطعام', 'Food boxes'], ['أكياس المطاعم', 'Restaurant bags'], ['عبوات الوجبات', 'Meal containers'], ['علب الحلويات والمخبوزات', 'Pastry & bakery boxes'], ['حاويات الصلصات', 'Sauce containers'], ['الأغطية وورق التغليف', 'Lids & wrapping paper']],
-      vis: [['bag', 'kraftG', 6, 20, 30, -3], ['foodbox', 'kraft', 30, 48, 36, 0], ['cup', 'paper', 58, 22, 20, 4], ['jar', 'whiteS', 64, 66, 14, 0], ['cup', 'paperK', 12, 58, 16, -4]] },
+      vis: [['bag', 'kraftG', 6, 20, 30, -3], ['foodbox', 'kraft', 30, 48, 36, 0], ['cup', 'paper', 58, 22, 20, 4], ['sauce', 'whiteS', 64, 66, 14, 0], ['burger', 'whiteG', 12, 58, 22, 0], ['fries', 'kraftG', 40, 60, 14, 0]] },
     { id: 'coffee', bg: 'var(--sky3)', t: ['تغليف القهوة والمحامص', 'Coffee & roastery packaging'],
       d: ['أكياس تحفظ البن وتحمل هوية المحمصة، وأكواب وحوامل تكمل تجربة المشروب.', 'Bags that keep beans and carry the roastery identity, with cups and carriers that complete the drink.'],
       items: [['أكياس البن', 'Coffee bags'], ['العبوات المحكمة', 'Sealed containers'], ['أكياس الصمامات', 'Valve bags'], ['أكواب القهوة', 'Coffee cups'], ['حوامل الأكواب', 'Cup carriers'], ['عبوات المشروبات', 'Beverage packaging']],
@@ -105,7 +105,7 @@ window.SD = (function () {
     { id: 'plastic', t: ['البلاستيك', 'Plastic'],
       d: ['أنواع متعددة تختلف في الصلابة والشفافية، ويُختار النوع المناسب حسب المنتج.', 'Many types that differ in rigidity and clarity; the right one is chosen for each product.'],
       p: [['أنواع مختلفة تُحدَّد حسب المحتوى والاستخدام', 'Different resins chosen for the contents and use'], ['خفيف الوزن ومتعدد الأشكال', 'Light and highly formable'], ['يقبل الألوان والطباعة والملصقات', 'Takes colour, printing and labels']],
-      u: [['pump', 'stone', ['عبوات بمضخة', 'Pump bottles']], ['tube', 'sageL', ['أنابيب', 'Tubes']], ['jar', 'whiteS', ['حاويات صلصات', 'Sauce pots']]] },
+      u: [['drink', 'paperG', ['أكواب المشروبات الباردة', 'Cold drink cups']], ['sauce', 'whiteS', ['حاويات صلصات', 'Sauce pots']], ['foodbox', 'whiteS', ['علب طعام', 'Food containers']]] },
     { id: 'fibre', t: ['الألياف النباتية', 'Plant fibres'],
       d: ['ألياف تُشكَّل بالقوالب لعبوات مثل الحوامل والصواني وعلب الطعام.', 'Fibres moulded into packs such as carriers, trays and food boxes.'],
       p: [['ملمس طبيعي غير لامع', 'A natural, matte texture'], ['تُشكَّل بالقوالب حسب التصميم', 'Moulded to the design'], ['تُراجع ملاءمتها للطعام والسوائل حسب المنتج', 'Suitability for food and liquids is checked per product']],
@@ -113,7 +113,7 @@ window.SD = (function () {
     { id: 'composite', t: ['المواد المركبة', 'Composites'],
       d: ['طبقات من مواد مختلفة تجتمع في عبوة واحدة لتجمع خصائصها معًا.', 'Layers of different materials combined in one pack to bring their properties together.'],
       p: [['تجمع الطباعة والحماية والإغلاق في عبوة واحدة', 'Combine print, protection and sealing in one pack'], ['تُصمَّم الطبقات حسب المنتج المحفوظ', 'Layers are designed around the product inside'], ['تناسب الأكياس الواقفة والأنابيب', 'Suit stand-up pouches and tubes']],
-      u: [['pouch', 'greenG', ['أكياس بصمام', 'Valve pouches']], ['tube', 'stone', ['أنابيب', 'Tubes']], ['pouch', 'charG', ['أكياس واقفة', 'Stand-up pouches']]] }
+      u: [['pouch', 'greenG', ['أكياس بصمام', 'Valve pouches']], ['fries', 'kraftG', ['علب بطاطا مقاومة للزيت', 'Grease-resistant fry cartons']], ['pouch', 'charG', ['أكياس واقفة', 'Stand-up pouches']]] }
   ];
 
   const CUS = [
@@ -125,7 +125,7 @@ window.SD = (function () {
     [['اعتماد المنتج والتصنيع', 'Approve & manufacture'], ['ينفتح الصندوق، ويبدأ الإنتاج.', 'The box opens, and production begins.']]
   ];
   const TRIO = [
-    { s: 'perfume', a: 'clearPlain', b: 'clearG', t: ['زجاجة عطر', 'Perfume bottle'], d: ['لون الزجاج، الغطاء، والطباعة على السطح.', 'Glass tint, cap and printing on the surface.'] },
+    { s: 'burger', a: 'whitePlain', b: 'kraftG', t: ['علبة برجر', 'Burger box'], d: ['اللون والشعار والطباعة على الغطاء.', 'Colour, logo and print on the lid.'] },
     { s: 'cup', a: 'whitePlain', b: 'paperG', t: ['كوب ورقي', 'Paper cup'], d: ['ألوانك وشعارك على الكوب والحامل.', 'Your colours and logo on cup and sleeve.'] },
     { s: 'pouch', a: 'pouchPlain', b: 'greenG', t: ['كيس قهوة', 'Coffee bag'], d: ['اللون والملصق والصمام ونوع الإغلاق.', 'Colour, label, valve and closure type.'] }
   ];
@@ -149,8 +149,8 @@ window.SD = (function () {
     { t: ['المخابز والحلويات', 'Bakeries & sweets'], d: ['علب تحافظ على شكل المنتج وتعرضه بأفضل صورة.', 'Boxes that keep the product in shape and show it at its best.'], pk: [P_('علب الحلويات والمخبوزات', 'Pastry & bakery boxes'), P_('علب بنافذة', 'Window boxes'), P_('ورق التغليف', 'Wrapping paper'), P_('أكياس ورقية', 'Paper bags')], cat: 'food', v: [['foodbox', 'whiteS'], ['box', 'beigeG'], ['bag', 'whiteG']] },
     { t: ['التمور والشوكولاتة', 'Dates & chocolate'], d: ['علب فاخرة بحشوات داخلية تناسب الإهداء والمواسم.', 'Premium boxes with inserts for gifting and seasons.'], pk: [P_('علب التمور', 'Date boxes'), P_('علب الشوكولاتة', 'Chocolate boxes'), P_('الحشوات الداخلية', 'Inserts'), P_('أكياس الهدايا', 'Gift bags')], cat: 'gift', v: [['box', 'greenG'], ['box', 'beigeG'], ['bag', 'charG']] },
     { t: ['مصانع الأغذية', 'Food factories'], d: ['عبوات المنتج ومواد التعبئة لخطوط الإنتاج والمستودعات.', 'Product packaging and packing materials for production lines and warehouses.'], pk: [P_('عبوات الأغذية', 'Food packaging'), P_('صناديق الشحن', 'Shipping boxes'), P_('لفائف التغليف', 'Wrap rolls'), P_('الملصقات', 'Labels')], cat: '', v: [['foodbox', 'kraft'], ['mailer', 'kraft'], ['roll', 'film']] },
-    { t: ['شركات العطور والبخور', 'Perfume & incense companies'], d: ['زجاجات وعبوات وصناديق تُطوَّر حول هوية العطر.', 'Bottles, containers and boxes developed around the fragrance identity.'], pk: [P_('زجاجات العطور', 'Perfume bottles'), P_('البخاخات والأغطية', 'Sprayers & caps'), P_('الصناديق الفاخرة', 'Luxury boxes'), P_('عبوات البخور', 'Incense containers')], cat: '', v: [['perfume', 'amber'], ['perfume', 'clearG'], ['box', 'greenG']] },
-    { t: ['شركات التجميل والعناية', 'Cosmetics & care brands'], d: ['عبوات تناسب قوام كل منتج، وعلب خارجية تكمل الهوية.', 'Containers matched to each formula, with outer boxes that complete the identity.'], pk: [P_('عبوات الكريمات', 'Cream jars'), P_('زجاجات السيروم', 'Serum bottles'), P_('المضخات والأنابيب', 'Pumps & tubes'), P_('العلب الخارجية', 'Outer boxes')], cat: '', v: [['jar', 'whiteG'], ['dropper', 'amber'], ['tube', 'sageL']] },
+    { t: ['مطاعم الوجبات السريعة', 'Fast food restaurants'], d: ['علب برجر وبطاطا وأكواب مشروبات وأكياس بهوية المطعم.', 'Burger boxes, fry cartons, drink cups and bags in the restaurant identity.'], pk: [P_('علب البرجر', 'Burger boxes'), P_('علب البطاطا', 'Fry cartons'), P_('أكواب المشروبات الباردة', 'Cold drink cups'), P_('أكياس الطلبات', 'Order bags')], cat: 'food', v: [['burger', 'whiteG'], ['fries', 'kraftG'], ['drink', 'paperG']] },
+    { t: ['البيتزا والتوصيل', 'Pizza & delivery'], d: ['علب بيتزا وعلب طعام وأكياس تصل ساخنة ومرتبة.', 'Pizza boxes, food boxes and bags that arrive warm and tidy.'], pk: [P_('علب البيتزا', 'Pizza boxes'), P_('علب الطعام', 'Food boxes'), P_('حاويات الصلصات', 'Sauce containers'), P_('أكياس التوصيل', 'Delivery bags')], cat: 'food', v: [['pizza', 'whiteG'], ['foodbox', 'kraft'], ['sauce', 'whiteS']] },
     { t: ['المتاجر والعلامات التجارية', 'Retailers & brands'], d: ['أكياس وصناديق وتغليف يعكس العلامة في المتجر وخارجه.', 'Bags, boxes and packaging that carry the brand in store and beyond.'], pk: [P_('أكياس التسوق', 'Shopping bags'), P_('صناديق الهدايا', 'Gift boxes'), P_('الملصقات', 'Labels'), P_('ورق التغليف', 'Tissue & wrapping paper')], cat: 'gift', v: [['bag', 'charG'], ['box', 'beigeG'], ['bag', 'kraftG']] },
     { t: ['شركات التجارة الإلكترونية', 'E-commerce companies'], d: ['تغليف شحن يحمي الطلب ويصل إلى العميل بهوية واضحة.', 'Shipping packaging that protects the order and arrives with a clear identity.'], pk: [P_('صناديق الشحن', 'Shipping boxes'), P_('الأكياس البريدية', 'Mailer bags'), P_('ملصقات الباركود', 'Barcode labels'), P_('الأشرطة ومواد الحماية', 'Tapes & protection')], cat: 'ecom', v: [['mailer', 'kraft'], ['pouch', 'charG'], ['tape', 'kraft']] },
     { t: ['المصانع والمستودعات', 'Factories & warehouses'], d: ['مواد تعبئة وربط وحماية لحركة البضائع اليومية.', 'Packing, strapping and protection for daily goods handling.'], pk: [P_('لفائف التغليف', 'Stretch & wrap rolls'), P_('الأكياس الصناعية', 'Industrial sacks'), P_('أحزمة الربط', 'Strapping'), P_('صناديق الشحن', 'Shipping boxes')], cat: '', v: [['roll', 'film'], ['mailer', 'kraft'], ['tape', 'char']] },

@@ -16,6 +16,11 @@ const rrv = (x, y, w, h, r, f) => rr(x, y, w, h, r, f) + rr(x, y, w, h, r, 'url(
 const sh = (rx = 34, cy = 113) => `<ellipse cx="50" cy="${cy}" rx="${rx}" ry="${(rx / 8).toFixed(1)}" fill="url(#gSh)"/>`;
 const LG = s => `<g fill="var(--l,transparent)">${s}</g>`;
 const SYM = {
+  burger: sh(40) + `<path d="M12 78L88 78L82 108L18 108Z" fill="var(--a)"/>${gv('M12 78L88 78L82 108L18 108Z')}<path d="M12 78Q12 42 50 40Q88 42 88 78Z" fill="var(--b)"/><path d="M20 70Q22 52 48 48" stroke="#fff" stroke-opacity=".4" stroke-width="3" fill="none" stroke-linecap="round"/>` + rr(9, 74, 82, 7, 3.5, 'var(--c)') + LG(`<circle cx="50" cy="60" r="7"/>`),
+  pizza: sh(44, 112) + `<path d="M8 92L28 72H94L90 92Z" fill="var(--b)"/><path d="M8 92H90V108H8Z" fill="var(--a)"/>${gv('M8 92H90V108H8Z')}<path d="M90 92L94 72V88L90 108Z" fill="var(--c)"/><path d="M30 76H86" stroke="#000" stroke-opacity=".06"/>` + LG(`<path d="M48 76H70L67 86H44Z"/>`),
+  fries: sh(26) + `<path d="M24 52Q50 42 76 52Z" fill="var(--c)"/>` + [[30, 28, -8], [38, 22, -3], [46, 18, 2], [54, 20, 5], [62, 26, 9], [42, 30, 0], [58, 32, 4]].map(([x, y, r]) => `<rect x="${x}" y="${y}" width="7" height="34" rx="2" fill="#f2c94c" transform="rotate(${r} ${x + 3} ${y + 30})"/><rect x="${x + 4.5}" y="${y}" width="2.5" height="34" rx="1" fill="#d9a93a" transform="rotate(${r} ${x + 3} ${y + 30})"/>`).join('') + `<path d="M22 52Q50 62 78 52L68 110H32Z" fill="var(--b)"/>${gv('M22 52Q50 62 78 52L68 110H32Z')}` + LG(`<circle cx="50" cy="84" r="7"/>`),
+  sauce: sh(30) + `<path d="M24 80H76L69 110H31Z" fill="var(--a)"/>${gv('M24 80H76L69 110H31Z')}` + LG(rr(40, 90, 20, 8, 2, 'inherit')) + `<ellipse cx="50" cy="80" rx="28" ry="7" fill="var(--c)"/><ellipse cx="50" cy="78" rx="24" ry="5" fill="#fff" opacity=".35"/>`,
+  drink: sh(24) + `<rect x="56" y="4" width="5" height="40" rx="2.5" fill="var(--l,#ff5722)" transform="rotate(14 58 40)"/><path d="M27 46Q50 18 73 46Z" fill="#fff" opacity=".75"/><path d="M30 48H70L64 110H36Z" fill="var(--a)"/>${gv('M30 48H70L64 110H36Z')}<path d="M31.6 66H68.4L66.4 90H33.6Z" fill="var(--b)"/>` + LG(`<circle cx="50" cy="78" r="6"/>`) + rr(25, 43, 50, 7, 3, 'var(--c)'),
   box: sh(42) + `<path d="M10 52 58 66 58 110 10 96Z" fill="var(--a)"/><path d="M58 66 92 50 92 94 58 110Z" fill="var(--c)"/><path d="M10 52 44 36 92 50 58 66Z" fill="var(--b)"/><path d="M10 64 58 78 92 62" fill="none" stroke="#000" stroke-opacity=".13" stroke-width=".8"/><path d="M10 52 58 66 92 50" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".6"/>` + LG(`<path d="M24 80 44 85.8 44 89.6 24 83.8Z"/><path d="M27 88 41 92 41 93.2 27 89.2Z" opacity=".7"/>`),
   mailer: sh(42) + `<path d="M10 52 58 66 58 110 10 96Z" fill="var(--a)"/><path d="M58 66 92 50 92 94 58 110Z" fill="var(--c)"/><path d="M10 52 44 36 92 50 58 66Z" fill="var(--b)"/><path d="M27 44 75 58" stroke="#efe3cb" stroke-width="7" opacity=".9"/><path d="M75 58V102" stroke="#e5d6b8" stroke-width="7" opacity=".75"/><path d="M18 78 36 83.3 36 94 18 88.7Z" fill="#fff" opacity=".85"/><path d="M21 82 33 85.5M21 85 30 87.6" stroke="#222" stroke-width=".8" opacity=".5"/>`,
   cup: sh(24) + `<path d="M27 38H73L67 110H33Z" fill="var(--a)"/>${gv('M27 38H73L67 110H33Z')}<path d="M29.4 60H70.6L68.3 88H31.7Z" fill="var(--b)"/>` + LG(`<circle cx="50" cy="74" r="6.5"/>`) + rr(23, 31, 54, 8, 2, 'var(--c)') + `<path d="M30 24H70L75 31H25Z" fill="var(--c)"/><path d="M30 24H70L75 31H25Z" fill="#fff" opacity=".2"/>`,
@@ -97,9 +102,9 @@ $('#yr').textContent = new Date().getFullYear();
 /* ---------- hero: a lineup of packs on a display stand, largest in the middle ---------- */
 const HERO = {
   d: [ /* symbol, preset, centre x %, width vw, rotation, depth (1 = front and centre) */
-    ['tube', 'sageL', 11, 3.4, -6, .2], ['jar', 'whiteG', 16.5, 4.8, 0, .3], ['cup', 'paperG', 23, 5, 0, .45], ['foodbox', 'kraft', 30.5, 7.2, 0, .6], ['bag', 'kraftG', 39.5, 8.4, -2, .8],
+    ['sauce', 'whiteG', 11, 3.6, 0, .2], ['pizza', 'whiteG', 16.5, 5.6, 0, .3], ['cup', 'paperG', 23, 5, 0, .45], ['foodbox', 'kraft', 30.5, 7.2, 0, .6], ['bag', 'kraftG', 39.5, 8.4, -2, .8],
     ['box', 'greenG', 50, 13.5, 0, 1],
-    ['mailer', 'kraft', 61.5, 9.6, 2, .8], ['pouch', 'greenG', 71, 6, 3, .6], ['perfume', 'clearG', 78, 5.2, 0, .45], ['pump', 'stoneG', 84, 4.2, 0, .3], ['dropper', 'amber', 89, 3.3, 0, .2]
+    ['mailer', 'kraft', 61.5, 9.6, 2, .8], ['pouch', 'greenG', 71, 6, 3, .6], ['burger', 'whiteG', 78.5, 6, 0, .45], ['drink', 'paperG', 85, 4.4, 0, .3], ['fries', 'kraftG', 90, 3.6, 0, .2]
   ],
   m: [
     ['cup', 'paperG', 9, 11, 0, .4], ['bag', 'kraftG', 27, 19, -2, .7], ['box', 'greenG', 52, 31, 0, 1], ['mailer', 'kraft', 77, 20, 2, .7], ['pouch', 'greenG', 93, 11, 3, .4]
@@ -137,7 +142,7 @@ const JOBS = (() => {
     <ellipse id="jbStand" cx="300" cy="412" rx="250" ry="30" fill="url(#jbStand)"/>
     <g id="jb1">
       <g id="jbRings" fill="none" stroke="#ff5722" stroke-width="2"><circle cx="300" cy="320" r="150" stroke-dasharray="6 8"/><circle cx="300" cy="320" r="196" stroke-opacity=".5" stroke-dasharray="3 10"/></g>
-      <g id="jbDrop">${nest('perfume', 'clearG', 262, 150, 76)}</g>
+      <g id="jbDrop">${nest('burger', 'whiteG', 255, 160, 90)}</g>
       ${nest('mailer', 'kraft', 180, 150, 240, 'jbMailer')}
       <path id="jbTape" d="M245 247L363 280" stroke="#f1e6cf" stroke-width="15" stroke-linecap="round"/>
     </g>
@@ -145,12 +150,12 @@ const JOBS = (() => {
       ${star(150, 170, 12)}${star(470, 150, 9)}${star(430, 280, 7)}${star(118, 300, 7)}${star(300, 120, 8)}
       <g id="jbBag">${nest('bag', 'kraftG', 70, 230, 140)}</g>
       <g id="jbBox">${nest('box', brand, 195, 178, 210)}</g>
-      <g id="jbPerf">${nest('perfume', 'clearG', 420, 290, 96)}</g>
+      <g id="jbPerf">${nest('fries', 'kraftG', 425, 268, 100)}</g>
     </g>
     <g id="jb3" style="opacity:0">
       <g id="jbCup">${nest('cup', 'paperG', 92, 250, 112)}<g class="jb__steam" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"><path d="M132 240q-10 -16 0 -32t0 -32"/><path d="M152 236q-10 -16 0 -32t0 -32"/><path d="M172 240q-10 -16 0 -32t0 -32"/></g></g>
       <g id="jbPouch">${nest('pouch', 'greenG', 222, 170, 170)}<g class="jb__puffs" fill="#ffffff">${[0, 1, 2].map(i => `<circle cx="307" cy="230" r="${5 - i}" style="animation-delay:${i * .5}s"/>`).join('')}</g></g>
-      <g id="jbPump">${nest('pump', 'stoneG', 420, 255, 104)}<circle class="jb__drip" cx="491" cy="280" r="4.5" fill="#ff5722"/></g>
+      <g id="jbPump">${nest('drink', 'paperG', 420, 250, 106)}</g>
     </g>
   </svg>`;
   const items = $$('#jobsList li');
@@ -441,7 +446,7 @@ $('#howPath').insertAdjacentHTML('beforeend', SD.HOW.map((s, i) => `<li class="s
 /* ---------- reorders ---------- */
 $('#cycModels').innerHTML = SD.CYC.map((s, i) => `<li><b>${pad(i + 1)}</b><h3>${esc(t(s[0]))}</h3><p>${esc(t(s[1]))}</p></li>`).join('');
 {
-  const orb = [['cup', 'paperG'], ['pouch', 'kraftG'], ['box', 'greenG'], ['bag', 'kraftG'], ['perfume', 'clearG'], ['mailer', 'kraft']];
+  const orb = [['cup', 'paperG'], ['pouch', 'kraftG'], ['box', 'greenG'], ['bag', 'kraftG'], ['burger', 'whiteG'], ['mailer', 'kraft']];
   const R = 230, items = orb.map(([s, p], i) => { const a = i / orb.length * Math.PI * 2 - Math.PI / 2, x = 300 + Math.cos(a) * R, y = 300 + Math.sin(a) * R; const c = C[p]; return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="cyc__counter"><circle r="44" fill="#efe8dd"/><svg x="-30" y="-38" width="60" height="72" viewBox="0 0 100 120" style="${Object.entries(c).map(([k, v]) => `--${k}:${v}`).join(';')}"><use href="#p-${s}"/></svg></g></g>` }).join('');
   const bars = [['#303841', 0], ['#ff5722', -3], ['#76abae', -6]].map(([c, d], i) => `<rect x="${236 + i * 46}" y="230" width="32" height="140" rx="8" fill="#e7e1d4"/><rect class="lvl" style="animation-delay:${d}s" x="${236 + i * 46}" y="230" width="32" height="140" rx="8" fill="${c}"/>`).join('');
   const lbl = (txt, x, y) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="500" fill="#55606b" font-family="IBM Plex Sans Arabic,Inter,sans-serif">${esc(t(txt))}</text>`;

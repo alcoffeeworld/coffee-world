@@ -1,5 +1,5 @@
 /*
-  Settings for the packaging & hospitality supply landing page (supply/index.html).
+  Settings for the packaging landing page (packaging/index.html).
   Leave a value empty and the page simply hides that item. Never put invented details here.
 
   - brandAr / brandEn: the company name shown in the header and footer.
@@ -12,8 +12,8 @@
   - supabaseUrl + supabaseAnonKey: saves each request in the admin inbox ("رسائل التواصل").
 */
 window.SUPPLY_CONFIG = {
-  brandAr: 'شريك التوريد',
-  brandEn: 'Supply Partner',
+  brandAr: 'شريك التغليف',
+  brandEn: 'Packaging Partner',
   email: '',
   whatsapp: '',
   social: {

@@ -107,10 +107,27 @@ const HERO = {
 };
 function buildHero() {
   const st = $('#heroStage'), list = innerWidth < 760 ? HERO.m : HERO.d;
-  st.innerHTML = list.map(([s, p, x, w, r, d], i) => `<div class="hp" data-x="${x}" data-d="${d}" style="left:${x}%;width:${w}vw;margin-left:${-w / 2}vw;z-index:${Math.round(d * 10)}"><div class="hp__d"><div class="hp__p"><div class="hp__f" style="animation-delay:${-i * 0.7}s"><div style="transform:rotate(${r}deg)">${P(s, p)}</div></div></div></div></div>`).join('');
+  st.innerHTML = list.map(([s, p, x, w, r, d], i) => `<div class="hp" data-x="${x}" data-d="${d}" style="left:${x}%;width:${w}vw;margin-left:${-w / 2}vw;z-index:${Math.round(d * 10)}"><div class="hp__d"><div class="hp__p"><div class="hp__f" style="animation-delay:${-i * 0.7}s"><div class="hp__h"><div style="transform:rotate(${r}deg)">${P(s, p)}</div></div></div></div></div></div>`).join('');
 }
-const use3D = !!(window.HERO3D && window.HERO3D.init($('#heroStage')));
-if (!use3D) buildHero();
+const use3D = false;
+buildHero();
+/* hover (or tap): the pack lifts off the stand and turns around once */
+{
+  const st = $('#heroStage'), on = new WeakMap();
+  const lift = h => {
+    if (reduce || on.get(h)) return; on.set(h, 1);
+    h.closest('.hp').classList.add('up');
+    h.animate([{ transform: 'translateY(0) rotateY(0deg) scale(1)' }, { transform: 'translateY(-30px) rotateY(200deg) scale(1.1)', offset: .55 }, { transform: 'translateY(-24px) rotateY(360deg) scale(1.08)' }], { duration: 1000, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+  };
+  const drop = h => {
+    if (!on.get(h)) return; on.delete(h);
+    h.closest('.hp').classList.remove('up');
+    h.animate([{ transform: 'translateY(-24px) rotateY(360deg) scale(1.08)' }, { transform: 'translateY(4px) rotateY(360deg) scale(.98)', offset: .7 }, { transform: 'translateY(0) rotateY(360deg) scale(1)' }], { duration: 650, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+  };
+  st.addEventListener('pointerover', e => { const h = e.target.closest('.hp__h'); if (h && e.pointerType === 'mouse') lift(h) });
+  st.addEventListener('pointerout', e => { const h = e.target.closest('.hp__h'); if (h && e.pointerType === 'mouse' && !h.contains(e.relatedTarget)) drop(h) });
+  st.addEventListener('click', e => { const h = e.target.closest('.hp__h'); if (!h) return; lift(h); setTimeout(() => drop(h), 1500) });
+}
 /* headline words animate one by one */
 {
   const h = $('#hero-t');

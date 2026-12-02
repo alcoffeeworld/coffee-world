@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f3ed">
+<script>
+/* language before first paint: ?lang=en, then the saved choice, Arabic by default */
+(function(){var q=new URLSearchParams(location.search).get('lang'),s=null;try{s=localStorage.getItem('supply-lang')}catch(e){}
+var l=q==='en'||q==='ar'?q:(s==='en'?'en':'ar');document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';window.LANG=l;
+if(l==='en'){document.title='Packaging & Hospitality Supply — From the factory to your facility'}})();
+</script>
+<title>التعبئة والتغليف والتوريد الفندقي — من المصنع إلى منشأتك</title>
+<meta name="description" content="حلول متكاملة للتعبئة والتغليف والتوريد الفندقي والمؤسسي للشركات في الخليج: اختيار المنتج، التخصيص بهوية علامتك، تنسيق العينات والتصنيع والشحن من الصين.">
+<meta property="og:title" content="من المصنع إلى منشأتك — التعبئة والتغليف والتوريد">
+<meta property="og:description" content="شريك توريد للتغليف ومستلزمات الضيافة والمنشآت في الخليج، من اختيار المنتج حتى وصوله إليك.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:locale:alternate" content="en_US">
+<link rel="alternate" hreflang="ar" href="./?lang=ar">
+<link rel="alternate" hreflang="en" href="./?lang=en">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="supply.css">
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">انتقل إلى المحتوى</a>
+
+<header class="hdr" id="hdr">
+  <div class="wrap hdr__in">
+    <a class="brand" href="#top" aria-label="الرئيسية"><span class="brand__mk" aria-hidden="true"></span><span class="brand__nm" data-brand></span></a>
+    <nav class="nav" id="nav" aria-label="أقسام الصفحة">
+      <ul>
+        <li><a href="#top" data-t="nav.home">الرئيسية</a></li>
+        <li><a href="#packaging" data-t="nav.pack">التعبئة والتغليف</a></li>
+        <li><a href="#hospitality" data-t="nav.hosp">التوريد والضيافة</a></li>
+        <li><a href="#sectors" data-t="nav.sectors">القطاعات التي نخدمها</a></li>
+        <li><a href="#how" data-t="nav.how">آلية العمل</a></li>
+      </ul>
+    </nav>
+    <a class="lang" id="lang" href="?lang=en" hreflang="en" lang="en">English</a>
+    <a class="btn btn--sm hdr__cta" href="#quote" data-t="cta.quote">اطلب عرض سعر</a>
+    <button class="menu" id="menu" aria-expanded="false" aria-controls="nav"><span class="vh" data-t="menu">القائمة</span><i></i></button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- 01 HERO -->
+<section class="hero" id="top" aria-labelledby="hero-t">
+  <div class="hero__stage" id="heroStage" aria-hidden="true"></div>
+  <div class="hero__copy wrap">
+    <p class="eyebrow" data-t="hero.eyebrow">التعبئة والتغليف · التوريد الفندقي والمؤسسي</p>
+    <h1 id="hero-t" data-t="hero.t">من المصنع إلى منشأتك.</h1>
+    <p class="hero__lead" data-t="hero.lead">حلول متكاملة للتعبئة والتغليف والتوريد، نطوّرها وفق احتياجات أعمالك، من اختيار المنتج وحتى وصوله إليك.</p>
+    <div class="row">
+      <a class="btn" href="#worlds" data-t="cta.explore">استكشف حلولنا</a>
+      <a class="btn btn--ghost" href="#quote" data-t="cta.quote">اطلب عرض سعر</a>
+    </div>
+  </div>
+  <div class="hero__cue" aria-hidden="true"><span></span></div>
+</section>
+
+<!-- 02 TWO WORLDS -->
+<section class="worlds band" id="worlds" aria-labelledby="worlds-t">
+  <div class="wrap">
+    <h2 class="h2 center" id="worlds-t" data-t="worlds.t">احتياجات مختلفة، شريك واحد.</h2>
+    <div class="worlds__grid" id="worldsGrid"></div>
+  </div>
+</section>
+
+<!-- 03 PACKAGING -->
+<section class="pack" id="packaging" aria-labelledby="pack-t">
+  <div class="wrap pack__head">
+    <p class="eyebrow" data-t="pack.eyebrow">عالم التعبئة والتغليف</p>
+    <h2 class="h2" id="pack-t" data-t="pack.t">أكثر من مجرد عبوة.</h2>
+    <p class="lead" data-t="pack.lead">التغليف هو أول ما يراه عميلك، وآخر ما يحمي منتجك. نوفر حلولًا تجمع بين الوظيفة والجودة والتصميم والتخصيص.</p>
+  </div>
+  <div class="hx" id="hx">
+    <div class="hx__track" id="hxTrack"></div>
+    <div class="hx__bar wrap" aria-hidden="true"><span class="hx__count" id="hxCount" dir="ltr">01 / 07</span><span class="hx__line"><i id="hxProg"></i></span></div>
+  </div>
+</section>
+
+<!-- 04 MATERIALS -->
+<section class="mat band" id="materials" aria-labelledby="mat-t">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow" data-t="mat.eyebrow">الخامات والمواد</p>
+      <h2 class="h2" id="mat-t" data-t="mat.t">كل منتج يبدأ باختيار المادة المناسبة.</h2>
+    </div>
+    <div class="mat__ui">
+      <div class="mat__list" role="tablist" id="matList" aria-labelledby="mat-t"></div>
+      <div class="mat__view" id="matView" role="tabpanel" aria-live="polite"></div>
+    </div>
+    <p class="fine" data-t="mat.note">الخصائص المذكورة عامة وتختلف حسب نوع المادة وسماكتها والمصنع. نحدد المواصفات الدقيقة لكل طلب مع المصنع قبل الاعتماد.</p>
+  </div>
+</section>
+
+<!-- 05 CUSTOMISATION -->
+<section class="cus" id="custom" aria-labelledby="cus-t">
+  <div class="cus__pin" id="cusPin">
+    <div class="wrap cus__grid">
+      <div class="cus__copy">
+        <p class="eyebrow" data-t="cus.eyebrow">التصنيع والتخصيص</p>
+        <h2 class="h2" id="cus-t" data-t="cus.t">منتجات تحمل هويتك، لا هويتنا.</h2>
+        <p class="lead" data-t="cus.lead">من اختيار الخامة والمقاس إلى الطباعة والتشطيب، نساعدك في تطوير منتجات تعبّر عن علامتك التجارية.</p>
+        <ol class="cus__steps" id="cusSteps"></ol>
+      </div>
+      <div class="cus__stage" id="cusStage" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="wrap cus__more">
+    <p class="cus__moreT" data-t="cus.more">الفكرة نفسها على كل منتج.</p>
+    <div class="cus__trio" id="cusTrio"></div>
+  </div>
+</section>
+
+<!-- 06 HOSPITALITY -->
+<section class="hosp band" id="hospitality" aria-labelledby="hosp-t">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow" data-t="hosp.eyebrow">عالم التوريد والضيافة</p>
+      <h2 class="h2" id="hosp-t" data-t="hosp.t">كل التفاصيل التي تجعل منشأتك جاهزة.</h2>
+      <p class="lead" data-t="hosp.lead">حلول توريد تلبي الاحتياجات اليومية والتشغيلية للفنادق والشركات والمكاتب والوحدات السكنية والفندقية.</p>
+    </div>
+    <div class="hosp__ui" id="hospUi"></div>
+  </div>
+</section>
+
+<!-- 07 FACILITY JOURNEY -->
+<section class="fac" id="facility" aria-labelledby="fac-t">
+  <div class="fac__pin" id="facPin">
+    <div class="wrap fac__head">
+      <p class="eyebrow" data-t="fac.eyebrow">رحلة داخل المنشأة</p>
+      <h2 class="h2" id="fac-t" data-t="fac.t">من المدخل إلى آخر التفاصيل.</h2>
+    </div>
+    <div class="fac__body wrap">
+      <div class="fac__scene" id="facScene" aria-hidden="true"></div>
+      <div class="fac__panel" id="facPanel" aria-live="polite"></div>
+    </div>
+    <ol class="fac__dots wrap" id="facDots"></ol>
+  </div>
+  <div class="fac__mobile wrap" id="facMobile"></div>
+</section>
+
+<!-- 08 SECTORS -->
+<section class="sec band" id="sectors" aria-labelledby="sec-t">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow" data-t="sec.eyebrow">القطاعات التي نخدمها</p>
+      <h2 class="h2" id="sec-t" data-t="sec.t">أينما تعمل، نصل إلى احتياجاتك.</h2>
+      <p class="lead" data-t="sec.lead">اختر قطاعك لترى المنتجات والحلول الأقرب لطبيعة عملك.</p>
+    </div>
+    <div class="sec__ui">
+      <div class="sec__list" id="secList" role="tablist" aria-labelledby="sec-t"></div>
+      <div class="sec__view" id="secView" role="tabpanel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 SERVICES -->
+<section class="svc band dark" id="services" aria-labelledby="svc-t">
+  <div class="wrap svc__grid">
+    <div class="svc__side">
+      <p class="eyebrow" data-t="svc.eyebrow">خدماتنا</p>
+      <h2 class="h2" id="svc-t" data-t="svc.t">أبعد من مجرد توريد المنتجات.</h2>
+      <div class="svc__art" id="svcArt" aria-hidden="true"></div>
+    </div>
+    <ol class="svc__list" id="svcList"></ol>
+  </div>
+</section>
+
+<!-- 10 CHINA TO GULF -->
+<section class="route band" id="route" aria-labelledby="route-t">
+  <div class="wrap">
+    <div class="head center">
+      <p class="eyebrow" data-t="route.eyebrow">من الصين إلى الخليج</p>
+      <h2 class="h2" id="route-t" data-t="route.t">نقرّب المسافات بين التصنيع واحتياجات أعمالك.</h2>
+    </div>
+    <figure class="route__map" id="routeMap">
+      <figcaption class="fine" data-t="route.note">الخريطة توضيحية للأسواق التي نستهدفها، ولا تعني وجود فروع أو مستودعات أو عمليات قائمة في هذه الدول. المسارات تقريبية.</figcaption>
+    </figure>
+    <ul class="route__markets" id="routeMarkets"></ul>
+  </div>
+</section>
+
+<!-- 11 HOW WE WORK -->
+<section class="how band" id="how" aria-labelledby="how-t">
+  <div class="wrap">
+    <div class="head center">
+      <p class="eyebrow" data-t="how.eyebrow">كيف نعمل؟</p>
+      <h2 class="h2" id="how-t" data-t="how.t">من احتياجك الأول إلى طلبك القادم.</h2>
+    </div>
+    <ol class="how__path" id="howPath"><li class="how__rail" aria-hidden="true"><i id="howFill"></i></li></ol>
+  </div>
+</section>
+
+<!-- 12 CONTINUOUS SUPPLY -->
+<section class="cyc band" id="continuous" aria-labelledby="cyc-t">
+  <div class="wrap cyc__grid">
+    <div>
+      <p class="eyebrow" data-t="cyc.eyebrow">التوريد المستمر</p>
+      <h2 class="h2" id="cyc-t" data-t="cyc.t">احتياجاتك لا تتوقف، وكذلك التوريد.</h2>
+      <p class="lead" data-t="cyc.lead">سواء كنت تدير فندقًا أو مجموعة مكاتب أو وحدات سكنية أو علامة تجارية، نساعدك في تنظيم احتياجاتك المتكررة وتخطيط طلبات التوريد بما يتناسب مع حجم أعمالك.</p>
+      <ul class="cyc__models" id="cycModels"></ul>
+    </div>
+    <div class="cyc__art" id="cycArt" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- 13 WHY US -->
+<section class="why band dark" id="why" aria-labelledby="why-t">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow" data-t="why.eyebrow">لماذا تختارنا؟</p>
+      <h2 class="h2" id="why-t" data-t="why.t">توريد أكثر وضوحًا، وقرارات أفضل.</h2>
+    </div>
+    <ol class="why__list" id="whyList"></ol>
+  </div>
+</section>
+
+<!-- 14 FAQ -->
+<section class="faq band" id="faq" aria-labelledby="faq-t">
+  <div class="wrap faq__grid">
+    <div>
+      <p class="eyebrow" data-t="faq.eyebrow">الأسئلة الشائعة</p>
+      <h2 class="h2" id="faq-t" data-t="faq.t">قبل أن تبدأ.</h2>
+      <p class="lead" data-t="faq.lead">الأسعار والكميات والمدد تعتمد دائمًا على المنتج والمصنع والوجهة والمواصفات، لذلك نوضحها لكل طلب في عرض السعر.</p>
+    </div>
+    <div class="faq__list" id="faqList"></div>
+  </div>
+</section>
+
+<!-- 15 QUOTE -->
+<section class="quote band" id="quote" aria-labelledby="quote-t">
+  <div class="wrap quote__grid">
+    <div class="quote__side">
+      <p class="eyebrow" data-t="q.eyebrow">طلب عرض سعر</p>
+      <h2 class="h2" id="quote-t" data-t="q.t">أخبرنا بما تحتاجه، وسنبحث عن الحل المناسب.</h2>
+      <p class="lead" data-t="q.lead">سواء كنت تبحث عن منتج محدد أو ترغب في تجهيز منشأة كاملة، شاركنا احتياجاتك لنبدأ العمل عليها.</p>
+      <div class="quote__direct" id="direct" hidden></div>
+      <div class="quote__art" id="quoteArt" aria-hidden="true"></div>
+    </div>
+    <form class="form" id="qf" novalidate></form>
+  </div>
+</section>
+
+</main>
+
+<footer class="ftr dark">
+  <div class="wrap ftr__grid">
+    <div class="ftr__about">
+      <a class="brand" href="#top"><span class="brand__mk" aria-hidden="true"></span><span class="brand__nm" data-brand></span></a>
+      <p data-t="f.about">شريك توريد يربط احتياجات الشركات والمنشآت في الخليج بالمصانع والموردين، في التعبئة والتغليف ومستلزمات الضيافة والمنشآت.</p>
+    </div>
+    <nav aria-labelledby="f-links"><h3 id="f-links" data-t="f.links">الأقسام</h3><ul id="fLinks"></ul></nav>
+    <div><h3 data-t="f.markets">الأسواق المستهدفة</h3><p id="fMarkets"></p></div>
+    <div id="fContact"><h3 data-t="f.contact">تواصل معنا</h3><ul id="fContactList"></ul></div>
+  </div>
+  <div class="wrap"><div class="ftr__base">
+    <p>© <span id="yr"></span> <span data-brand></span>. <span data-t="f.rights">جميع الحقوق محفوظة.</span></p>
+    <button class="linkbtn" id="privOpen" data-t="f.privacy">سياسة الخصوصية</button>
+  </div></div>
+</footer>
+
+<dialog class="modal" id="priv" aria-labelledby="priv-t">
+  <div class="modal__in">
+    <button class="modal__x" id="privClose" aria-label="إغلاق">×</button>
+    <h2 id="priv-t" data-t="p.t">سياسة الخصوصية</h2>
+    <div id="privBody"></div>
+  </div>
+</dialog>
+
+<script src="../assets/js/config.js"></script>
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="supply-data.js" defer></script>
+<script src="supply.js" defer></script>
+</body>
+</html>

@@ -328,43 +328,7 @@ tabKeys($('#matList'), '.mat__tab', SD.MAT.length, showMat);
 if (window.MAKING) window.MAKING.build();
 
 /* ---------- customisation: an isometric box that gains identity step by step ---------- */
-/* sectors we serve: one stage, a scene of packs per sector */
-const SRV = (() => {
-  const brand = (a, b, c, l) => ({ a, b, c, l });
-  const SCENES = [
-    [['foodbox', 'kraft', 0, 0, 34], ['cup', 'paperG', 0, 0, 18], ['bag', 'kraftG', 0, 0, 26], ['cup', 'char', 0, 0, 15], ['jar', 'whiteS', 0, 0, 12]],
-    [['mailer', 'kraft', 0, 0, 36], ['mailer', 'kraft', 0, 0, 24], ['pouch', 'charG', 0, 0, 18], ['tape', 'kraft', 0, 0, 14]],
-    [['box', brand('#3a4450', '#4a5763', '#2a3139', '#d9bd84'), 0, 0, 34], ['bag', 'charG', 0, 0, 24], ['box', 'beigeG', 0, 0, 18], ['cup', 'char', 0, 0, 14]],
-    [['box', 'whiteG', 0, 0, 32], ['bag', 'whiteG', 0, 0, 24], ['mailer', 'kraft', 0, 0, 20], ['cup', 'paperG', 0, 0, 14]],
-    [['tray', 'pulp', 0, 0, 30], ['bag', 'kraftG', 0, 0, 24], ['box', 'beigeG', 0, 0, 20], ['cup', 'paperG', 0, 0, 15], ['cup', 'paperK', 0, 0, 13]],
-    [['box', brand('#2f4a44', '#3f5f57', '#22362f', '#d9bd84'), 0, 0, 34], ['mailer', 'kraft', 0, 0, 24], ['bag', brand('#efe8dd', '#2f4a44', '#d9ccb8', '#2f4a44'), 0, 0, 22], ['box', 'whiteG', 0, 0, 15]]
-  ];
-  $('#srvList').innerHTML = SD.SERVE.map((x, i) => `<li data-i="${i}" tabindex="0" role="button"><span class="srv__n" dir="ltr">${pad(i + 1)}</span><div><h3>${esc(t(x.t))}</h3><p>${esc(t(x.d))}</p></div></li>`).join('');
-  $('#srvStage').innerHTML = SCENES.map((sc, i) => `<div class="srv__scene${i ? '' : ' on'}" data-i="${i}">${lineup(sc)}</div>`).join('') + `<span class="srv__tag" id="srvTag">${esc(t(SD.SERVE[0].t))}</span><span class="srv__dots">${SCENES.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</span>`;
-  const items = $$('#srvList li'), scenes = $$('.srv__scene');
-  let cur = 0;
-  const show = (i, instant) => {
-    if (i === cur && !instant) return;
-    const prev = scenes[cur], next = scenes[i]; cur = i;
-    items.forEach((li, k) => li.classList.toggle('on', k === i));
-    $$('.srv__dots i').forEach((d, k) => d.classList.toggle('on', k === i));
-    $('#srvTag').textContent = t(SD.SERVE[i].t);
-    const G = window.gsap;
-    if (!G || reduce || instant) { scenes.forEach(s => s.classList.toggle('on', s === next)); return }
-    G.killTweensOf(scenes.map(s => $$('.lp__d, .lp__stand', s)).flat());
-    if (prev !== next) G.to($$('.lp__d', prev), { y: 30, opacity: 0, duration: .25, stagger: .02, ease: 'power2.in', onComplete: () => prev.classList.remove('on') });
-    next.classList.add('on');
-    const packs = $$('.lp', next).sort((a, b) => a.dataset.o - b.dataset.o).map(el => $('.lp__d', el));
-    G.fromTo($('.lp__stand', next), { scaleX: .6, opacity: 0 }, { scaleX: 1, opacity: 1, duration: .45, ease: 'expo.out', delay: .12 });
-    G.fromTo(packs, { y: -46, opacity: 0, scale: .88 }, { y: 0, opacity: 1, scale: 1, duration: .55, stagger: .06, ease: 'back.out(1.4)', delay: .18 });
-    G.fromTo('#srvTag', { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: .4, delay: .2 });
-  };
-  show(0, true);
-  return { show, items, n: SCENES.length };
-})();
-/* stage packs lift on hover, like the rest of the page */
-$('#srvStage').addEventListener('pointerover', e => { const h = e.target.closest('.lp__h'); if (h && e.pointerType === 'mouse') h.closest('.lp').classList.add('up') });
-$('#srvStage').addEventListener('pointerout', e => { const h = e.target.closest('.lp__h'); if (h && e.pointerType === 'mouse' && !h.contains(e.relatedTarget)) h.closest('.lp').classList.remove('up') });
+if (window.SECTORS) window.SECTORS.build();
 $('#cusTrio').innerHTML = SD.TRIO.map(x => `<div class="duo rv"><div class="duo__vis" aria-hidden="true">${P(x.s, x.a)}<span class="duo__arrow">→</span>${P(x.s, x.b)}</div><h3>${esc(t(x.t))}</h3><p>${esc(t(x.d))}</p><span class="vh">${esc(t(SD.UI.before))} / ${esc(t(SD.UI.after))}</span></div>`).join('');
 
 /* ---------- printing & finishing: one box lid, restyled per finish ---------- */
@@ -604,7 +568,6 @@ function motion() {
     document.documentElement.classList.add('no-motion');
     if (window.gsap) { const jt = JOBS.timeline(window.gsap); jt.progress(.62).pause(); JOBS.setActive(1) }
     JOBS.items.forEach((li, i) => li.onclick = () => JOBS.setActive(i));
-    SRV.items.forEach((li, i) => li.onclick = () => SRV.show(i));
     $('#howFill').style.transform = 'scaleY(1)'; $$('.step').forEach(s => s.classList.add('on'));
     return;
   }
@@ -655,10 +618,6 @@ function motion() {
     /* manufacturing journey: pinned between the categories and the box story */
     const killMk = window.MAKING ? window.MAKING.pin(G, ST) : null;
 
-    /* sectors: pinned, scroll moves through the sectors */
-    const sst = ST.create({ trigger: '#cusPin', start: 'top top', end: () => '+=' + innerHeight * 2.6, pin: true, anticipatePin: 1,
-      onUpdate: s => SRV.show(Math.min(SRV.n - 1, Math.floor(s.progress * SRV.n))) });
-    SRV.items.forEach((li, i) => li.onclick = () => scrollTo({ top: sst.start + (sst.end - sst.start) * (i + .5) / SRV.n, behavior: 'smooth' }));
     return () => { tr.style.width = ''; tr.style.paddingInline = ''; hx.classList.remove('hx--pinned'); G.set(tr, { x: 0 }); if (killMk) killMk() };
   });
   mm.add('(max-width: 900px)', () => {
@@ -669,11 +628,6 @@ function motion() {
     loop.add(() => { jtl.time(0) }, 12);
     ST.create({ trigger: '#jobsStage', start: 'top 85%', end: 'bottom 10%', onToggle: s => s.isActive ? loop.play() : loop.pause() });
     JOBS.items.forEach((li, i) => li.onclick = () => loop.seek(i * 4 + .01));
-    /* phones: sectors change on their own while the stage is on screen */
-    let si = 0, sOn = false;
-    const sTimer = setInterval(() => { if (sOn && !document.hidden) { si = (si + 1) % SRV.n; SRV.show(si) } }, 2600);
-    ST.create({ trigger: '#srvStage', start: 'top 85%', end: 'bottom 10%', onToggle: s => { sOn = s.isActive } });
-    SRV.items.forEach((li, i) => li.onclick = () => { si = i; SRV.show(i) });
     $$('.pc').forEach(pc => { const tl = panelIn(pc); ST.create({ trigger: pc, start: 'top 78%', once: true, onEnter: () => tl.play() }) });
   });
 

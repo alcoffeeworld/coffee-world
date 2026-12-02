@@ -703,3 +703,6 @@ html[dir=rtl] .sx.on .sx__bar i{transform-origin:right}
   .sx__info{inset:auto 20px 22px}
 }
 @media (prefers-reduced-motion:reduce){.sx,.sx__L{transition:none}}
+/* collapsed strips: picture only on desktop; a horizontal name on phones */
+.sx__mini{display:none}
+@media (max-width:900px){.sx:not(.on) .sx__mini{display:flex}}

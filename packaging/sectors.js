@@ -77,8 +77,8 @@ window.SECTORS = (function () {
     root.innerHTML = SD.SERVE.map((s, i) => `<button class="sx${i ? '' : ' on'}" data-i="${i}" aria-expanded="${!i}" aria-controls="sxd-${i}">
         <span class="sx__img" aria-hidden="true">${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy">` : `<svg viewBox="0 0 600 520" preserveAspectRatio="xMidYMid slice">${SCENES[i] ? SCENES[i]() : ''}</svg>`}</span>
         <span class="sx__shade" aria-hidden="true"></span>
-        <span class="sx__mini"><b dir="ltr">${pad(i + 1)}</b><em>${esc(t(s.t))}</em></span>
-        <span class="sx__info" id="sxd-${i}"><b dir="ltr">${pad(i + 1)} / ${pad(SD.SERVE.length)}</b><strong>${esc(t(s.t))}</strong><span>${esc(t(s.d))}</span></span>
+        <span class="sx__mini"><em>${esc(t(s.t))}</em></span>
+        <span class="sx__info" id="sxd-${i}"><strong>${esc(t(s.t))}</strong><span>${esc(t(s.d))}</span></span>
         <span class="sx__bar" aria-hidden="true"><i></i></span>
       </button>`).join('');
     const panels = $$('.sx', root);

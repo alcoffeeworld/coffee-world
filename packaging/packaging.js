@@ -109,7 +109,8 @@ function buildHero() {
   const st = $('#heroStage'), list = innerWidth < 760 ? HERO.m : HERO.d;
   st.innerHTML = list.map(([s, p, x, w, r, d], i) => `<div class="hp" data-x="${x}" data-d="${d}" style="left:${x}%;width:${w}vw;margin-left:${-w / 2}vw;z-index:${Math.round(d * 10)}"><div class="hp__d"><div class="hp__p"><div class="hp__f" style="animation-delay:${-i * 0.7}s"><div style="transform:rotate(${r}deg)">${P(s, p)}</div></div></div></div></div>`).join('');
 }
-buildHero();
+const use3D = !!(window.HERO3D && window.HERO3D.init($('#heroStage')));
+if (!use3D) buildHero();
 /* headline words animate one by one */
 {
   const h = $('#hero-t');
@@ -488,6 +489,7 @@ document.addEventListener('click', e => {
 function motion() {
   const G = window.gsap, ST = window.ScrollTrigger;
   if (!G || !ST || reduce) { /* static fallbacks */
+    if (use3D) window.HERO3D.settle();
     document.documentElement.classList.add('no-motion');
     Object.assign(BX, CUS_STATES.reduce((a, s) => Object.assign(a, s), {})); BX.dims = 0; BX.tag = 0; boxRender(); cusStep(5);
     $('#howFill').style.transform = 'scaleY(1)'; $$('.step').forEach(s => s.classList.add('on'));
@@ -498,17 +500,18 @@ function motion() {
 
   /* hero: the stand opens, packs drop onto it from the centre out, then spread apart on scroll */
   const hp = $$('.hp'), order = hp.map(el => Math.abs(+el.dataset.x - 50));
-  G.from('#heroPlinth', { scaleX: 0, opacity: 0, duration: 1.2, ease: 'expo.out', delay: .1 });
-  G.from(hp.map(el => $('.hp__d', el)), { y: () => -innerHeight * .55, opacity: 0, rotation: () => G.utils.random(-18, 18), duration: 1.15, ease: 'back.out(1.5)', delay: i => .45 + order[i] / 50 * .9 });
+  if (use3D) window.HERO3D.motion(G, ST);
+  if (!use3D) G.from('#heroPlinth', { scaleX: 0, opacity: 0, duration: 1.2, ease: 'expo.out', delay: .1 });
+  if (!use3D) G.from(hp.map(el => $('.hp__d', el)), { y: () => -innerHeight * .55, opacity: 0, rotation: () => G.utils.random(-18, 18), duration: 1.15, ease: 'back.out(1.5)', delay: i => .45 + order[i] / 50 * .9 });
   G.from('.hero h1 .w', { y: 46, opacity: 0, duration: 1, ease: 'expo.out', stagger: .09, delay: .15 });
   G.from(['.hero__lead', '.hero__copy .row', '.hero__cue'], { y: 22, opacity: 0, duration: 1, ease: 'expo.out', stagger: .1, delay: .55 });
   G.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6 } })
-    .to(hp, { x: i => (+hp[i].dataset.x - 50) / 50 * innerWidth * .22, y: i => -innerHeight * (.08 + (+hp[i].dataset.d) * .14), rotation: i => (+hp[i].dataset.x - 50) * .35, ease: 'none' }, 0)
-    .to('#heroPlinth', { scaleX: 1.2, opacity: 0, ease: 'none' }, 0)
+    .to(use3D ? [] : hp, { x: i => (+hp[i].dataset.x - 50) / 50 * innerWidth * .22, y: i => -innerHeight * (.08 + (+hp[i].dataset.d) * .14), rotation: i => (+hp[i].dataset.x - 50) * .35, ease: 'none' }, 0)
+    .to(use3D ? [] : '#heroPlinth', { scaleX: 1.2, opacity: 0, ease: 'none' }, 0)
     .to('.hero__copy', { y: -90, opacity: 0, ease: 'none' }, 0)
     .to('.hero__cue', { opacity: 0, ease: 'none', duration: .2 }, 0);
   /* depth: packs follow the pointer, front ones more */
-  if (matchMedia('(hover: hover)').matches) {
+  if (!use3D && matchMedia('(hover: hover)').matches) {
     const qs = hp.map(el => { const p = $('.hp__p', el), d = +el.dataset.d; return { d, x: G.quickTo(p, 'x', { duration: .9, ease: 'power3' }), y: G.quickTo(p, 'y', { duration: .9, ease: 'power3' }), r: G.quickTo(p, 'rotation', { duration: 1.2, ease: 'power3' }) } });
     $('.hero').addEventListener('pointermove', e => { const dx = e.clientX / innerWidth - .5, dy = e.clientY / innerHeight - .5; qs.forEach(q => { q.x(-dx * 46 * q.d); q.y(-dy * 18 * q.d); q.r(dx * 5 * q.d) }) });
     $('.hero').addEventListener('pointerleave', () => qs.forEach(q => { q.x(0); q.y(0); q.r(0) }));
@@ -559,6 +562,6 @@ function motion() {
   setTimeout(() => ST.refresh(), 700);
 }
 /* rebuild the hero when crossing the phone breakpoint */
-{ let mob = innerWidth < 760; addEventListener('resize', () => { const m = innerWidth < 760; if (m !== mob) { mob = m; buildHero() } }) }
+{ let mob = innerWidth < 760; addEventListener('resize', () => { const m = innerWidth < 760; if (m !== mob && !use3D) { mob = m; buildHero() } }) }
 if (window.gsap) motion(); else addEventListener('load', motion);
 })();

@@ -542,3 +542,7 @@ html[dir=rtl] select.inp{padding-left:40px}
 .pc__in{background:var(--sky3)!important}
 .hero h1 .w{display:inline-block;will-change:transform}
 .hero__cue{bottom:14px}
+.hero.is3d .hero__plinth{display:none}
+.hero__stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.hero.is3d .hero__set{height:clamp(260px,46vh,500px);margin-top:-2vh}
+@media (max-width:760px){.hero.is3d .hero__set{height:clamp(220px,34vh,300px)}}

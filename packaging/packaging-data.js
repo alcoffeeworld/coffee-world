@@ -5,7 +5,7 @@ window.SD = (function () {
   /* static texts in index.html (Arabic is written in the HTML; English replaces it) */
   const EN = {
     'skip': 'Skip to content',
-    'nav.home': 'Home', 'nav.pack': 'Packaging', 'nav.mat': 'Materials', 'nav.cus': 'Customisation', 'nav.sectors': 'Sectors', 'nav.how': 'How we work',
+    'nav.home': 'Home', 'nav.pack': 'Packaging', 'nav.mat': 'Materials', 'nav.cus': 'Who we serve', 'nav.sectors': 'Sectors', 'nav.how': 'How we work',
     'cta.quote': 'Request a quote', 'cta.explore': 'Explore our solutions', 'menu': 'Menu',
     'hero.eyebrow': 'Packaging solutions for brands, businesses and factories',
     'hero.t': 'From the factory to your brand.',
@@ -18,8 +18,8 @@ window.SD = (function () {
     'nav.make': 'Manufacturing',
     'mat.eyebrow': 'Materials', 'mat.t': 'Every pack starts with the right material.',
     'mat.note': 'Properties listed are general and vary with material grade, thickness and manufacturer. Exact specifications are set with the factory for each order before approval.',
-    'cus.eyebrow': 'Manufacturing & customisation', 'cus.t': 'Packaging that carries your identity, not ours.',
-    'cus.lead': 'From material and size to printing and finishing, we help you develop packaging that expresses your brand.',
+    'cus.eyebrow': 'Manufacturing & customisation', 'cus.t': 'We serve different sectors, each with its own packaging.',
+    'cus.lead': 'From a café to a government entity, we develop packaging that carries each client’s identity and fits the way they work.',
     'cus.more': 'The same idea, on every pack.',
     'fin.eyebrow': 'Printing & finishing', 'fin.t': 'The details that make the impression.',
     'fin.lead': 'Pick a finish to see how it changes the same box. Finishes can be combined, and what is possible depends on the material and the factory.',
@@ -292,5 +292,15 @@ window.SD = (function () {
     note: ['رسم توضيحي مبسّط لمراحل التصنيع العامة لدى الموردين، وليس مخططًا هندسيًا لماكينة محددة. تختلف التفاصيل من مصنع لآخر.', 'A simplified illustration of general manufacturing stages at suppliers, not an engineering drawing of a specific machine. Details vary from factory to factory.']
   };
 
-  return { EN, UI, ROLES, PACK, MAT, CUS, TRIO, FIN, SECT, SVC, SVC_ART, GCC, HOW, CYC, WHY, FAQ, FORM, COUNTRIES, PRIVACY, MAKE, MAKE_UI };
+  /* sectors we serve, each with its own packs on the stage */
+  const SERVE = [
+    { t: ['المطاعم والكافيهات', 'Restaurants & cafés'], d: ['أكواب وعلب طعام وأكياس تحمل اسم المطعم في كل طلب.', 'Cups, food boxes and bags that carry the restaurant name on every order.'] },
+    { t: ['المتاجر الإلكترونية', 'Online stores'], d: ['صناديق شحن وأكياس بريدية تصل إلى العميل بهوية متجرك.', 'Shipping boxes and mailers that reach the customer in your store’s identity.'] },
+    { t: ['الشركات', 'Companies'], d: ['صناديق هدايا وأكياس ومستلزمات تحمل هوية الشركة.', 'Gift boxes, bags and supplies that carry the company identity.'] },
+    { t: ['المؤسسات', 'Organisations'], d: ['عبوات منظمة لاحتياجات المؤسسة اليومية ومناسباتها.', 'Organised packaging for everyday needs and occasions.'] },
+    { t: ['الفعاليات والمعارض', 'Events & exhibitions'], d: ['أكياس وأكواب وعلب ضيافة بكميات تناسب كل فعالية.', 'Bags, cups and hospitality boxes in quantities sized to each event.'] },
+    { t: ['الجهات والهيئات الحكومية', 'Government entities'], d: ['تغليف رسمي بهوية الجهة ومواصفات واضحة.', 'Formal packaging in the entity’s identity, with clear specifications.'] }
+  ];
+
+  return { SERVE, EN, UI, ROLES, PACK, MAT, CUS, TRIO, FIN, SECT, SVC, SVC_ART, GCC, HOW, CYC, WHY, FAQ, FORM, COUNTRIES, PRIVACY, MAKE, MAKE_UI };
 })();

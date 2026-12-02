@@ -640,3 +640,23 @@ html[dir=rtl] .mat__bar i{transform-origin:right}
 .mat__th[aria-selected=true] span{color:var(--accent);font-weight:600}
 @media (hover:none){.mat__arr{opacity:1}}
 @media (max-width:900px){.mat__tex{aspect-ratio:16/11}}
+
+/* sectors we serve: list + stage */
+.srv__list{display:grid;gap:2px;margin-top:6px}
+.srv__list li{display:grid;grid-template-columns:3ch 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--line2);cursor:pointer;opacity:.45;transition:opacity .35s}
+.srv__list li:last-child{border-bottom:1px solid var(--line2)}
+.srv__list li.on,.srv__list li:hover{opacity:1}
+.srv__n{font-size:.8rem;font-weight:600;color:var(--accent);padding-top:.35em;font-feature-settings:"tnum"}
+.srv__list h3{font-size:clamp(1.1rem,.95rem + .6vw,1.45rem);color:var(--accent)}
+.srv__list p{color:var(--char);font-size:.95rem;max-height:0;overflow:hidden;opacity:0;transition:max-height .45s cubic-bezier(.22,1,.36,1),opacity .35s,margin .35s}
+.srv__list li.on p{max-height:4em;opacity:1;margin-top:4px}
+.srv__stage{position:relative;aspect-ratio:1/.86;max-height:74svh;width:100%;border-radius:32px;background:radial-gradient(85% 80% at 50% 30%,#93c0c2,var(--sky2) 70%);overflow:hidden;box-shadow:0 40px 70px -50px #30384188}
+.srv__scene{position:absolute;inset:0;visibility:hidden}
+.srv__scene.on{visibility:visible}
+.srv__scene .lp__stand{bottom:22%;width:82%!important}
+.srv__scene .lp{bottom:26%}
+.srv__tag{position:absolute;top:22px;inset-inline-start:22px;padding:8px 16px;border-radius:99px;background:#303841;color:#efe8dd;font-weight:600;font-size:.95rem}
+.srv__dots{position:absolute;bottom:22px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.srv__dots i{width:7px;height:7px;border-radius:99px;background:#ffffff80;transition:width .35s,background .35s}
+.srv__dots i.on{width:22px;background:var(--accent)}
+@media (max-width:900px){.srv__stage{aspect-ratio:1/.9;max-height:none}}

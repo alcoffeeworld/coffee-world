@@ -329,88 +329,43 @@ tabKeys($('#matList'), '.mat__tab', SD.MAT.length, showMat);
 if (window.MAKING) window.MAKING.build();
 
 /* ---------- customisation: an isometric box that gains identity step by step ---------- */
-$('#cusSteps').innerHTML = SD.CUS.map((s, i) => `<li data-i="${i}"><b>${pad(i + 1)}</b><span>${esc(t(s[0]))}</span></li>`).join('');
-$('#cusStage').innerHTML = `<svg viewBox="0 0 600 600" id="cusSvg">
-  <defs>
-    <filter id="kn" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".035 .9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .24  0 0 0 0 .12  0 0 0 .55 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
-    <clipPath id="cClip"><path id="cClipP"/></clipPath>
-    <linearGradient id="foil" x1="0" x2="1"><stop offset="0" stop-color="#a7834a"/><stop offset=".5" stop-color="#f1dcaa"/><stop offset="1" stop-color="#a7834a"/></linearGradient>
-  </defs>
-  <ellipse id="cShadow" cx="270" cy="482" rx="210" ry="40" fill="url(#gSh)"/>
-  <path id="cInside" fill="#22282f"/>
-  <path id="cL"/><path id="cR"/><path id="cLk" filter="url(#kn)" fill="#000"/><path id="cRk" filter="url(#kn)" fill="#000"/>
-  <g id="cLogo"><g id="cLogoE" opacity="0"><g transform="translate(1.4 1.4)" fill="#000" opacity=".28"><use href="#cMark"/></g><g transform="translate(-1 -1)" fill="#fff" opacity=".5"><use href="#cMark"/></g></g><g id="cMarkC" fill="#efe8dd"><g id="cMark"><rect x="-34" y="-22" width="22" height="22" rx="5"/><rect x="-28" y="-16" width="10" height="7" rx="1" fill="none" stroke="#303841" stroke-width="1.6"/><text x="-4" y="-5" direction="ltr" font-family="Inter,IBM Plex Sans Arabic,sans-serif" font-size="15" font-weight="700" letter-spacing="1">${esc(t(SD.UI.logo))}</text></g></g></g>
-  <g id="cLid"><path id="cLidL"/><path id="cLidR"/><path id="cLidT"/><path id="cLidTk" filter="url(#kn)" fill="#000"/><path id="cLidLk" filter="url(#kn)" fill="#000"/><path id="cLidRk" filter="url(#kn)" fill="#000"/><path id="cFoil" fill="none" stroke="url(#foil)" stroke-width="4" stroke-linejoin="round"/></g>
-  <g clip-path="url(#cClip)"><g id="cProd"><svg x="230" y="200" width="140" height="168" viewBox="0 0 100 120" style="--a:#e3ebe6;--b:#d6eaeb;--c:#ff5722;--l:#303841"><use href="#p-perfume"/></svg></g></g>
-  <g id="cDims" opacity="0" stroke="#303841" stroke-width="1.2" fill="#303841" font-family="Inter,sans-serif" font-size="13"><path id="cDimW" fill="none"/><path id="cDimH" fill="none"/><text id="cDimTW" stroke="none" text-anchor="middle"></text><text id="cDimTH" stroke="none" text-anchor="middle"></text></g>
-  <g id="cTag" opacity="0"><path d="M0 0 18 -10" stroke="#7d8791" stroke-width="1.2"/><g transform="translate(18 -22) rotate(-8)"><rect width="78" height="28" rx="5" fill="#fff" stroke="#76abae"/><circle cx="10" cy="14" r="3" fill="#76abae"/><text x="46" y="19" text-anchor="middle" font-family="Inter,IBM Plex Sans Arabic,sans-serif" font-size="12" font-weight="600" fill="#303841">${esc(t(SD.UI.sample))} 01</text></g></g>
-</svg><p class="cus__cap" id="cusCap"></p>`;
-const BX = { a: 120, b: 120, h: 120, kraft: 0, color: 0, logo: 0, emboss: 0, foil: 0, dims: 0, tag: 0, lid: 0, prod: 0 };
-const BO = [270, 432];
-const iso = (x, y, z, ox = BO[0], oy = BO[1]) => [ox + (x - y) * 0.866, oy + (x + y) * 0.5 - z];
-const poly = pts => 'M' + pts.map(p => p.map(n => n.toFixed(1)).join(' ')).join('L') + 'Z';
-const hex6 = c => c.length === 4 ? '#' + [...c.slice(1)].map(x => x + x).join('') : c;
-const mix = (c1, c2, k) => { const a = parseInt(hex6(c1).slice(1), 16), b = parseInt(hex6(c2).slice(1), 16); const ch = s => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k); return '#' + ((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, '0') };
-const FACE = { w: ['#f6f4ef', '#e4e0d7', '#fdfcf9'], k: ['#e2d7c6', '#cdbfaa', '#efe8dd'], g: ['#3a4450', '#2a3139', '#4a5763'] };
-const byId = id => document.getElementById(id);
-function boxRender() {
-  const s = BX, a = s.a, b = s.b, h = s.h, lh = Math.max(26, h * 0.3), lift = s.lid * 95;
-  const col = i => mix(mix(FACE.w[i], FACE.k[i], s.kraft), FACE.g[i], s.color);
-  const set = (id, d, f) => { const el = byId(id); el.setAttribute('d', d); if (f) el.setAttribute('fill', f) };
-  set('cL', poly([iso(-a, b, 0), iso(a, b, 0), iso(a, b, h), iso(-a, b, h)]), col(0));
-  set('cR', poly([iso(a, -b, 0), iso(a, b, 0), iso(a, b, h), iso(a, -b, h)]), col(1));
-  const kOp = s.kraft * (1 - s.color * 0.85);
-  set('cLk', byId('cL').getAttribute('d')); set('cRk', byId('cR').getAttribute('d'));
-  ['cLk', 'cRk', 'cLidTk', 'cLidLk', 'cLidRk'].forEach(id => byId(id).setAttribute('opacity', kOp.toFixed(2)));
-  set('cInside', poly([iso(-a + 4, -b + 4, h), iso(a - 4, -b + 4, h), iso(a - 4, b - 4, h), iso(-a + 4, b - 4, h)]));
-  byId('cInside').setAttribute('opacity', Math.min(1, s.lid * 3).toFixed(2));
-  /* lid: slightly larger than the base, lifted and moved aside when opening */
-  const A = a + 3, B = b + 3, z0 = h - lh + lift, z1 = h + lift, nx = s.lid * 175;
-  const I = (x, y, z) => { const p = iso(x, y, z); return [p[0] + nx, p[1] - nx * 0.3] };
-  set('cLidL', poly([I(-A, B, z0), I(A, B, z0), I(A, B, z1), I(-A, B, z1)]), col(0));
-  set('cLidR', poly([I(A, -B, z0), I(A, B, z0), I(A, B, z1), I(A, -B, z1)]), col(1));
-  set('cLidT', poly([I(-A, -B, z1), I(A, -B, z1), I(A, B, z1), I(-A, B, z1)]), col(2));
-  set('cLidTk', byId('cLidT').getAttribute('d')); set('cLidLk', byId('cLidL').getAttribute('d')); set('cLidRk', byId('cLidR').getAttribute('d'));
-  const fz = z0 + 7, foil = byId('cFoil');
-  foil.setAttribute('d', 'M' + [I(-A, B, fz), I(A, B, fz), I(A, -B, fz)].map(p => p.map(n => n.toFixed(1)).join(' ')).join('L'));
-  foil.setAttribute('opacity', s.foil.toFixed(2));
-  /* logo lives on the base's front-left face */
-  const zc = (h - lh) / 2 + 4, lg = byId('cLogo');
-  lg.setAttribute('transform', `matrix(.866 .5 0 1 ${(BO[0] - 0.866 * b).toFixed(1)} ${(BO[1] + 0.5 * b - zc).toFixed(1)}) scale(1.7)`);
-  lg.setAttribute('opacity', s.logo.toFixed(2));
-  byId('cMarkC').setAttribute('fill', mix('#efe8dd', '#d9bd84', s.foil));
-  byId('cLogoE').setAttribute('opacity', s.emboss.toFixed(2));
-  /* the product rises out of the opened box, clipped at the near rim */
-  const rl = iso(-a, b, h), rf = iso(a, b, h), rr2 = iso(a, -b, h);
-  byId('cClipP').setAttribute('d', `M-200 -800H800V${rr2[1].toFixed(1)}L${rr2.join(' ')}L${rf.join(' ')}L${rl.join(' ')}L-200 ${rl[1].toFixed(1)}Z`);
-  const pr = byId('cProd'), top = iso(0, 0, h);
-  pr.setAttribute('transform', `translate(${(top[0] - 300).toFixed(1)} ${(top[1] - 328 - s.prod * 175).toFixed(1)})`);
-  pr.setAttribute('opacity', s.prod > 0.02 ? 1 : 0);
-  /* dimension lines */
-  byId('cDims').setAttribute('opacity', s.dims.toFixed(2));
-  const w1 = iso(-a, b + 26, 0), w2 = iso(a, b + 26, 0), h1 = iso(a + 26, -b, 0), h2 = iso(a + 26, -b, h);
-  byId('cDimW').setAttribute('d', `M${w1}L${w2}`); byId('cDimH').setAttribute('d', `M${h1}L${h2}`);
-  const tw = byId('cDimTW'), th = byId('cDimTH');
-  tw.setAttribute('x', ((w1[0] + w2[0]) / 2 - 10).toFixed(1)); tw.setAttribute('y', ((w1[1] + w2[1]) / 2 + 22).toFixed(1)); tw.textContent = Math.round(a * 2 / 8) + ' cm';
-  th.setAttribute('x', (h1[0] + 34).toFixed(1)); th.setAttribute('y', ((h1[1] + h2[1]) / 2).toFixed(1)); th.textContent = Math.round(h / 8) + ' cm';
-  const tg = byId('cTag'), tp = iso(a, b * 0.2, h * 0.55);
-  tg.setAttribute('transform', `translate(${tp[0].toFixed(1)} ${tp[1].toFixed(1)})`); tg.setAttribute('opacity', s.tag.toFixed(2));
-  byId('cShadow').setAttribute('rx', (a + b) * 0.95);
-}
-boxRender();
-const CUS_STATES = [
-  { a: 120, b: 120, h: 120, kraft: 0, color: 0, logo: 0, emboss: 0, foil: 0, dims: 0, tag: 0, lid: 0, prod: 0 },
-  { a: 150, b: 100, h: 90, kraft: 1, dims: 1 },
-  { dims: 0, color: 1, logo: 1 },
-  { emboss: 1, foil: 1 },
-  { tag: 1 },
-  { tag: 0, lid: 1, prod: 1 }
-];
-function cusStep(i) {
-  $$('#cusSteps li').forEach((li, k) => li.classList.toggle('on', k <= i));
-  $('#cusCap').textContent = t(SD.CUS[i][1]);
-}
-cusStep(0);
+/* sectors we serve: one stage, a scene of packs per sector */
+const SRV = (() => {
+  const brand = (a, b, c, l) => ({ a, b, c, l });
+  const SCENES = [
+    [['foodbox', 'kraft', 0, 0, 34], ['cup', 'paperG', 0, 0, 18], ['bag', 'kraftG', 0, 0, 26], ['cup', 'char', 0, 0, 15], ['jar', 'whiteS', 0, 0, 12]],
+    [['mailer', 'kraft', 0, 0, 36], ['mailer', 'kraft', 0, 0, 24], ['pouch', 'charG', 0, 0, 18], ['tape', 'kraft', 0, 0, 14]],
+    [['box', brand('#3a4450', '#4a5763', '#2a3139', '#d9bd84'), 0, 0, 34], ['bag', 'charG', 0, 0, 24], ['box', 'beigeG', 0, 0, 18], ['cup', 'char', 0, 0, 14]],
+    [['box', 'whiteG', 0, 0, 32], ['bag', 'whiteG', 0, 0, 24], ['mailer', 'kraft', 0, 0, 20], ['cup', 'paperG', 0, 0, 14]],
+    [['tray', 'pulp', 0, 0, 30], ['bag', 'kraftG', 0, 0, 24], ['box', 'beigeG', 0, 0, 20], ['cup', 'paperG', 0, 0, 15], ['cup', 'paperK', 0, 0, 13]],
+    [['box', brand('#2f4a44', '#3f5f57', '#22362f', '#d9bd84'), 0, 0, 34], ['mailer', 'kraft', 0, 0, 24], ['bag', brand('#efe8dd', '#2f4a44', '#d9ccb8', '#2f4a44'), 0, 0, 22], ['box', 'whiteG', 0, 0, 15]]
+  ];
+  $('#srvList').innerHTML = SD.SERVE.map((x, i) => `<li data-i="${i}" tabindex="0" role="button"><span class="srv__n" dir="ltr">${pad(i + 1)}</span><div><h3>${esc(t(x.t))}</h3><p>${esc(t(x.d))}</p></div></li>`).join('');
+  $('#srvStage').innerHTML = SCENES.map((sc, i) => `<div class="srv__scene${i ? '' : ' on'}" data-i="${i}">${lineup(sc)}</div>`).join('') + `<span class="srv__tag" id="srvTag">${esc(t(SD.SERVE[0].t))}</span><span class="srv__dots">${SCENES.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</span>`;
+  const items = $$('#srvList li'), scenes = $$('.srv__scene');
+  let cur = 0;
+  const show = (i, instant) => {
+    if (i === cur && !instant) return;
+    const prev = scenes[cur], next = scenes[i]; cur = i;
+    items.forEach((li, k) => li.classList.toggle('on', k === i));
+    $$('.srv__dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+    $('#srvTag').textContent = t(SD.SERVE[i].t);
+    const G = window.gsap;
+    if (!G || reduce || instant) { scenes.forEach(s => s.classList.toggle('on', s === next)); return }
+    G.killTweensOf(scenes.map(s => $$('.lp__d, .lp__stand', s)).flat());
+    if (prev !== next) G.to($$('.lp__d', prev), { y: 30, opacity: 0, duration: .25, stagger: .02, ease: 'power2.in', onComplete: () => prev.classList.remove('on') });
+    next.classList.add('on');
+    const packs = $$('.lp', next).sort((a, b) => a.dataset.o - b.dataset.o).map(el => $('.lp__d', el));
+    G.fromTo($('.lp__stand', next), { scaleX: .6, opacity: 0 }, { scaleX: 1, opacity: 1, duration: .45, ease: 'expo.out', delay: .12 });
+    G.fromTo(packs, { y: -46, opacity: 0, scale: .88 }, { y: 0, opacity: 1, scale: 1, duration: .55, stagger: .06, ease: 'back.out(1.4)', delay: .18 });
+    G.fromTo('#srvTag', { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: .4, delay: .2 });
+  };
+  show(0, true);
+  return { show, items, n: SCENES.length };
+})();
+/* stage packs lift on hover, like the rest of the page */
+$('#srvStage').addEventListener('pointerover', e => { const h = e.target.closest('.lp__h'); if (h && e.pointerType === 'mouse') h.closest('.lp').classList.add('up') });
+$('#srvStage').addEventListener('pointerout', e => { const h = e.target.closest('.lp__h'); if (h && e.pointerType === 'mouse' && !h.contains(e.relatedTarget)) h.closest('.lp').classList.remove('up') });
 $('#cusTrio').innerHTML = SD.TRIO.map(x => `<div class="duo rv"><div class="duo__vis" aria-hidden="true">${P(x.s, x.a)}<span class="duo__arrow">→</span>${P(x.s, x.b)}</div><h3>${esc(t(x.t))}</h3><p>${esc(t(x.d))}</p><span class="vh">${esc(t(SD.UI.before))} / ${esc(t(SD.UI.after))}</span></div>`).join('');
 
 /* ---------- printing & finishing: one box lid, restyled per finish ---------- */
@@ -616,7 +571,7 @@ document.addEventListener('click', e => {
   if (em) btns.push(`<a class="btn btn--ghost" href="mailto:${esc(em)}">${esc(t(SD.UI.email))}</a>`);
   if (btns.length) { d.innerHTML = btns.join(''); d.hidden = false }
   $('#quoteArt').innerHTML = comp([['box', 'greenG', 0, 30, 34, -3], ['bag', 'kraftG', 30, 6, 26, 2], ['pouch', 'kraftG', 58, 30, 24, -3], ['cup', 'paperG', 86, 40, 14, 4]], 'qp');
-  const FL = [['#packaging', ['فئات التغليف', 'Packaging categories']], ['#materials', ['الخامات', 'Materials']], ['#making', ['رحلة التصنيع', 'Manufacturing']], ['#custom', ['التخصيص', 'Customisation']], ['#finishes', ['التشطيبات', 'Finishes']], ['#sectors', ['القطاعات', 'Sectors']], ['#services', ['خدماتنا', 'Services']], ['#how', ['آلية العمل', 'How we work']], ['#faq', ['الأسئلة الشائعة', 'FAQ']]];
+  const FL = [['#packaging', ['فئات التغليف', 'Packaging categories']], ['#materials', ['الخامات', 'Materials']], ['#making', ['رحلة التصنيع', 'Manufacturing']], ['#custom', ['من نخدم', 'Who we serve']], ['#finishes', ['التشطيبات', 'Finishes']], ['#sectors', ['القطاعات', 'Sectors']], ['#services', ['خدماتنا', 'Services']], ['#how', ['آلية العمل', 'How we work']], ['#faq', ['الأسئلة الشائعة', 'FAQ']]];
   $('#fLinks').innerHTML = FL.map(([h, x]) => `<li><a href="${h}">${esc(t(x))}</a></li>`).join('');
   $('#fMarkets').textContent = SD.GCC.map(c => t(c.t)).join(AR ? '، ' : ', ');
   const cl = [];
@@ -650,7 +605,7 @@ function motion() {
     document.documentElement.classList.add('no-motion');
     if (window.gsap) { const jt = JOBS.timeline(window.gsap); jt.progress(.62).pause(); JOBS.setActive(1) }
     JOBS.items.forEach((li, i) => li.onclick = () => JOBS.setActive(i));
-    Object.assign(BX, CUS_STATES.reduce((a, s) => Object.assign(a, s), {})); BX.dims = 0; BX.tag = 0; boxRender(); cusStep(5);
+    SRV.items.forEach((li, i) => li.onclick = () => SRV.show(i));
     $('#howFill').style.transform = 'scaleY(1)'; $$('.step').forEach(s => s.classList.add('on'));
     return;
   }
@@ -701,10 +656,10 @@ function motion() {
     /* manufacturing journey: pinned between the categories and the box story */
     const killMk = window.MAKING ? window.MAKING.pin(G, ST) : null;
 
-    /* customisation: pinned, each scroll step adds a layer of identity */
-    const ctl = G.timeline({ scrollTrigger: { trigger: '#cusPin', start: 'top top', end: '+=' + innerHeight * 3.2, pin: true, scrub: .7, anticipatePin: 1, onUpdate: s => cusStep(Math.min(5, Math.floor(s.progress * 6))) } });
-    CUS_STATES.slice(1).forEach((st, i) => ctl.to(BX, { ...st, duration: 1, ease: 'power2.inOut', onUpdate: boxRender }, i + .25));
-    ctl.to({}, { duration: .4 });
+    /* sectors: pinned, scroll moves through the sectors */
+    const sst = ST.create({ trigger: '#cusPin', start: 'top top', end: () => '+=' + innerHeight * 2.6, pin: true, anticipatePin: 1,
+      onUpdate: s => SRV.show(Math.min(SRV.n - 1, Math.floor(s.progress * SRV.n))) });
+    SRV.items.forEach((li, i) => li.onclick = () => scrollTo({ top: sst.start + (sst.end - sst.start) * (i + .5) / SRV.n, behavior: 'smooth' }));
     return () => { tr.style.width = ''; tr.style.paddingInline = ''; hx.classList.remove('hx--pinned'); G.set(tr, { x: 0 }); if (killMk) killMk() };
   });
   mm.add('(max-width: 900px)', () => {
@@ -715,10 +670,11 @@ function motion() {
     loop.add(() => { jtl.time(0) }, 12);
     ST.create({ trigger: '#jobsStage', start: 'top 85%', end: 'bottom 10%', onToggle: s => s.isActive ? loop.play() : loop.pause() });
     JOBS.items.forEach((li, i) => li.onclick = () => loop.seek(i * 4 + .01));
-    /* phones: lighter motion, the box story plays once when it comes into view */
-    const ctl = G.timeline({ paused: true });
-    CUS_STATES.slice(1).forEach((st, i) => ctl.to(BX, { ...st, duration: .9, ease: 'power2.inOut', onUpdate: boxRender, onStart: () => cusStep(i + 1) }, i * 1.1));
-    ST.create({ trigger: '#cusStage', start: 'top 70%', once: true, onEnter: () => ctl.play() });
+    /* phones: sectors change on their own while the stage is on screen */
+    let si = 0, sOn = false;
+    const sTimer = setInterval(() => { if (sOn && !document.hidden) { si = (si + 1) % SRV.n; SRV.show(si) } }, 2600);
+    ST.create({ trigger: '#srvStage', start: 'top 85%', end: 'bottom 10%', onToggle: s => { sOn = s.isActive } });
+    SRV.items.forEach((li, i) => li.onclick = () => { si = i; SRV.show(i) });
     $$('.pc').forEach(pc => { const tl = panelIn(pc); ST.create({ trigger: pc, start: 'top 78%', once: true, onEnter: () => tl.play() }) });
   });
 

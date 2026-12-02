@@ -542,9 +542,10 @@ html[dir=rtl] select.inp{padding-left:40px}
 .pc__in{background:var(--sky3)!important}
 .hero h1 .w{display:inline-block;will-change:transform}
 .hero__cue{bottom:14px}
-/* hero hover: packs can be picked up */
-.hp__f{perspective:700px}
-.hp__h{pointer-events:auto;cursor:pointer;transform-style:preserve-3d;transform-origin:50% 80%}
+/* hero hover: the pack rises and grows a little */
+.hp__h{pointer-events:auto;cursor:pointer;transform-origin:50% 100%;transition:transform .7s cubic-bezier(.22,1,.36,1)}
 .hp.up{z-index:20!important}
-.hp.up .pr{filter:drop-shadow(0 34px 26px rgba(48,56,65,.24))}
-.hp .pr{transition:filter .6s cubic-bezier(.22,1,.36,1)}
+.hp.up .hp__h{transform:translateY(-22px) scale(1.08)}
+.hp .pr{transition:filter .7s cubic-bezier(.22,1,.36,1)}
+.hp.up .pr{filter:drop-shadow(0 30px 22px rgba(48,56,65,.2))}
+@media (prefers-reduced-motion:reduce){.hp.up .hp__h{transform:none}}

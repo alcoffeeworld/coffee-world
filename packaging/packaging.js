@@ -111,22 +111,13 @@ function buildHero() {
 }
 const use3D = false;
 buildHero();
-/* hover (or tap): the pack lifts off the stand and turns around once */
+/* hover (or tap): the pack rises gently and grows a little */
 {
-  const st = $('#heroStage'), on = new WeakMap();
-  const lift = h => {
-    if (reduce || on.get(h)) return; on.set(h, 1);
-    h.closest('.hp').classList.add('up');
-    h.animate([{ transform: 'translateY(0) rotateY(0deg) scale(1)' }, { transform: 'translateY(-30px) rotateY(200deg) scale(1.1)', offset: .55 }, { transform: 'translateY(-24px) rotateY(360deg) scale(1.08)' }], { duration: 1000, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
-  };
-  const drop = h => {
-    if (!on.get(h)) return; on.delete(h);
-    h.closest('.hp').classList.remove('up');
-    h.animate([{ transform: 'translateY(-24px) rotateY(360deg) scale(1.08)' }, { transform: 'translateY(4px) rotateY(360deg) scale(.98)', offset: .7 }, { transform: 'translateY(0) rotateY(360deg) scale(1)' }], { duration: 650, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
-  };
-  st.addEventListener('pointerover', e => { const h = e.target.closest('.hp__h'); if (h && e.pointerType === 'mouse') lift(h) });
-  st.addEventListener('pointerout', e => { const h = e.target.closest('.hp__h'); if (h && e.pointerType === 'mouse' && !h.contains(e.relatedTarget)) drop(h) });
-  st.addEventListener('click', e => { const h = e.target.closest('.hp__h'); if (!h) return; lift(h); setTimeout(() => drop(h), 1500) });
+  const st = $('#heroStage');
+  const up = (h, on) => h.closest('.hp').classList.toggle('up', on);
+  st.addEventListener('pointerover', e => { const h = e.target.closest('.hp__h'); if (h && e.pointerType === 'mouse') up(h, true) });
+  st.addEventListener('pointerout', e => { const h = e.target.closest('.hp__h'); if (h && e.pointerType === 'mouse' && !h.contains(e.relatedTarget)) up(h, false) });
+  st.addEventListener('click', e => { const h = e.target.closest('.hp__h'); if (!h) return; up(h, true); setTimeout(() => up(h, false), 1400) });
 }
 /* headline words animate one by one */
 {

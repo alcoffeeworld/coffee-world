@@ -89,7 +89,7 @@ $('#yr').textContent = new Date().getFullYear();
   const b = $('#menu'), n = $('#nav');
   b.addEventListener('click', () => { const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); n.classList.toggle('open', o) });
   n.addEventListener('click', e => { if (e.target.closest('a')) { b.setAttribute('aria-expanded', 'false'); n.classList.remove('open') } });
-  const links = $$('a', n), map = { top: 0, roles: 0, packaging: 1, materials: 2, custom: 3, finishes: 3, sectors: 4, services: 4, route: 4, how: 5, continuous: 5 };
+  const links = $$('a', n), map = { top: 0, roles: 0, packaging: 1, materials: 2, making: 3, custom: 4, finishes: 4, sectors: 5, services: 5, route: 5, how: 6, continuous: 6 };
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const k = map[e.target.id]; links.forEach((l, i) => i === k ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')) } }), { rootMargin: '-45% 0px -50% 0px' });
   $$('main>section').forEach(s => io.observe(s));
 }
@@ -164,6 +164,8 @@ function tabKeys(list, sel, n, show) {
 }
 $('#matList').addEventListener('click', e => { const b = e.target.closest('.mat__tab'); if (b) showMat(+b.dataset.i) });
 tabKeys($('#matList'), '.mat__tab', SD.MAT.length, showMat);
+
+if (window.MAKING) window.MAKING.build();
 
 /* ---------- customisation: an isometric box that gains identity step by step ---------- */
 $('#cusSteps').innerHTML = SD.CUS.map((s, i) => `<li data-i="${i}"><b>${pad(i + 1)}</b><span>${esc(t(s[0]))}</span></li>`).join('');
@@ -453,7 +455,7 @@ document.addEventListener('click', e => {
   if (em) btns.push(`<a class="btn btn--ghost" href="mailto:${esc(em)}">${esc(t(SD.UI.email))}</a>`);
   if (btns.length) { d.innerHTML = btns.join(''); d.hidden = false }
   $('#quoteArt').innerHTML = comp([['box', 'greenG', 0, 30, 34, -3], ['bag', 'kraftG', 30, 6, 26, 2], ['pouch', 'kraftG', 58, 30, 24, -3], ['cup', 'paperG', 86, 40, 14, 4]], 'qp');
-  const FL = [['#packaging', ['فئات التغليف', 'Packaging categories']], ['#materials', ['الخامات', 'Materials']], ['#custom', ['التخصيص', 'Customisation']], ['#finishes', ['التشطيبات', 'Finishes']], ['#sectors', ['القطاعات', 'Sectors']], ['#services', ['خدماتنا', 'Services']], ['#how', ['آلية العمل', 'How we work']], ['#faq', ['الأسئلة الشائعة', 'FAQ']]];
+  const FL = [['#packaging', ['فئات التغليف', 'Packaging categories']], ['#materials', ['الخامات', 'Materials']], ['#making', ['رحلة التصنيع', 'Manufacturing']], ['#custom', ['التخصيص', 'Customisation']], ['#finishes', ['التشطيبات', 'Finishes']], ['#sectors', ['القطاعات', 'Sectors']], ['#services', ['خدماتنا', 'Services']], ['#how', ['آلية العمل', 'How we work']], ['#faq', ['الأسئلة الشائعة', 'FAQ']]];
   $('#fLinks').innerHTML = FL.map(([h, x]) => `<li><a href="${h}">${esc(t(x))}</a></li>`).join('');
   $('#fMarkets').textContent = SD.GCC.map(c => t(c.t)).join(AR ? '، ' : ', ');
   const cl = [];
@@ -516,11 +518,14 @@ function motion() {
       G.from($$('.pp', pc), { y: 120, rotation: i => (i % 2 ? 12 : -12), opacity: 0, stagger: .05, ease: 'none', scrollTrigger: { trigger: pc, containerAnimation: tw, start: AR ? 'right 100%' : 'left 100%', end: AR ? 'right 60%' : 'left 60%', scrub: .4, horizontal: true } });
     });
 
+    /* manufacturing journey: pinned between the categories and the box story */
+    const killMk = window.MAKING ? window.MAKING.pin(G, ST) : null;
+
     /* customisation: pinned, each scroll step adds a layer of identity */
     const ctl = G.timeline({ scrollTrigger: { trigger: '#cusPin', start: 'top top', end: '+=' + innerHeight * 3.2, pin: true, scrub: .7, anticipatePin: 1, onUpdate: s => cusStep(Math.min(5, Math.floor(s.progress * 6))) } });
     CUS_STATES.slice(1).forEach((st, i) => ctl.to(BX, { ...st, duration: 1, ease: 'power2.inOut', onUpdate: boxRender }, i + .25));
     ctl.to({}, { duration: .4 });
-    return () => { tr.style.width = ''; tr.style.paddingInline = ''; hx.classList.remove('hx--pinned'); G.set(tr, { x: 0 }) };
+    return () => { tr.style.width = ''; tr.style.paddingInline = ''; hx.classList.remove('hx--pinned'); G.set(tr, { x: 0 }); if (killMk) killMk() };
   });
   mm.add('(max-width: 900px)', () => {
     /* phones: lighter motion, the box story plays once when it comes into view */

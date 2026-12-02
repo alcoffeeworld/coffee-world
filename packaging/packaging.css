@@ -207,6 +207,58 @@ html[dir=ltr] .hx__line i{--o:left}
   .mat__tex{aspect-ratio:16/10}
 }
 
+/* manufacturing journey */
+.mk{background:var(--sky)}
+.mk__pin{min-height:100svh;display:flex;align-items:center;padding-block:clamp(40px,5vw,72px)}
+.mk__in{width:100%;display:grid;gap:clamp(12px,1.6vw,20px)}
+.mk__head{display:grid;grid-template-columns:1.1fr .9fr;gap:12px 40px;align-items:end}
+.mk__head .lead{font-size:1rem}
+.mk__tabs{display:flex;flex-wrap:wrap;gap:8px}
+.mk__tab{border:1px solid var(--line2);background:transparent;border-radius:99px;padding:8px 16px;font-size:.95rem;color:var(--char);transition:background .3s,color .3s,border-color .3s}
+.mk__tab:hover{border-color:var(--green)}
+.mk__tab[aria-selected=true]{background:var(--green);color:var(--white);border-color:var(--green)}
+.mk__body{display:grid;grid-template-columns:1.7fr .8fr;gap:clamp(16px,3vw,40px);align-items:center}
+.mk__scene{border-radius:28px;background:radial-gradient(80% 90% at 50% 35%,#ffffff,#e6f0f0 60%,#cfe2e3);overflow:hidden;aspect-ratio:776/474;max-height:52svh;width:100%;margin-inline:auto}
+.mk__scene svg{width:100%;height:100%;display:block}
+.mk__panel{display:grid;gap:10px;align-content:center}
+.mk__count{font-size:.85rem;color:var(--muted)}
+.mk__panel h3{font-size:clamp(1.4rem,1.1rem + 1vw,2rem);color:var(--accent)}
+.mk__desc{color:var(--char)}
+.mk__nav{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.mk__nav .btn:disabled{opacity:.35;cursor:default}
+.mk__track{display:flex;gap:6px;position:relative;padding-top:4px}
+.mk__track li{flex:1;display:grid;gap:4px;padding:8px 6px 0;border-top:3px solid var(--line2);cursor:pointer;font-size:.8rem;color:var(--muted);transition:border-color .4s,color .4s;min-width:0}
+.mk__track li span{font-weight:600;font-feature-settings:"tnum"}
+.mk__track li em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk__track li.done{border-color:var(--green);color:var(--char)}
+.mk__track li.on{border-color:var(--accent);color:var(--accent)}
+.mk__note{margin-top:0}
+/* machine opens when it comes into view */
+#mkCover,#mkSideL,#mkSideR{transition:transform 1s var(--ease),opacity 1s}
+.mk.open #mkCover{transform:translateY(-38px);opacity:.92}
+.mk.open #mkSideL{transform:translateX(-26px)}
+.mk.open #mkSideR{transform:translateX(26px)}
+.mk__belt{animation:belt 1.2s linear infinite}
+@keyframes belt{to{transform:translateX(22px)}}
+#mkSvg .mk__belt{transform-box:fill-box}
+.mk__glow{animation:glow 1.2s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.45}to{opacity:1}}
+.mk__led{animation:glow .9s ease-in-out infinite alternate}
+.mk__drip{animation:drip 1.4s ease-in infinite}
+@keyframes drip{0%{transform:translateY(0);opacity:1}80%{transform:translateY(26px);opacity:1}100%{transform:translateY(30px);opacity:0}}
+.mk__spin{transform-box:fill-box;transform-origin:center;animation:spin 2.2s linear infinite}
+.mk__heat{animation:glow .8s ease-in-out infinite alternate}
+.mk__drop{animation:dropIn 1.2s cubic-bezier(.22,1,.36,1) both}
+@keyframes dropIn{from{transform:translateY(-70px);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:900px){
+  .mk__pin{min-height:0}
+  .mk__head,.mk__body{grid-template-columns:1fr}
+  .mk__scene{max-height:none}
+  .mk__tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px)}
+  .mk__tab{flex:none;white-space:nowrap}
+  .mk__track li em{display:none}
+}
+
 /* customisation */
 .cus{background:var(--sky)}
 .cus__pin{min-height:100svh;display:flex;align-items:center;padding-block:clamp(40px,5vw,72px)}

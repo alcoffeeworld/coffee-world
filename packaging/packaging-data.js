@@ -13,6 +13,9 @@ window.SD = (function () {
     'roles.t': 'Good packaging does three jobs at once.',
     'pack.eyebrow': 'Packaging categories', 'pack.t': 'More than a container.',
     'pack.lead': 'Packaging is the first thing your customer sees and the last thing protecting your product. We bring function, quality, design and customisation together.',
+    'make.eyebrow': 'The manufacturing journey', 'make.t': 'From raw material to finished product.',
+    'make.lead': 'Pick a production line and scroll: the machine opens, the material moves through each stage, and leaves as a pack carrying your brand.',
+    'nav.make': 'Manufacturing',
     'mat.eyebrow': 'Materials', 'mat.t': 'Every pack starts with the right material.',
     'mat.note': 'Properties listed are general and vary with material grade, thickness and manufacturer. Exact specifications are set with the factory for each order before approval.',
     'cus.eyebrow': 'Manufacturing & customisation', 'cus.t': 'Packaging that carries your identity, not ours.',
@@ -270,5 +273,67 @@ window.SD = (function () {
     [['حقوقك', 'Your rights'], ['يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو حذفها بالرد على أي رسالة منا.', 'You can ask to see, correct or delete your data by replying to any message from us.']]
   ];
 
-  return { EN, UI, ROLES, PACK, MAT, CUS, TRIO, FIN, SECT, SVC, SVC_ART, GCC, HOW, CYC, WHY, FAQ, FORM, COUNTRIES, PRIVACY };
+  /* manufacturing journey: simplified, general stages as found at suppliers; no specs or speeds */
+  const MAKE = [
+    { id: 'cup', t: ['الأكواب الورقية', 'Paper cups'], stages: [
+      { tool: 'none', t: ['المواد الخام', 'Raw materials'], d: ['قطع ورقية مقصوصة على شكل مروحة لجسم الكوب، ولفافة ورقية للقاعدة.', 'Fan-shaped paper blanks for the cup body, and a paper reel for the bottom.'] },
+      { tool: 'feed', t: ['تغذية الورق', 'Paper feeding'], d: ['تدخل القطع الورقية إلى الماكينة بالتتابع عبر نظام التغذية الآلي.', 'Blanks enter the machine one after another through the automatic feeder.'] },
+      { tool: 'mandrel', t: ['تشكيل جسم الكوب', 'Forming the body'], d: ['يلتف الورق حول قالب معدني، ويُغلق الطرف الجانبي بالحرارة أو الموجات فوق الصوتية حسب الماكينة.', 'The paper wraps around a metal mandrel and the side seam is sealed with heat or ultrasound, depending on the machine.'] },
+      { tool: 'punch', t: ['تشكيل القاعدة', 'Forming the bottom'], d: ['تُقص القاعدة الدائرية من اللفافة الورقية وتُثبت داخل جسم الكوب.', 'A round bottom is cut from the paper reel and placed inside the body.'] },
+      { tool: 'heat', t: ['إحكام القاعدة', 'Sealing the bottom'], d: ['تسخين وضغط الجزء السفلي لتثبيت القاعدة وإحكام اتصالها بالجسم.', 'The base is heated and pressed to fix the bottom and seal it to the body.'] },
+      { tool: 'curl', t: ['تشكيل الحافة العلوية', 'Curling the rim'], d: ['تُلف الحافة العلوية للحصول على شكل الكوب النهائي.', 'The top edge is rolled to give the cup its final rim.'] },
+      { tool: 'out', t: ['خروج الأكواب', 'Cups out'], d: ['تنتقل الأكواب إلى وحدة التجميع، ثم الفحص والتعبئة.', 'Cups move to the collecting unit, then inspection and packing.'] }
+    ] },
+    { id: 'box', t: ['البوكسات الكرتونية', 'Corrugated boxes'], stages: [
+      { tool: 'none', t: ['ألواح الكرتون', 'Corrugated sheets'], d: ['تدخل ألواح الكرتون المموج إلى الخط بشكل متتابع.', 'Corrugated sheets enter the line one after another.'] },
+      { tool: 'rollers', t: ['الطباعة', 'Printing'], d: ['يمر اللوح بين أسطوانات الطباعة فيظهر التصميم على سطحه.', 'The sheet passes between print cylinders and the design appears on it.'] },
+      { tool: 'die', t: ['القص', 'Die-cutting'], d: ['يُقص اللوح لتتشكل حدود البوكس وفتحاته.', 'The sheet is cut to form the outline and openings of the box.'] },
+      { tool: 'crease', t: ['التخديد', 'Creasing'], d: ['تُضغط خطوط الطي على اللوح ليُطوى بدقة.', 'Fold lines are pressed into the sheet so it folds cleanly.'] },
+      { tool: 'fold', t: ['الطي', 'Folding'], d: ['ترتفع جوانب اللوح تدريجيًا على خطوط الطي.', 'The sides rise along the fold lines.'] },
+      { tool: 'glue', t: ['اللصق', 'Gluing'], d: ['تُلصق نقاط الاتصال ليُغلق البوكس.', 'The joint is glued so the box holds together.'] },
+      { tool: 'out', t: ['التجميع', 'Assembled'], d: ['يظهر البوكس بشكله النهائي، جاهزًا للرص والشحن.', 'The box takes its final shape, ready to stack and ship.'] }
+    ] },
+    { id: 'rigid', t: ['البوكسات الفاخرة', 'Luxury rigid boxes'], stages: [
+      { tool: 'cut', t: ['قص الكرتون الصلب', 'Cutting the board'], d: ['تُقص ألواح الكرتون الصلب إلى قاعدة وجوانب وغطاء.', 'Rigid board is cut into base, walls and lid.'] },
+      { tool: 'form', t: ['تشكيل القاعدة والجوانب', 'Forming base and walls'], d: ['تُرفع الجوانب حول القاعدة لتتشكل العلبة.', 'The walls are raised around the base to form the tray.'] },
+      { tool: 'tape', t: ['تثبيت الزوايا', 'Fixing the corners'], d: ['تُثبّت الزوايا بشرائط لتحافظ العلبة على شكلها.', 'Corners are taped so the tray keeps its shape.'] },
+      { tool: 'wrap', t: ['التغليف بالورق الخارجي', 'Wrapping'], d: ['تُغطّى العلبة بورق خارجي يمنحها ملمسها ولونها.', 'The tray is covered with outer paper that gives it its feel and colour.'] },
+      { tool: 'rollers', t: ['الألوان والطباعة', 'Colour and print'], d: ['يحمل الورق الخارجي ألوان العلامة وطباعتها.', 'The outer paper carries the brand colours and print.'] },
+      { tool: 'foil', t: ['الشعار المعدني أو البارز', 'Foil or embossed logo'], d: ['يُضاف الشعار برقائق معدنية أو طباعة بارزة.', 'The logo is added with foil or embossing.'] },
+      { tool: 'press', t: ['الغطاء والمغناطيس', 'Lid and magnets'], d: ['يُركّب الغطاء، ويُضاف المغناطيس عند الحاجة.', 'The lid is fitted, with magnets where needed.'] },
+      { tool: 'out', t: ['الحشوة الداخلية', 'Inner insert'], d: ['تُضاف حشوة داخلية تثبّت المنتج في مكانه.', 'An inner insert holds the product in place.'] }
+    ] },
+    { id: 'bag', t: ['الأكياس الورقية', 'Paper bags'], stages: [
+      { tool: 'none', t: ['لفافة الورق', 'Paper reel'], d: ['تدور اللفافة ويبدأ الورق بالانفراد على الخط.', 'The reel turns and the paper starts to unwind onto the line.'] },
+      { tool: 'rollers', t: ['الطباعة', 'Printing'], d: ['يظهر التصميم على سطح الورق.', 'The design appears on the paper.'] },
+      { tool: 'glue', t: ['التشكيل', 'Tube forming'], d: ['يلتف الورق ويُلصق طرفه ليصبح أنبوبًا.', 'The paper folds round and its edge is glued into a tube.'] },
+      { tool: 'cut', t: ['القص', 'Cutting'], d: ['يُقص الأنبوب فينفصل كل كيس عن الآخر.', 'The tube is cut and each bag separates from the next.'] },
+      { tool: 'fold', t: ['القاعدة', 'Bottom'], d: ['تُطوى أطراف القاعدة وتُلصق لتُغلق.', 'The bottom flaps are folded and glued shut.'] },
+      { tool: 'press', t: ['المقابض', 'Handles'], d: ['تُثبّت المقابض على جانبي الكيس.', 'Handles are fixed to both sides of the bag.'] },
+      { tool: 'out', t: ['المنتج النهائي', 'Finished bag'], d: ['يخرج الكيس بهويته التجارية.', 'The bag comes out carrying its brand.'] }
+    ] },
+    { id: 'flex', t: ['التغليف المرن', 'Flexible packaging'], stages: [
+      { tool: 'none', t: ['طبقات الأفلام', 'Film layers'], d: ['طبقات منفصلة يُختار كل منها لدوره في حماية المنتج.', 'Separate layers, each chosen for its role in protecting the product.'] },
+      { tool: 'rollers', t: ['الطباعة', 'Printing'], d: ['يُطبع التصميم على الطبقة الخارجية.', 'The design is printed on the outer layer.'] },
+      { tool: 'lam', t: ['التصفيح', 'Lamination'], d: ['تقترب الطبقات من بعضها لتصبح مادة تغليف واحدة.', 'The layers come together into a single packaging material.'] },
+      { tool: 'cut', t: ['القص', 'Slitting and cutting'], d: ['تُقص المادة إلى أحجام الأكياس المطلوبة.', 'The material is cut to the required pouch sizes.'] },
+      { tool: 'seal', t: ['اللحام والتشكيل', 'Sealing and forming'], d: ['تُلحم الأطراف بالحرارة ليتشكل الكيس.', 'The edges are heat-sealed to form the pouch.'] },
+      { tool: 'zip', t: ['السحاب والصمام', 'Zipper and valve'], d: ['يُضاف السحاب وصمام التفريغ عند الحاجة، كما في أكياس القهوة.', 'A zipper and degassing valve are added where needed, as on coffee bags.'] },
+      { tool: 'out', t: ['الكيس النهائي', 'Finished pouch'], d: ['يخرج الكيس جاهزًا للتعبئة.', 'The pouch comes out ready to be filled.'] }
+    ] },
+    { id: 'print', t: ['الطباعة والتخصيص', 'Printing & customisation'], stages: [
+      { tool: 'none', t: ['المنتج الخام', 'The plain pack'], d: ['العبوة بخامتها الأساسية، دون هوية.', 'The pack in its base material, with no identity.'] },
+      { tool: 'rollers', t: ['الطباعة بالألوان', 'Colour printing'], d: ['تُطبع ألوان العلامة على السطح.', 'The brand colours are printed on the surface.'] },
+      { tool: 'foil', t: ['الرقائق المعدنية', 'Foil stamping'], d: ['لوح ساخن ينقل الرقائق المعدنية إلى مكان الشعار.', 'A heated plate transfers foil onto the logo area.'] },
+      { tool: 'emboss', t: ['البارز والتشطيب', 'Embossing and finish'], d: ['يرتفع الشعار عن السطح ويُضاف التشطيب النهائي.', 'The logo is raised and the final finish applied.'] },
+      { tool: 'out', t: ['قبل وبعد', 'Before and after'], d: ['العبوة نفسها، تحمل الآن هوية عميلها.', 'The same pack, now carrying its owner’s identity.'] }
+    ] }
+  ];
+  const MAKE_UI = {
+    step: ['المرحلة', 'Stage'], of: ['من', 'of'], prev: ['السابقة', 'Previous'], next: ['المرحلة التالية', 'Next stage'],
+    raw: ['المواد الخام', 'Raw material'], out: ['المنتج', 'Product'],
+    note: ['رسم توضيحي مبسّط لمراحل التصنيع العامة لدى الموردين، وليس مخططًا هندسيًا لماكينة محددة. تختلف التفاصيل من مصنع لآخر.', 'A simplified illustration of general manufacturing stages at suppliers, not an engineering drawing of a specific machine. Details vary from factory to factory.']
+  };
+
+  return { EN, UI, ROLES, PACK, MAT, CUS, TRIO, FIN, SECT, SVC, SVC_ART, GCC, HOW, CYC, WHY, FAQ, FORM, COUNTRIES, PRIVACY, MAKE, MAKE_UI };
 })();

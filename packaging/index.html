@@ -35,6 +35,7 @@ if(l==='en'){document.title='Packaging Solutions — From the factory to your br
         <li><a href="#top" data-t="nav.home">الرئيسية</a></li>
         <li><a href="#packaging" data-t="nav.pack">فئات التغليف</a></li>
         <li><a href="#materials" data-t="nav.mat">الخامات</a></li>
+        <li><a href="#making" data-t="nav.make">التصنيع</a></li>
         <li><a href="#custom" data-t="nav.cus">التخصيص</a></li>
         <li><a href="#sectors" data-t="nav.sectors">القطاعات</a></li>
         <li><a href="#how" data-t="nav.how">آلية العمل</a></li>
@@ -96,6 +97,28 @@ if(l==='en'){document.title='Packaging Solutions — From the factory to your br
       <div class="mat__view" id="matView" role="tabpanel" aria-live="polite"></div>
     </div>
     <p class="fine" data-t="mat.note">الخصائص المذكورة عامة وتختلف حسب نوع المادة وسماكتها والمصنع. نحدد المواصفات الدقيقة لكل طلب مع المصنع قبل الاعتماد.</p>
+  </div>
+</section>
+
+<!-- MANUFACTURING JOURNEY -->
+<section class="mk" id="making" aria-labelledby="mk-t">
+  <div class="mk__pin" id="mkPin">
+    <div class="wrap mk__in">
+      <div class="mk__head">
+        <div>
+          <p class="eyebrow" data-t="make.eyebrow">رحلة التصنيع</p>
+          <h2 class="h2" id="mk-t" data-t="make.t">من المادة الخام إلى المنتج النهائي.</h2>
+        </div>
+        <p class="lead" data-t="make.lead">اختر خط الإنتاج ومرّر: تنفتح الماكينة، وتنتقل المادة بين مراحل التصنيع، ثم تخرج عبوة تحمل هويتك.</p>
+      </div>
+      <div class="mk__tabs" id="mkTabs" role="tablist" aria-labelledby="mk-t"></div>
+      <div class="mk__body">
+        <div class="mk__scene" id="mkScene" aria-hidden="true"></div>
+        <div class="mk__panel" id="mkPanel" role="tabpanel" aria-live="polite"></div>
+      </div>
+      <ol class="mk__track" id="mkTrack"></ol>
+      <p class="fine mk__note" id="mkNote"></p>
+    </div>
   </div>
 </section>
 
@@ -269,6 +292,7 @@ if(l==='en'){document.title='Packaging Solutions — From the factory to your br
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="packaging-data.js" defer></script>
+<script src="making.js" defer></script>
 <script src="packaging.js" defer></script>
 </body>
 </html>

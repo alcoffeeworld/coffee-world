@@ -109,9 +109,9 @@ html[dir=rtl] a:hover .arrow,html[dir=rtl] button:hover .arrow{transform:scaleX(
 /* hero */
 .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,2vh,24px);overflow:clip;padding-top:72px;background:radial-gradient(120% 80% at 50% 40%,#e6f0f0 0%,var(--sky) 60%,#c9dfe0 100%)}
 .hero__copy{position:relative;z-index:3;text-align:center;display:grid;justify-items:center;gap:18px;padding-top:clamp(12px,3vh,40px)}
-.hero h1{font-size:clamp(2.6rem,1rem + 5.4vw,6rem);color:var(--accent);font-weight:600;line-height:1.02}
+.hero h1{font-size:clamp(2.2rem,1rem + 3.8vw,4.6rem);max-width:16ch;color:var(--accent);font-weight:600;line-height:1.02}
 html[lang=en] .hero h1{font-weight:600}
-.hero__lead{max-width:50ch;color:var(--muted);font-size:clamp(1rem,.95rem + .35vw,1.2rem)}
+.hero__lead{max-width:56ch;color:var(--muted);font-size:clamp(1rem,.95rem + .35vw,1.2rem)}
 .hero__copy .row{justify-content:center;margin-top:8px}
 .hero__set{position:relative;width:100%;height:clamp(200px,36vh,380px);z-index:2;pointer-events:none}
 .hero__stage{position:absolute;inset:0}
@@ -706,3 +706,4 @@ html[dir=rtl] .sx.on .sx__bar i{transform-origin:right}
 /* collapsed strips: picture only on desktop; a horizontal name on phones */
 .sx__mini{display:none}
 @media (max-width:900px){.sx:not(.on) .sx__mini{display:flex}}
+.nav a{white-space:nowrap}

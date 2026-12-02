@@ -27,13 +27,13 @@ const SYM = {
   tube: sh(22) + `<path d="M28 18H72L66 92H34Z" fill="var(--a)"/>${gv('M28 18H72L66 92H34Z')}<path d="M28 18H72V23H28Z" fill="#000" opacity=".1"/>` + rr(34, 40, 32, 30, 1, 'var(--b)', 'opacity=".9"') + LG(rr(42, 50, 16, 8, 1.5, 'inherit')) + rrv(36, 92, 28, 18, 3, 'var(--c)'),
   dropper: sh(26) + rrv(30, 58, 40, 52, 7, 'var(--a)') + rr(35, 72, 30, 24, 2, 'var(--b)') + LG(rr(42, 80, 16, 7, 1.5, 'inherit')) + rr(38, 44, 24, 16, 2, 'var(--c)') + `<path d="M42 44V30Q50 14 58 30V44Z" fill="var(--c)" opacity=".85"/>`,
   foodbox: sh(42) + `<path d="M14 62H86L80 108H20Z" fill="var(--a)"/>${gv('M14 62H86L80 108H20Z')}<path d="M10 50H90L86 62H14Z" fill="var(--b)"/><path d="M22 50 30 40H70L78 50Z" fill="var(--c)"/>` + LG(rr(40, 78, 20, 12, 2, 'inherit')),
-  tape: sh(34) + `<ellipse cx="50" cy="80" rx="34" ry="30" fill="var(--a)"/><ellipse cx="50" cy="80" rx="34" ry="30" fill="url(#gV)"/><ellipse cx="50" cy="80" rx="16" ry="14" fill="var(--c)"/><ellipse cx="50" cy="80" rx="12" ry="10.5" fill="#f5f3ed"/>`,
+  tape: sh(34) + `<ellipse cx="50" cy="80" rx="34" ry="30" fill="var(--a)"/><ellipse cx="50" cy="80" rx="34" ry="30" fill="url(#gV)"/><ellipse cx="50" cy="80" rx="16" ry="14" fill="var(--c)"/><ellipse cx="50" cy="80" rx="12" ry="10.5" fill="#efe8dd"/>`,
   roll: sh(38) + `<ellipse cx="50" cy="104" rx="34" ry="8" fill="var(--a)"/><rect x="16" y="44" width="68" height="60" fill="var(--a)"/><rect x="16" y="44" width="68" height="60" fill="url(#gV)"/><ellipse cx="50" cy="44" rx="34" ry="8" fill="var(--b)"/><ellipse cx="50" cy="44" rx="8" ry="2.4" fill="var(--c)"/><path d="M22 60V98M78 56V100" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>`,
   tray: sh(44, 108) + rr(22, 70, 14, 24, 2, 'var(--b)') + rr(42, 64, 14, 30, 2, 'var(--b)') + rr(62, 72, 14, 22, 2, 'var(--b)') + `<path d="M6 94H94L86 106H14Z" fill="var(--a)"/><path d="M6 94H94L86 106H14Z" fill="url(#gV)"/>` + rr(6, 92, 88, 3, 1, 'var(--c)')
 };
 const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <linearGradient id="gV" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
-<radialGradient id="gSh"><stop offset="0" stop-color="#173d35" stop-opacity=".28"/><stop offset="1" stop-color="#173d35" stop-opacity="0"/></radialGradient>
+<radialGradient id="gSh"><stop offset="0" stop-color="#303841" stop-opacity=".28"/><stop offset="1" stop-color="#303841" stop-opacity="0"/></radialGradient>
 ${Object.entries(SYM).map(([k, v]) => `<symbol id="p-${k}" viewBox="0 0 100 120">${v}</symbol>`).join('')}
 </defs></svg>`;
 document.body.insertAdjacentHTML('afterbegin', SPRITE);
@@ -41,19 +41,19 @@ document.body.insertAdjacentHTML('afterbegin', SPRITE);
 /* colour presets */
 const C = {
   white: { a: '#fbfaf6', b: '#ffffff', c: '#e3ded2' }, whitePlain: { a: '#fbfaf6', b: '#fbfaf6', c: '#ebe7de' },
-  whiteG: { a: '#fbfaf6', b: '#efe9dc', c: '#d4c2a8', l: '#173d35' }, whiteS: { a: '#fbfaf6', b: '#fbfaf6', c: '#d9d3c6' },
-  paper: { a: '#f8f6f0', b: '#173d35', c: '#e8e3d7' }, paperK: { a: '#f8f6f0', b: '#c8a678', c: '#e8e3d7' }, paperG: { a: '#f8f6f0', b: '#173d35', c: '#173d35', l: '#d4c2a8' },
-  kraft: { a: '#c8a678', b: '#dcc4a0', c: '#a98a62' }, kraftG: { a: '#c8a678', b: '#8d6f4a', c: '#a98a62', l: '#173d35' },
-  green: { a: '#1d4a40', b: '#2b5d51', c: '#123029' }, greenG: { a: '#1d4a40', b: '#2b5d51', c: '#123029', l: '#c9a96e' },
-  beige: { a: '#d9c8ae', b: '#efe6d6', c: '#bba889' }, beigeG: { a: '#d9c8ae', b: '#ebe0cf', c: '#bba889', l: '#173d35' },
-  char: { a: '#2f3533', b: '#f5f3ed', c: '#1d2120' }, charG: { a: '#2f3533', b: '#454c49', c: '#1d2120', l: '#c9a96e' },
-  amber: { a: '#cf9f5f', b: '#a8742f', c: '#222725', l: '#f5f3ed' },
-  clearG: { a: '#e3ebe6', b: '#e9d9b9', c: '#b89a62', l: '#173d35' }, clearPlain: { a: '#e8eeea', b: '#eef2ef', c: '#d6dcd8' },
+  whiteG: { a: '#fbfaf6', b: '#efe9dc', c: '#76abae', l: '#303841' }, whiteS: { a: '#fbfaf6', b: '#fbfaf6', c: '#d9d3c6' },
+  paper: { a: '#f8f6f0', b: '#303841', c: '#e8e3d7' }, paperK: { a: '#f8f6f0', b: '#8fb8ba', c: '#e8e3d7' }, paperG: { a: '#f8f6f0', b: '#303841', c: '#303841', l: '#76abae' },
+  kraft: { a: '#8fb8ba', b: '#b9d4d5', c: '#6c9ea1' }, kraftG: { a: '#8fb8ba', b: '#303841', c: '#6c9ea1', l: '#303841' },
+  green: { a: '#3a4450', b: '#4a5763', c: '#262c33' }, greenG: { a: '#3a4450', b: '#4a5763', c: '#262c33', l: '#ff5722' },
+  beige: { a: '#a9cbcd', b: '#dbeaea', c: '#76abae' }, beigeG: { a: '#a9cbcd', b: '#d2e5e6', c: '#76abae', l: '#303841' },
+  char: { a: '#303841', b: '#efe8dd', c: '#22282f' }, charG: { a: '#303841', b: '#4a5763', c: '#22282f', l: '#ff5722' },
+  amber: { a: '#76abae', b: '#4f8487', c: '#303841', l: '#efe8dd' },
+  clearG: { a: '#e3ebe6', b: '#d6eaeb', c: '#ff5722', l: '#303841' }, clearPlain: { a: '#e8eeea', b: '#eef2ef', c: '#d6dcd8' },
   steelCap: { a: '#e3ebe6', b: '#d8e2dc', c: '#aeb4b2' },
-  sage: { a: '#cfdcd5', b: '#f4f6f3', c: '#7f998c' }, sageL: { a: '#dfe8e2', b: '#f7f8f5', c: '#9fb6aa', l: '#173d35' },
-  stone: { a: '#e7e3db', b: '#f7f5ef', c: '#b7b0a2' }, stoneG: { a: '#e7e3db', b: '#f7f5ef', c: '#b7b0a2', l: '#173d35' },
+  sage: { a: '#c6dfe0', b: '#f4f6f3', c: '#5f8f93' }, sageL: { a: '#d9e9ea', b: '#f7f8f5', c: '#76abae', l: '#303841' },
+  stone: { a: '#e4e8ea', b: '#f4f6f7', c: '#a7b3bb' }, stoneG: { a: '#e4e8ea', b: '#f4f6f7', c: '#a7b3bb', l: '#303841' },
   steel: { a: '#c9cdcc', b: '#e4e6e5', c: '#8f9593' }, film: { a: '#e0e9e6', b: '#f0f5f3', c: '#9aa7a2' },
-  pulp: { a: '#e2d5bd', b: '#ece2d0', c: '#cbbb9f' },
+  pulp: { a: '#d7e2e3', b: '#e6eeee', c: '#b4c9ca' },
   pouchPlain: { a: '#f4f2ec', b: '#f4f2ec', c: '#d9d3c6' }
 };
 const P = (name, preset = 'white', cls = '') => {
@@ -97,10 +97,10 @@ $('#yr').textContent = new Date().getFullYear();
 /* ---------- hero: a studio table of packs around the headline ---------- */
 const HERO = {
   d: [ /* side (s = inline-start, e = inline-end), symbol, preset, offset %, top %, width vw, rotation */
-    ['s', 'bag', 'kraftG', 2, 15, 9.5, -4], ['s', 'perfume', 'clearG', 13.5, 21, 7, 5], ['s', 'jar', 'whiteG', 21, 41, 6, -3],
-    ['s', 'box', 'greenG', 3, 52, 15, -2], ['s', 'cup', 'paperG', 19.5, 64, 6.6, 3], ['s', 'pouch', 'beigeG', 12, 77, 6.5, -6],
-    ['e', 'pump', 'stoneG', 15, 16, 6, 4], ['e', 'tube', 'sageL', 4, 20, 5.5, -8], ['e', 'foodbox', 'kraft', 18, 40, 9, 0],
-    ['e', 'mailer', 'kraft', 3, 52, 14, 2], ['e', 'pouch', 'greenG', 19, 66, 7, -6], ['e', 'dropper', 'amber', 11, 80, 5, 6]
+    ['s', 'bag', 'kraftG', 2, 15, 9.5, -4], ['s', 'perfume', 'clearG', 13.5, 21, 7, 5], ['s', 'jar', 'whiteG', 22, 55, 5.5, -3],
+    ['s', 'box', 'greenG', 3, 52, 15, -2], ['s', 'cup', 'paperG', 21, 70, 6.2, 3], ['s', 'pouch', 'beigeG', 12, 77, 6.5, -6],
+    ['e', 'pump', 'stoneG', 15, 16, 6, 4], ['e', 'tube', 'sageL', 4, 20, 5.5, -8], ['e', 'foodbox', 'kraft', 19, 54, 8, 0],
+    ['e', 'mailer', 'kraft', 3, 52, 14, 2], ['e', 'pouch', 'greenG', 21, 71, 6.4, -6], ['e', 'dropper', 'amber', 11, 80, 5, 6]
   ],
   m: [
     ['s', 'bag', 'kraftG', 3, 11, 19, -4], ['s', 'perfume', 'clearG', 24, 13, 12, 5], ['s', 'box', 'greenG', 3, 76, 27, -2], ['s', 'cup', 'paperG', 30, 82, 12, 3],
@@ -138,7 +138,7 @@ const TEX = {
   plastic: `radial-gradient(50% 40% at 30% 25%,#fff,transparent 70%),radial-gradient(120% 120% at 70% 80%,#d0d4d0,#eef0ee 60%,#f9faf9)`,
   alu: `linear-gradient(115deg,transparent 30%,#ffffff8c 45%,transparent 60%),repeating-linear-gradient(0deg,#d6d9d9 0 1px,#c4c9c9 1px 2px,#dfe2e2 2px 3.5px),linear-gradient(#cfd3d3,#bfc4c4)`,
   fibre: `${noise('.18', '.2', 4)},${noise('.9', '.1')},linear-gradient(135deg,#e6dac4,#d8c8ac)`,
-  composite: `linear-gradient(180deg,#c8a678 0 34%,#e9e6df 34% 37%,#b7bcbd 37% 47%,#f1efe9 47% 50%,#d9dedb 50% 62%,#1d4a40 62% 100%)`,
+  composite: `linear-gradient(180deg,#8fb8ba 0 34%,#e9e6df 34% 37%,#b7bcbd 37% 47%,#f1efe9 47% 50%,#d9dedb 50% 62%,#3a4450 62% 100%)`,
   fabric: `${noise('.55', '.12', 2)},repeating-linear-gradient(0deg,#00000010 0 1.5px,transparent 1.5px 4px),repeating-linear-gradient(90deg,#00000009 0 1.5px,transparent 1.5px 4px),linear-gradient(#f6f3ec,#ece7dd)`
 };
 $('#matList').innerHTML = SD.MAT.map((m, i) => `<button class="mat__tab" role="tab" id="mt-${m.id}" aria-controls="matView" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-i="${i}"><span class="mat__sw" style="background:${esc(TEX[m.id])}"></span>${esc(t(m.t))}</button>`).join('');
@@ -174,13 +174,13 @@ $('#cusStage').innerHTML = `<svg viewBox="0 0 600 600" id="cusSvg">
     <linearGradient id="foil" x1="0" x2="1"><stop offset="0" stop-color="#a7834a"/><stop offset=".5" stop-color="#f1dcaa"/><stop offset="1" stop-color="#a7834a"/></linearGradient>
   </defs>
   <ellipse id="cShadow" cx="270" cy="482" rx="210" ry="40" fill="url(#gSh)"/>
-  <path id="cInside" fill="#0f2b25"/>
+  <path id="cInside" fill="#22282f"/>
   <path id="cL"/><path id="cR"/><path id="cLk" filter="url(#kn)" fill="#000"/><path id="cRk" filter="url(#kn)" fill="#000"/>
-  <g id="cLogo"><g id="cLogoE" opacity="0"><g transform="translate(1.4 1.4)" fill="#000" opacity=".28"><use href="#cMark"/></g><g transform="translate(-1 -1)" fill="#fff" opacity=".5"><use href="#cMark"/></g></g><g id="cMarkC" fill="#f5f3ed"><g id="cMark"><rect x="-34" y="-22" width="22" height="22" rx="5"/><rect x="-28" y="-16" width="10" height="7" rx="1" fill="none" stroke="#173d35" stroke-width="1.6"/><text x="-4" y="-5" direction="ltr" font-family="Inter,IBM Plex Sans Arabic,sans-serif" font-size="15" font-weight="700" letter-spacing="1">${esc(t(SD.UI.logo))}</text></g></g></g>
+  <g id="cLogo"><g id="cLogoE" opacity="0"><g transform="translate(1.4 1.4)" fill="#000" opacity=".28"><use href="#cMark"/></g><g transform="translate(-1 -1)" fill="#fff" opacity=".5"><use href="#cMark"/></g></g><g id="cMarkC" fill="#efe8dd"><g id="cMark"><rect x="-34" y="-22" width="22" height="22" rx="5"/><rect x="-28" y="-16" width="10" height="7" rx="1" fill="none" stroke="#303841" stroke-width="1.6"/><text x="-4" y="-5" direction="ltr" font-family="Inter,IBM Plex Sans Arabic,sans-serif" font-size="15" font-weight="700" letter-spacing="1">${esc(t(SD.UI.logo))}</text></g></g></g>
   <g id="cLid"><path id="cLidL"/><path id="cLidR"/><path id="cLidT"/><path id="cLidTk" filter="url(#kn)" fill="#000"/><path id="cLidLk" filter="url(#kn)" fill="#000"/><path id="cLidRk" filter="url(#kn)" fill="#000"/><path id="cFoil" fill="none" stroke="url(#foil)" stroke-width="4" stroke-linejoin="round"/></g>
-  <g clip-path="url(#cClip)"><g id="cProd"><svg x="230" y="200" width="140" height="168" viewBox="0 0 100 120" style="--a:#e3ebe6;--b:#e9d9b9;--c:#b89a62;--l:#173d35"><use href="#p-perfume"/></svg></g></g>
-  <g id="cDims" opacity="0" stroke="#173d35" stroke-width="1.2" fill="#173d35" font-family="Inter,sans-serif" font-size="13"><path id="cDimW" fill="none"/><path id="cDimH" fill="none"/><text id="cDimTW" stroke="none" text-anchor="middle"></text><text id="cDimTH" stroke="none" text-anchor="middle"></text></g>
-  <g id="cTag" opacity="0"><path d="M0 0 18 -10" stroke="#8a8f8b" stroke-width="1.2"/><g transform="translate(18 -22) rotate(-8)"><rect width="78" height="28" rx="5" fill="#fff" stroke="#d4c2a8"/><circle cx="10" cy="14" r="3" fill="#d4c2a8"/><text x="46" y="19" text-anchor="middle" font-family="Inter,IBM Plex Sans Arabic,sans-serif" font-size="12" font-weight="600" fill="#173d35">${esc(t(SD.UI.sample))} 01</text></g></g>
+  <g clip-path="url(#cClip)"><g id="cProd"><svg x="230" y="200" width="140" height="168" viewBox="0 0 100 120" style="--a:#e3ebe6;--b:#d6eaeb;--c:#ff5722;--l:#303841"><use href="#p-perfume"/></svg></g></g>
+  <g id="cDims" opacity="0" stroke="#303841" stroke-width="1.2" fill="#303841" font-family="Inter,sans-serif" font-size="13"><path id="cDimW" fill="none"/><path id="cDimH" fill="none"/><text id="cDimTW" stroke="none" text-anchor="middle"></text><text id="cDimTH" stroke="none" text-anchor="middle"></text></g>
+  <g id="cTag" opacity="0"><path d="M0 0 18 -10" stroke="#7d8791" stroke-width="1.2"/><g transform="translate(18 -22) rotate(-8)"><rect width="78" height="28" rx="5" fill="#fff" stroke="#76abae"/><circle cx="10" cy="14" r="3" fill="#76abae"/><text x="46" y="19" text-anchor="middle" font-family="Inter,IBM Plex Sans Arabic,sans-serif" font-size="12" font-weight="600" fill="#303841">${esc(t(SD.UI.sample))} 01</text></g></g>
 </svg><p class="cus__cap" id="cusCap"></p>`;
 const BX = { a: 120, b: 120, h: 120, kraft: 0, color: 0, logo: 0, emboss: 0, foil: 0, dims: 0, tag: 0, lid: 0, prod: 0 };
 const BO = [270, 432];
@@ -188,7 +188,7 @@ const iso = (x, y, z, ox = BO[0], oy = BO[1]) => [ox + (x - y) * 0.866, oy + (x 
 const poly = pts => 'M' + pts.map(p => p.map(n => n.toFixed(1)).join(' ')).join('L') + 'Z';
 const hex6 = c => c.length === 4 ? '#' + [...c.slice(1)].map(x => x + x).join('') : c;
 const mix = (c1, c2, k) => { const a = parseInt(hex6(c1).slice(1), 16), b = parseInt(hex6(c2).slice(1), 16); const ch = s => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k); return '#' + ((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, '0') };
-const FACE = { w: ['#f6f4ef', '#e4e0d7', '#fdfcf9'], k: ['#c9a678', '#b08c5f', '#d8bb92'], g: ['#1f4c42', '#163a32', '#2b5d51'] };
+const FACE = { w: ['#f6f4ef', '#e4e0d7', '#fdfcf9'], k: ['#8fb8ba', '#6c9ea1', '#b9d4d5'], g: ['#3a4450', '#2a3139', '#4a5763'] };
 const byId = id => document.getElementById(id);
 function boxRender() {
   const s = BX, a = s.a, b = s.b, h = s.h, lh = Math.max(26, h * 0.3), lift = s.lid * 95;
@@ -215,7 +215,7 @@ function boxRender() {
   const zc = (h - lh) / 2 + 4, lg = byId('cLogo');
   lg.setAttribute('transform', `matrix(.866 .5 0 1 ${(BO[0] - 0.866 * b).toFixed(1)} ${(BO[1] + 0.5 * b - zc).toFixed(1)}) scale(1.7)`);
   lg.setAttribute('opacity', s.logo.toFixed(2));
-  byId('cMarkC').setAttribute('fill', mix('#f5f3ed', '#d9bd84', s.foil));
+  byId('cMarkC').setAttribute('fill', mix('#efe8dd', '#d9bd84', s.foil));
   byId('cLogoE').setAttribute('opacity', s.emboss.toFixed(2));
   /* the product rises out of the opened box, clipped at the near rim */
   const rl = iso(-a, b, h), rf = iso(a, b, h), rr2 = iso(a, -b, h);
@@ -255,24 +255,24 @@ $('#finPlate').innerHTML = `<svg viewBox="0 0 600 440" class="fp" id="fp" data-f
   <defs>
     <linearGradient id="fGold" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#9c7a42"/><stop offset=".45" stop-color="#f3dfae"/><stop offset=".55" stop-color="#e2c27f"/><stop offset="1" stop-color="#8f6d38"/></linearGradient>
     <linearGradient id="fGloss" x1="0" x2="1" y1="0" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".32"/><stop offset=".52" stop-color="#fff" stop-opacity=".08"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="fSpot" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#2b5d51"/><stop offset=".42" stop-color="#4f8a7b"/><stop offset=".5" stop-color="#bfe0d6"/><stop offset=".58" stop-color="#4f8a7b"/><stop offset="1" stop-color="#2b5d51"/></linearGradient>
+    <linearGradient id="fSpot" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#4a5763"/><stop offset=".42" stop-color="#5b8f93"/><stop offset=".5" stop-color="#d6eced"/><stop offset=".58" stop-color="#5b8f93"/><stop offset="1" stop-color="#4a5763"/></linearGradient>
     <linearGradient id="fFilm" x1="0" x2="1" y1="0" y2="1"><stop offset=".2" stop-color="#fff" stop-opacity="0"/><stop offset=".4" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
     <filter id="fNoise" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .08 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
     <clipPath id="fWin"><rect x="226" y="236" width="148" height="78" rx="12"/></clipPath>
     <g id="fMark"><rect x="-92" y="-38" width="56" height="56" rx="12"/><text x="-20" y="2" direction="ltr" font-family="Inter,IBM Plex Sans Arabic,sans-serif" font-size="34" font-weight="700" letter-spacing="1">${esc(t(SD.UI.logo))}</text></g>
   </defs>
   <ellipse cx="300" cy="402" rx="250" ry="24" fill="url(#gSh)"/>
-  <g class="fp__base"><rect x="62" y="74" width="476" height="300" rx="14" fill="#0f2b25"/><circle cx="150" cy="80" r="7" fill="#9aa7a2"/><circle cx="450" cy="80" r="7" fill="#9aa7a2"/></g>
+  <g class="fp__base"><rect x="62" y="74" width="476" height="300" rx="14" fill="#22282f"/><circle cx="150" cy="80" r="7" fill="#9aa7a2"/><circle cx="450" cy="80" r="7" fill="#9aa7a2"/></g>
   <g class="fp__lid">
-    <rect x="50" y="56" width="500" height="320" rx="16" fill="#173d35"/>
-    <rect x="50" y="350" width="500" height="26" rx="10" fill="#0f2b25"/>
-    <rect x="50" y="56" width="500" height="300" rx="16" fill="#1d4a40"/>
+    <rect x="50" y="56" width="500" height="320" rx="16" fill="#303841"/>
+    <rect x="50" y="350" width="500" height="26" rx="10" fill="#22282f"/>
+    <rect x="50" y="56" width="500" height="300" rx="16" fill="#3a4450"/>
     <rect class="fp__matte" x="50" y="56" width="500" height="300" rx="16" fill="#fff" filter="url(#fNoise)"/>
-    <g class="fp__win"><rect x="226" y="236" width="148" height="78" rx="12" fill="#efe6d4"/><g clip-path="url(#fWin)"><circle cx="258" cy="276" r="20" fill="#6b4a2f"/><circle cx="300" cy="270" r="20" fill="#7a5636"/><circle cx="342" cy="278" r="20" fill="#5f412a"/><rect x="226" y="236" width="148" height="78" fill="url(#fFilm)"/></g><rect x="226" y="236" width="148" height="78" rx="12" fill="none" stroke="#0f2b25" stroke-width="3"/></g>
+    <g class="fp__win"><rect x="226" y="236" width="148" height="78" rx="12" fill="#efe6d4"/><g clip-path="url(#fWin)"><circle cx="258" cy="276" r="20" fill="#6b4a2f"/><circle cx="300" cy="270" r="20" fill="#7a5636"/><circle cx="342" cy="278" r="20" fill="#5f412a"/><rect x="226" y="236" width="148" height="78" fill="url(#fFilm)"/></g><rect x="226" y="236" width="148" height="78" rx="12" fill="none" stroke="#22282f" stroke-width="3"/></g>
     <g transform="translate(300 176)">
-      <g class="fp__l fp__l--plain" fill="#d4c2a8"><use href="#fMark"/></g>
-      <g class="fp__l fp__l--emb"><g transform="translate(-2 -2)" fill="#fff" opacity=".35"><use href="#fMark"/></g><g transform="translate(2.5 2.5)" fill="#000" opacity=".45"><use href="#fMark"/></g><g fill="#21544a"><use href="#fMark"/></g></g>
-      <g class="fp__l fp__l--deb"><g transform="translate(2 2)" fill="#fff" opacity=".22"><use href="#fMark"/></g><g transform="translate(-2 -2)" fill="#000" opacity=".5"><use href="#fMark"/></g><g fill="#173d35"><use href="#fMark"/></g></g>
+      <g class="fp__l fp__l--plain" fill="#76abae"><use href="#fMark"/></g>
+      <g class="fp__l fp__l--emb"><g transform="translate(-2 -2)" fill="#fff" opacity=".35"><use href="#fMark"/></g><g transform="translate(2.5 2.5)" fill="#000" opacity=".45"><use href="#fMark"/></g><g fill="#46525e"><use href="#fMark"/></g></g>
+      <g class="fp__l fp__l--deb"><g transform="translate(2 2)" fill="#fff" opacity=".22"><use href="#fMark"/></g><g transform="translate(-2 -2)" fill="#000" opacity=".5"><use href="#fMark"/></g><g fill="#303841"><use href="#fMark"/></g></g>
       <g class="fp__l fp__l--foil" fill="url(#fGold)"><use href="#fMark"/></g>
       <g class="fp__l fp__l--spot" fill="url(#fSpot)"><use href="#fMark"/></g>
     </g>
@@ -315,7 +315,7 @@ const ART = {
   store: '<path d="M60 230V100l120-50 120 50v130"/><path d="M90 230v-90h180v90"/><path d="M90 170h180M90 200h180"/><rect x="104" y="148" width="30" height="22"/><rect x="144" y="148" width="30" height="22"/><rect x="200" y="178" width="30" height="22"/><rect x="236" y="178" width="30" height="22"/>',
   cycle: '<path d="M250 150a70 70 0 1 1-20-50"/><path d="M234 74l-4 28 28 2"/><path d="M150 150l30-14 30 14-30 14Z"/><path d="M150 150v26l30 14v-26M210 150v26l-30 14"/>'
 };
-$('#svcArt').innerHTML = Object.entries(ART).map(([k, d]) => `<svg viewBox="0 0 360 270" data-k="${k}" fill="none" stroke="#d4c2a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`).join('') + `<figcaption id="svcCap"></figcaption>`;
+$('#svcArt').innerHTML = Object.entries(ART).map(([k, d]) => `<svg viewBox="0 0 360 270" data-k="${k}" fill="none" stroke="#76abae" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`).join('') + `<figcaption id="svcCap"></figcaption>`;
 $('#svcList').innerHTML = SD.SVC.map((s, i) => `<li data-k="${s[2]}"><b>${pad(i + 1)}</b><h3>${esc(t(s[0]))}</h3><p>${esc(t(s[1]))}</p></li>`).join('');
 const svcOn = li => { $$('#svcList li').forEach(x => x.classList.toggle('on', x === li)); $$('#svcArt svg').forEach(s => s.classList.toggle('on', s.dataset.k === li.dataset.k)); $('#svcCap').textContent = t(SD.SVC_ART[li.dataset.k]) };
 svcOn($('#svcList li'));
@@ -334,8 +334,8 @@ function buildRoute(m) {
     <path class="land" d="${land}"/><path class="land cn" d="${m.c['156'].d}"/><path class="land gcc" d="${m.c['682'].d}"/>
     <path class="rline rline--air" id="rAir" d="${AIR}"/><path class="rline" id="rSea" d="${SEA}"/>
     <g id="rShip"><path class="rship" d="M-2.6 -.8h5.2l-1 1.8h-3.2Z"/><rect class="rship" x="-1.6" y="-2" width="2.2" height="1.1" opacity=".75"/></g>
-    <g transform="translate(793 222)"><circle class="rpulse" r="3"/><circle r="1.6" fill="#b89a62" stroke="#fff" stroke-width=".5"/></g>
-    <g transform="translate(786 205)"><circle r="1.2" fill="#b89a62" stroke="#fff" stroke-width=".4"/></g>
+    <g transform="translate(793 222)"><circle class="rpulse" r="3"/><circle r="1.6" fill="#ff5722" stroke="#fff" stroke-width=".5"/></g>
+    <g transform="translate(786 205)"><circle r="1.2" fill="#ff5722" stroke="#fff" stroke-width=".4"/></g>
     <text class="rlbl" x="770" y="196" text-anchor="middle">${esc(t(SD.UI.china))}</text>
     ${pins}
   </svg>`);
@@ -362,9 +362,9 @@ $('#cycModels').innerHTML = SD.CYC.map((s, i) => `<li><b>${pad(i + 1)}</b><h3>${
 {
   const orb = [['cup', 'paperG'], ['pouch', 'kraftG'], ['box', 'greenG'], ['bag', 'kraftG'], ['perfume', 'clearG'], ['mailer', 'kraft']];
   const R = 230, items = orb.map(([s, p], i) => { const a = i / orb.length * Math.PI * 2 - Math.PI / 2, x = 300 + Math.cos(a) * R, y = 300 + Math.sin(a) * R; const c = C[p]; return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="cyc__counter"><circle r="44" fill="#fff"/><svg x="-30" y="-38" width="60" height="72" viewBox="0 0 100 120" style="${Object.entries(c).map(([k, v]) => `--${k}:${v}`).join(';')}"><use href="#p-${s}"/></svg></g></g>` }).join('');
-  const bars = [['#173d35', 0], ['#b89a62', -3], ['#9fb6aa', -6]].map(([c, d], i) => `<rect x="${236 + i * 46}" y="230" width="32" height="140" rx="8" fill="#e7e1d4"/><rect class="lvl" style="animation-delay:${d}s" x="${236 + i * 46}" y="230" width="32" height="140" rx="8" fill="${c}"/>`).join('');
-  const lbl = (txt, x, y) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="500" fill="#5d6461" font-family="IBM Plex Sans Arabic,Inter,sans-serif">${esc(t(txt))}</text>`;
-  $('#cycArt').innerHTML = `<svg viewBox="0 0 600 600"><circle cx="300" cy="300" r="${R}" fill="none" stroke="#2227252b" stroke-dasharray="3 9"/><circle cx="300" cy="300" r="150" fill="#fff" opacity=".55"/><g class="cyc__orbit"><path d="M300 70a230 230 0 0 1 72 11" fill="none" stroke="#173d35" stroke-width="2.5" stroke-linecap="round"/><path d="M366 72l8 10-12 4" fill="none" stroke="#173d35" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${items}</g>${bars}${lbl(SD.UI.cycSell, 300, 210)}${lbl(SD.UI.cycRe, 300, 400)}</svg>`;
+  const bars = [['#303841', 0], ['#ff5722', -3], ['#76abae', -6]].map(([c, d], i) => `<rect x="${236 + i * 46}" y="230" width="32" height="140" rx="8" fill="#e7e1d4"/><rect class="lvl" style="animation-delay:${d}s" x="${236 + i * 46}" y="230" width="32" height="140" rx="8" fill="${c}"/>`).join('');
+  const lbl = (txt, x, y) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="500" fill="#55606b" font-family="IBM Plex Sans Arabic,Inter,sans-serif">${esc(t(txt))}</text>`;
+  $('#cycArt').innerHTML = `<svg viewBox="0 0 600 600"><circle cx="300" cy="300" r="${R}" fill="none" stroke="#3038412b" stroke-dasharray="3 9"/><circle cx="300" cy="300" r="150" fill="#fff" opacity=".55"/><g class="cyc__orbit"><path d="M300 70a230 230 0 0 1 72 11" fill="none" stroke="#303841" stroke-width="2.5" stroke-linecap="round"/><path d="M366 72l8 10-12 4" fill="none" stroke="#303841" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${items}</g>${bars}${lbl(SD.UI.cycSell, 300, 210)}${lbl(SD.UI.cycRe, 300, 400)}</svg>`;
 }
 
 /* ---------- why ---------- */

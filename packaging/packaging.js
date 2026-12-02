@@ -131,14 +131,44 @@ $('#rolesGrid').innerHTML = SD.ROLES.map(w => `<a class="world" href="#packaging
   <h3>${esc(t(w.t))}</h3><p>${esc(t(w.d))}</p>
   <span class="world__go">${esc(t(SD.UI.goCats))} <span class="arrow">→</span></span></a>`).join('');
 
+/* ordered lineup on a small stand: largest in the middle, smaller toward the sides */
+function lineup(list) {
+  const items = list.map(([sym, pre, , , w]) => ({ sym, pre, w })).sort((a, b) => b.w - a.w);
+  const row = []; items.forEach((it, i) => i % 2 ? row.unshift(it) : row.push(it));
+  const gap = 1.5, sum = row.reduce((t, it) => t + it.w, 0), k = Math.min(1.4, 90 / (sum + gap * (row.length - 1)));
+  let x = 50 - (sum * k + gap * (row.length - 1)) / 2;
+  const mid = (row.length - 1) / 2;
+  return `<div class="lp__stand" style="width:${Math.min(98, sum * k + gap * (row.length - 1) + 8)}%"></div>` + row.map((it, i) => {
+    const w = it.w * k, cx = x + w / 2; x += w + gap;
+    return `<div class="lp" data-o="${Math.abs(i - mid)}" style="left:${cx}%;width:${w}%;margin-left:${-w / 2}%;z-index:${10 - Math.round(Math.abs(i - mid))}"><div class="lp__d"><div class="lp__f" style="animation-delay:${-i * .8}s"><div class="lp__h">${P(it.sym, it.pre)}</div></div></div></div>`;
+  }).join('');
+}
+
 /* ---------- packaging categories ---------- */
 $('#hxTrack').innerHTML = SD.PACK.map((c, i) => `<article class="pc" id="pc-${c.id}" aria-labelledby="pct-${c.id}">
   <div class="pc__in" style="--bg:${c.bg}">
-    <div class="pc__vis" aria-hidden="true">${comp(c.vis, 'pp')}</div>
+    <div class="pc__vis" aria-hidden="true">${lineup(c.vis)}</div>
     <div class="pc__copy"><span class="pc__n" dir="ltr">${pad(i + 1)} / ${pad(SD.PACK.length)}</span><h3 id="pct-${c.id}">${esc(t(c.t))}</h3><p>${esc(t(c.d))}</p>
       <ul>${c.items.map(x => `<li>${esc(t(x))}</li>`).join('')}</ul>
       <a class="btn" href="#quote" data-cat="${c.id}">${esc(t(SD.UI.inquire))} <span class="arrow">→</span></a></div>
   </div></article>`).join('');
+
+$('#hxTrack').addEventListener('pointerover', e => { const h = e.target.closest('.lp__h'); if (h && e.pointerType === 'mouse') h.closest('.lp').classList.add('up') });
+$('#hxTrack').addEventListener('pointerout', e => { const h = e.target.closest('.lp__h'); if (h && e.pointerType === 'mouse' && !h.contains(e.relatedTarget)) h.closest('.lp').classList.remove('up') });
+
+/* each panel assembles itself once: stand, packs from the centre out, then title, text, chips and button */
+function panelIn(pc) {
+  const G = window.gsap, tl = G.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+  const packs = $$('.lp', pc).sort((a, b) => a.dataset.o - b.dataset.o);
+  tl.from($('.lp__stand', pc), { scaleX: 0, opacity: 0, duration: .8, ease: 'expo.out' })
+    .from(packs.map(el => $('.lp__d', el)), { y: -70, opacity: 0, scale: .85, duration: .9, stagger: .09, ease: 'back.out(1.25)' }, .15)
+    .from($('.pc__n', pc), { y: 14, opacity: 0, duration: .6 }, .2)
+    .from($('h3', pc), { y: 24, opacity: 0, duration: .8 }, .28)
+    .from($('.pc__copy > p', pc), { y: 18, opacity: 0, duration: .7 }, .4)
+    .from($$('.pc__copy li', pc), { y: 12, opacity: 0, scale: .92, duration: .5, stagger: .05 }, .5)
+    .from($('.pc__copy .btn', pc), { y: 14, opacity: 0, duration: .6 }, .75);
+  return tl;
+}
 
 /* ---------- materials ---------- */
 const noise = (f, a, oct = 3) => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='${f}' numOctaves='${oct}' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${a} 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
@@ -536,8 +566,10 @@ function motion() {
     hx.classList.add('hx--pinned');
     const tw = G.to(tr, { x: () => START * dist(), ease: 'none', scrollTrigger: { trigger: hx, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: .6, invalidateOnRefresh: true, anticipatePin: 1,
       onUpdate: s => { const k = Math.min(n, Math.floor(s.progress * n) + 1); $('#hxCount').textContent = `${pad(k)} / ${pad(n)}`; $('#hxProg').style.transform = `scaleX(${(.14 + s.progress * .86).toFixed(3)})` } } });
-    $$('.pc').forEach(pc => {
-      G.from($$('.pp', pc), { y: 120, rotation: i => (i % 2 ? 12 : -12), opacity: 0, stagger: .05, ease: 'none', scrollTrigger: { trigger: pc, containerAnimation: tw, start: AR ? 'right 100%' : 'left 100%', end: AR ? 'right 60%' : 'left 60%', scrub: .4, horizontal: true } });
+    $$('.pc').forEach((pc, i) => {
+      const tl = panelIn(pc);
+      if (i === 0) ST.create({ trigger: hx, start: 'top 70%', once: true, onEnter: () => tl.play() });
+      else ST.create({ trigger: pc, containerAnimation: tw, start: AR ? 'right 92%' : 'left 92%', horizontal: true, once: true, onEnter: () => tl.play() });
     });
 
     /* manufacturing journey: pinned between the categories and the box story */
@@ -554,7 +586,7 @@ function motion() {
     const ctl = G.timeline({ paused: true });
     CUS_STATES.slice(1).forEach((st, i) => ctl.to(BX, { ...st, duration: .9, ease: 'power2.inOut', onUpdate: boxRender, onStart: () => cusStep(i + 1) }, i * 1.1));
     ST.create({ trigger: '#cusStage', start: 'top 70%', once: true, onEnter: () => ctl.play() });
-    $$('.pc').forEach(pc => G.from($$('.pp', pc), { y: 50, opacity: 0, stagger: .06, duration: .9, ease: 'expo.out', scrollTrigger: { trigger: pc, start: 'top 80%' } }));
+    $$('.pc').forEach(pc => { const tl = panelIn(pc); ST.create({ trigger: pc, start: 'top 78%', once: true, onEnter: () => tl.play() }) });
   });
 
   G.from('.mat__ui', { y: 40, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.mat__ui', start: 'top 92%', end: 'top 60%', scrub: .5 } });

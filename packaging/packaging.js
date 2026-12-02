@@ -289,7 +289,6 @@ function showMat(i) {
       <div class="mat__tex" id="matMain">${list.map((v, k) => `<i class="${k ? '' : 'on'}" style="background:${esc(v.bg)}"></i>`).join('')}
         <span class="tag" id="matTag">${esc(list[0].n)}</span>
         <span class="mat__cnt" dir="ltr" id="matCnt">1 / ${list.length}</span>
-        <button class="mat__arr mat__arr--p" data-d="-1" aria-label="${AR ? 'السابق' : 'Previous'}">‹</button><button class="mat__arr mat__arr--n" data-d="1" aria-label="${AR ? 'التالي' : 'Next'}">›</button>
         <span class="mat__bar"><i id="matBar"></i></span></div>
       <div class="mat__thumbs" role="tablist">${list.map((v, k) => `<button class="mat__th" role="tab" aria-selected="${!k}" data-k="${k}" title="${esc(v.n)}"><i style="background:${esc(v.bg)}"></i><span>${esc(v.n)}</span></button>`).join('')}</div>
     </div>

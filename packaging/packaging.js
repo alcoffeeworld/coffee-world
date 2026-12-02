@@ -126,10 +126,66 @@ buildHero();
 }
 
 /* ---------- three jobs of packaging ---------- */
-$('#rolesGrid').innerHTML = SD.ROLES.map((w, i) => `<a class="role" href="#packaging">
-  <div class="role__vis" aria-hidden="true">${lineup(w.vis)}</div>
-  <div class="role__body"><span class="role__n" dir="ltr">${pad(i + 1)}</span><h3>${esc(t(w.t))}</h3><p>${esc(t(w.d))}</p>
-  <span class="role__go"><span>${esc(t(SD.UI.goCats))}</span><span class="role__arr" aria-hidden="true">→</span></span></div></a>`).join('');
+/* one stage, three scenes: protect, present, serve the use */
+const JOBS = (() => {
+  const nest = (sym, pre, x, y, w, id = '') => { const c = typeof pre === 'string' ? C[pre] : pre; return `<svg ${id ? `id="${id}"` : ''} x="${x}" y="${y}" width="${w}" height="${w * 1.2}" viewBox="0 0 100 120" style="${Object.entries(c).map(([k, v]) => `--${k}:${v}`).join(';')};overflow:visible"><use href="#p-${sym}"/></svg>` };
+  const star = (x, y, r) => `<path class="jb__spark" d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="#ff5722"/>`;
+  const brand = { a: '#3a4450', b: '#4a5763', c: '#2a3139', l: '#ff5722' };
+  $('#jobsList').innerHTML = SD.ROLES.map((w, i) => `<li data-i="${i}" tabindex="0" role="button"><span class="jobs__n" dir="ltr">${pad(i + 1)}</span><div><h3>${esc(t(w.t))}</h3><p>${esc(t(w.d))}</p></div></li>`).join('');
+  $('#jobsStage').innerHTML = `<svg viewBox="0 0 600 470" id="jobsSvg">
+    <defs><radialGradient id="jbStand" cx="50%" cy="30%" r="70%"><stop offset="0" stop-color="#fbf8f2"/><stop offset=".55" stop-color="#efe8dd"/><stop offset="1" stop-color="#d9cdb9"/></radialGradient></defs>
+    <ellipse id="jbStand" cx="300" cy="412" rx="250" ry="30" fill="url(#jbStand)"/>
+    <g id="jb1">
+      <g id="jbRings" fill="none" stroke="#ff5722" stroke-width="2"><circle cx="300" cy="320" r="150" stroke-dasharray="6 8"/><circle cx="300" cy="320" r="196" stroke-opacity=".5" stroke-dasharray="3 10"/></g>
+      <g id="jbDrop">${nest('perfume', 'clearG', 262, 150, 76)}</g>
+      ${nest('mailer', 'kraft', 180, 150, 240, 'jbMailer')}
+      <path id="jbTape" d="M245 247L363 280" stroke="#f1e6cf" stroke-width="15" stroke-linecap="round"/>
+    </g>
+    <g id="jb2" style="opacity:0">
+      ${star(150, 170, 12)}${star(470, 150, 9)}${star(430, 280, 7)}${star(118, 300, 7)}${star(300, 120, 8)}
+      <g id="jbBag">${nest('bag', 'kraftG', 70, 230, 140)}</g>
+      <g id="jbBox">${nest('box', brand, 195, 178, 210)}</g>
+      <g id="jbPerf">${nest('perfume', 'clearG', 420, 290, 96)}</g>
+    </g>
+    <g id="jb3" style="opacity:0">
+      <g id="jbCup">${nest('cup', 'paperG', 92, 250, 112)}<g class="jb__steam" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"><path d="M132 240q-10 -16 0 -32t0 -32"/><path d="M152 236q-10 -16 0 -32t0 -32"/><path d="M172 240q-10 -16 0 -32t0 -32"/></g></g>
+      <g id="jbPouch">${nest('pouch', 'greenG', 222, 170, 170)}<g class="jb__puffs" fill="#ffffff">${[0, 1, 2].map(i => `<circle cx="307" cy="230" r="${5 - i}" style="animation-delay:${i * .5}s"/>`).join('')}</g></g>
+      <g id="jbPump">${nest('pump', 'stoneG', 420, 255, 104)}<circle class="jb__drip" cx="491" cy="280" r="4.5" fill="#ff5722"/></g>
+    </g>
+  </svg>`;
+  const items = $$('#jobsList li');
+  const setActive = i => { items.forEach((li, k) => li.classList.toggle('on', k === i)); $('#jobsStage').dataset.job = i };
+  setActive(0);
+  /* master timeline: three units, one per job */
+  function timeline(G) {
+    const tl = G.timeline({ defaults: { ease: 'power2.out' } });
+    G.set(['#jb2', '#jb3'], { opacity: 0 });
+    /* protect */
+    tl.fromTo('#jbStand', { scaleX: .2, opacity: 0, transformOrigin: '50% 50%' }, { scaleX: 1, opacity: 1, duration: .25 }, 0)
+      .fromTo('#jbMailer', { y: -60, opacity: 0 }, { y: 0, opacity: 1, duration: .25, ease: 'back.out(1.4)' }, .02)
+      .fromTo('#jbDrop', { y: -220, opacity: 0 }, { y: 0, opacity: 1, duration: .3, ease: 'power2.in' }, .15)
+      .to('#jbDrop', { y: 40, opacity: 0, duration: .12, ease: 'power1.in' }, .45)
+      .fromTo('#jbTape', { strokeDasharray: 130, strokeDashoffset: 130 }, { strokeDashoffset: 0, duration: .2 }, .55)
+      .fromTo('#jbRings circle', { scale: .5, opacity: 0, transformOrigin: '300px 320px' }, { scale: 1, opacity: 1, duration: .25, stagger: .06 }, .7)
+    /* present */
+      .to('#jb1', { y: -30, opacity: 0, duration: .18, ease: 'power2.in' }, 1)
+      .to('#jb2', { opacity: 1, duration: .05 }, 1.12)
+      .fromTo('#jbBox', { y: -120, opacity: 0 }, { y: 0, opacity: 1, duration: .3, ease: 'back.out(1.3)' }, 1.12)
+      .fromTo('#jbBag', { x: -140, opacity: 0, rotation: -8, transformOrigin: '50% 100%' }, { x: 0, opacity: 1, rotation: 0, duration: .3 }, 1.25)
+      .fromTo('#jbPerf', { x: 140, opacity: 0 }, { x: 0, opacity: 1, duration: .3 }, 1.32)
+      .fromTo('.jb__spark', { scale: 0, opacity: 0, transformOrigin: '50% 50%', transformBox: 'fill-box' }, { scale: 1, opacity: 1, duration: .2, stagger: .04, ease: 'back.out(2)' }, 1.55)
+    /* serve the use */
+      .to('#jb2', { y: -30, opacity: 0, duration: .18, ease: 'power2.in' }, 2)
+      .to('#jb3', { opacity: 1, duration: .05 }, 2.12)
+      .fromTo('#jbPouch', { y: 90, opacity: 0 }, { y: 0, opacity: 1, duration: .3, ease: 'back.out(1.3)' }, 2.12)
+      .fromTo('#jbCup', { x: -120, opacity: 0 }, { x: 0, opacity: 1, duration: .28 }, 2.24)
+      .fromTo('#jbPump', { x: 120, opacity: 0 }, { x: 0, opacity: 1, duration: .28 }, 2.3)
+      .fromTo(['.jb__steam', '.jb__puffs', '.jb__drip'], { opacity: 0 }, { opacity: 1, duration: .15 }, 2.55)
+      .to({}, { duration: .4 }, 2.6);
+    return tl;
+  }
+  return { timeline, setActive, items };
+})();
 
 /* ordered lineup on a small stand: largest in the middle, smaller toward the sides */
 function lineup(list) {
@@ -529,6 +585,8 @@ function motion() {
   if (!G || !ST || reduce) { /* static fallbacks */
     if (use3D) window.HERO3D.settle();
     document.documentElement.classList.add('no-motion');
+    if (window.gsap) { const jt = JOBS.timeline(window.gsap); jt.progress(.62).pause(); JOBS.setActive(1) }
+    JOBS.items.forEach((li, i) => li.onclick = () => JOBS.setActive(i));
     Object.assign(BX, CUS_STATES.reduce((a, s) => Object.assign(a, s), {})); BX.dims = 0; BX.tag = 0; boxRender(); cusStep(5);
     $('#howFill').style.transform = 'scaleY(1)'; $$('.step').forEach(s => s.classList.add('on'));
     return;
@@ -554,20 +612,15 @@ function motion() {
     $('.hero').addEventListener('pointermove', e => { const dx = e.clientX / innerWidth - .5, dy = e.clientY / innerHeight - .5; qs.forEach(q => { q.x(-dx * 46 * q.d); q.y(-dy * 18 * q.d); q.r(dx * 5 * q.d) }) });
     $('.hero').addEventListener('pointerleave', () => qs.forEach(q => { q.x(0); q.y(0); q.r(0) }));
   }
-  /* three jobs: cards rise in turn, then each stand opens and its packs settle */
-  {
-    const tl = G.timeline({ paused: true, defaults: { ease: 'power3.out' } }), cards = $$('.role');
-    tl.from(cards, { y: 56, opacity: 0, duration: .9, stagger: .12 });
-    cards.forEach((c, i) => {
-      const packs = $$('.lp', c).sort((a, b) => a.dataset.o - b.dataset.o);
-      tl.from($('.lp__stand', c), { scaleX: 0, opacity: 0, duration: .7, ease: 'expo.out' }, .25 + i * .12)
-        .from(packs.map(el => $('.lp__d', el)), { y: -50, opacity: 0, scale: .85, duration: .8, stagger: .08, ease: 'back.out(1.25)' }, .35 + i * .12)
-        .from($$('.role__n, h3, p, .role__go', c), { y: 14, opacity: 0, duration: .6, stagger: .06 }, .45 + i * .12);
-    });
-    ST.create({ trigger: '#rolesGrid', start: 'top 82%', once: true, onEnter: () => tl.play() });
-  }
-
   mm.add('(min-width: 901px)', () => {
+    /* three jobs: pinned, scroll plays the scenes forwards and back */
+    const jtl = JOBS.timeline(G);
+    const jst = ST.create({ trigger: '#jobsPin', start: 'top top', end: () => '+=' + innerHeight * 2.4, pin: true, anticipatePin: 1 });
+    /* the scene starts while the section is still coming up, so the stage is never empty */
+    const jsc = ST.create({ trigger: '#jobsPin', start: 'top 70%', end: () => jst.end, scrub: .6, animation: jtl });
+    /* the list follows the scene itself */
+    jtl.eventCallback('onUpdate', () => { const tm = jtl.time(); JOBS.setActive(tm < 1.08 ? 0 : tm < 2.08 ? 1 : 2) });
+    JOBS.items.forEach((li, i) => li.onclick = () => scrollTo({ top: jsc.start + (jsc.end - jsc.start) * Math.min(1, (i + .75) / jtl.duration()), behavior: 'smooth' }));
     /* categories: horizontal journey pinned to vertical scroll */
     const hx = $('#hx'), tr = $('#hxTrack'), n = SD.PACK.length;
     tr.style.width = 'max-content';
@@ -592,6 +645,13 @@ function motion() {
     return () => { tr.style.width = ''; tr.style.paddingInline = ''; hx.classList.remove('hx--pinned'); G.set(tr, { x: 0 }); if (killMk) killMk() };
   });
   mm.add('(max-width: 900px)', () => {
+    /* phones: the scenes play in a loop while the section is on screen */
+    const jtl = JOBS.timeline(G).pause();
+    const total = jtl.duration(), loop = G.timeline({ repeat: -1, paused: true });
+    [0, 1, 2].forEach(i => loop.add(() => JOBS.setActive(i), i * 4).to(jtl, { time: Math.min(total, i + .98), duration: 2.2, ease: 'none' }, i * 4));
+    loop.add(() => { jtl.time(0) }, 12);
+    ST.create({ trigger: '#jobsStage', start: 'top 85%', end: 'bottom 10%', onToggle: s => s.isActive ? loop.play() : loop.pause() });
+    JOBS.items.forEach((li, i) => li.onclick = () => loop.seek(i * 4 + .01));
     /* phones: lighter motion, the box story plays once when it comes into view */
     const ctl = G.timeline({ paused: true });
     CUS_STATES.slice(1).forEach((st, i) => ctl.to(BX, { ...st, duration: .9, ease: 'power2.inOut', onUpdate: boxRender, onStart: () => cusStep(i + 1) }, i * 1.1));

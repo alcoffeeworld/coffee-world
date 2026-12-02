@@ -69,6 +69,33 @@ const P = (name, preset = 'white', cls = '') => {
 /* absolutely placed composition: [symbol, preset, inline-start %, top %, width %, rotation] */
 const comp = (list, cls) => list.map(([s, p, x, y, w, r = 0], i) => `<div class="${cls}" style="inset-inline-start:${x}%;top:${y}%;width:${w}%;--r:${r}deg;transform:rotate(${r}deg);--i:${i}">${P(s, p)}</div>`).join('');
 
+/* ---------- chips: a small pack icon beside each item name ---------- */
+const CHIP_ICONS = [
+  [/برجر|burger/i, 'burger', 'whiteG'], [/بطاطا|fr(y|ies)/i, 'fries', 'kraftG'], [/بيتزا|pizza/i, 'pizza', 'whiteG'],
+  [/صلص|sauce/i, 'sauce', 'whiteS'], [/بارد|cold/i, 'drink', 'paperG'], [/حوامل|carrier/i, 'tray', 'pulp'],
+  [/كوب|أكواب|cup/i, 'cup', 'paperG'], [/البن|القهوة|صمام|valve|coffee|محكم|seal/i, 'pouch', 'greenG'],
+  [/شحن|بريد|mailer|shipping|كرتون|carton/i, 'mailer', 'kraft'], [/أشرط|شريط|tape/i, 'tape', 'kraft'], [/لفائف|roll|wrap/i, 'roll', 'film'],
+  [/أكياس|كيس|bag|sack/i, 'bag', 'kraftG'], [/صناديق|صندوق|هدايا|هدية|box|gift|مجوهرات|jewel/i, 'box', 'beigeG'],
+  [/علب|عبوات|وجبات|طعام|meal|food|container|pastry|حلويات|مخبوزات|تمور|شوكولاتة/i, 'foodbox', 'kraft']
+];
+const TAG_ICON = '<svg viewBox="0 0 24 24" class="ci__line" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8L3 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="8" r="1.6" fill="currentColor"/></svg>';
+const SPARK_ICON = '<svg viewBox="0 0 24 24" class="ci__line" aria-hidden="true"><path d="M12 3c.6 4.6 3.4 8.4 9 9-5.6.6-8.4 4.4-9 9-.6-4.6-3.4-8.4-9-9 5.6-.6 8.4-4.4 9-9Z" fill="currentColor"/></svg>';
+function chipIcon(text) {
+  if (/ملصق|label|بطاق|card|حشو|insert|ورق|paper|tissue/i.test(text) && !/أكياس|كوب|أكواب|cup|bag/i.test(text)) return TAG_ICON;
+  const hit = CHIP_ICONS.find(([re]) => re.test(text));
+  return hit ? P(hit[1], hit[2], 'ci__pk') : SPARK_ICON;
+}
+function decorateChips(rootEl) {
+  $$('.chips li:not([data-ck]), .pc ul li:not([data-ck])', rootEl).forEach(li => {
+    const txt = li.textContent.trim();
+    li.dataset.ck = '1';
+    li.style.setProperty('--i', [...li.parentNode.children].indexOf(li));
+    li.innerHTML = `<span class="ci" aria-hidden="true">${chipIcon(txt)}</span><span class="ct">${esc(txt)}</span>`;
+  });
+}
+new MutationObserver(ms => { if (ms.some(m => m.addedNodes.length)) decorateChips(document) }).observe(document.body, { childList: true, subtree: true });
+addEventListener('DOMContentLoaded', () => decorateChips(document));
+
 /* ---------- static texts, brand, language switch ---------- */
 if (!AR) {
   $$('[data-t]').forEach(el => { const v = SD.EN[el.dataset.t]; if (v) el.textContent = v; });
@@ -334,6 +361,7 @@ if (window.MAKING) window.MAKING.build();
 
 /* ---------- customisation: an isometric box that gains identity step by step ---------- */
 if (window.SECTORS) window.SECTORS.build();
+decorateChips(document);
 $('#cusTrio').innerHTML = SD.TRIO.map(x => `<div class="duo rv"><div class="duo__vis" aria-hidden="true">${P(x.s, x.a)}<span class="duo__arrow">→</span>${P(x.s, x.b)}</div><h3>${esc(t(x.t))}</h3><p>${esc(t(x.d))}</p><span class="vh">${esc(t(SD.UI.before))} / ${esc(t(SD.UI.after))}</span></div>`).join('');
 
 /* ---------- printing & finishing: one box lid, restyled per finish ---------- */

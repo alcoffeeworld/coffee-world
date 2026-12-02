@@ -70,20 +70,36 @@ const P = (name, preset = 'white', cls = '') => {
 const comp = (list, cls) => list.map(([s, p, x, y, w, r = 0], i) => `<div class="${cls}" style="inset-inline-start:${x}%;top:${y}%;width:${w}%;--r:${r}deg;transform:rotate(${r}deg);--i:${i}">${P(s, p)}</div>`).join('');
 
 /* ---------- chips: a small pack icon beside each item name ---------- */
+/* thin line icons, one per kind of pack */
+const LI = {
+  cup: '<path d="M6 4.5h12V7H6Z"/><path d="M7 7h10l-1.2 13H8.2Z"/><path d="M7.6 11.5h8.8"/>',
+  drink: '<path d="M14.5 2 13 7"/><path d="M6 6.5h12V8H6Z"/><path d="M7 8h10l-1.2 12H8.2Z"/>',
+  foodbox: '<path d="M4 10h16l-1.6 9H5.6Z"/><path d="M6 10l2-4h8l2 4"/>',
+  bag: '<path d="M5 8h14l-1 12H6Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  burger: '<path d="M4 14h16l-1.5 5h-13Z"/><path d="M4 14a8 8 0 0 1 16 0"/><path d="M3.5 14h17"/>',
+  fries: '<path d="M7 10l1.5 10h7L17 10Z"/><path d="M9.5 10V4.5M12 10V3M14.5 10V5"/>',
+  sauce: '<path d="M5.5 11h13l-1.5 7.5h-10Z"/><path d="M4 9h16v2H4Z"/>',
+  pizza: '<path d="M3 11h18v7H3Z"/><path d="M3 11l3-4h12l3 4"/>',
+  pouch: '<path d="M7 4h10l1 16H6Z"/><circle cx="12" cy="8" r="1.2"/><path d="M9.5 13h5"/>',
+  mailer: '<path d="M3 8l9-4 9 4-9 4Z"/><path d="M3 8v8l9 4 9-4V8"/><path d="M12 12v8"/>',
+  box: '<path d="M4 9h16v11H4Z"/><path d="M3 6h18v3H3Z"/><path d="M12 6v14"/><path d="M12 6c-2-3-5-2-4 0M12 6c2-3 5-2 4 0"/>',
+  tape: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
+  roll: '<ellipse cx="12" cy="6.5" rx="7" ry="2.5"/><path d="M5 6.5v11c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-11"/>',
+  tray: '<path d="M3 16h18l-2 3H5Z"/><path d="M6 16v-5h3v5M10.5 16V10h3v6M15 16v-4h3v4"/>',
+  tag: '<path d="M3 12V4h8l10 10-8 8Z"/><circle cx="7.5" cy="8" r="1.4"/>',
+  spark: '<path d="M12 4c.5 3.8 2.8 6.6 7 7-4.2.5-6.5 3.2-7 7-.5-3.8-2.8-6.5-7-7 4.2-.4 6.5-3.2 7-7Z"/>'
+};
 const CHIP_ICONS = [
-  [/برجر|burger/i, 'burger', 'whiteG'], [/بطاطا|fr(y|ies)/i, 'fries', 'kraftG'], [/بيتزا|pizza/i, 'pizza', 'whiteG'],
-  [/صلص|sauce/i, 'sauce', 'whiteS'], [/بارد|cold/i, 'drink', 'paperG'], [/حوامل|carrier/i, 'tray', 'pulp'],
-  [/كوب|أكواب|cup/i, 'cup', 'paperG'], [/البن|القهوة|صمام|valve|coffee|محكم|seal/i, 'pouch', 'greenG'],
-  [/شحن|بريد|mailer|shipping|كرتون|carton/i, 'mailer', 'kraft'], [/أشرط|شريط|tape/i, 'tape', 'kraft'], [/لفائف|roll|wrap/i, 'roll', 'film'],
-  [/أكياس|كيس|bag|sack/i, 'bag', 'kraftG'], [/صناديق|صندوق|هدايا|هدية|box|gift|مجوهرات|jewel/i, 'box', 'beigeG'],
-  [/علب|عبوات|وجبات|طعام|meal|food|container|pastry|حلويات|مخبوزات|تمور|شوكولاتة/i, 'foodbox', 'kraft']
+  [/برجر|burger/i, 'burger'], [/بطاطا|fr(y|ies)/i, 'fries'], [/بيتزا|pizza/i, 'pizza'], [/صلص|sauce/i, 'sauce'],
+  [/بارد|cold/i, 'drink'], [/حوامل|carrier/i, 'tray'], [/كوب|أكواب|cup/i, 'cup'], [/البن|القهوة|صمام|valve|coffee|محكم|seal|واقفة|pouch/i, 'pouch'],
+  [/شحن|بريد|mailer|shipping|كرتون|carton/i, 'mailer'], [/أشرط|شريط|tape/i, 'tape'], [/لفائف|roll|wrap/i, 'roll'],
+  [/أكياس|كيس|bag|sack/i, 'bag'], [/صناديق|صندوق|هدايا|هدية|box|gift|مجوهرات|jewel/i, 'box'],
+  [/علب|عبوات|وجبات|طعام|meal|food|container|pastry|حلويات|مخبوزات|تمور|شوكولاتة/i, 'foodbox'],
+  [/ملصق|label|بطاق|card|حشو|insert|ورق|paper|tissue|أغطية|lid/i, 'tag']
 ];
-const TAG_ICON = '<svg viewBox="0 0 24 24" class="ci__line" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8L3 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="8" r="1.6" fill="currentColor"/></svg>';
-const SPARK_ICON = '<svg viewBox="0 0 24 24" class="ci__line" aria-hidden="true"><path d="M12 3c.6 4.6 3.4 8.4 9 9-5.6.6-8.4 4.4-9 9-.6-4.6-3.4-8.4-9-9 5.6-.6 8.4-4.4 9-9Z" fill="currentColor"/></svg>';
 function chipIcon(text) {
-  if (/ملصق|label|بطاق|card|حشو|insert|ورق|paper|tissue/i.test(text) && !/أكياس|كوب|أكواب|cup|bag/i.test(text)) return TAG_ICON;
   const hit = CHIP_ICONS.find(([re]) => re.test(text));
-  return hit ? P(hit[1], hit[2], 'ci__pk') : SPARK_ICON;
+  return `<svg viewBox="0 0 24 24" class="ci__line" aria-hidden="true">${LI[hit ? hit[1] : 'spark']}</svg>`;
 }
 function decorateChips(rootEl) {
   $$('.chips li:not([data-ck]), .pc ul li:not([data-ck])', rootEl).forEach(li => {

@@ -269,16 +269,6 @@ window.SD = (function () {
       { tool: 'glue', t: ['اللصق', 'Gluing'], d: ['تُلصق نقاط الاتصال ليُغلق البوكس.', 'The joint is glued so the box holds together.'] },
       { tool: 'out', t: ['التجميع', 'Assembled'], d: ['يظهر البوكس بشكله النهائي، جاهزًا للرص والشحن.', 'The box takes its final shape, ready to stack and ship.'] }
     ] },
-    { id: 'rigid', t: ['البوكسات الفاخرة', 'Luxury rigid boxes'], stages: [
-      { tool: 'cut', t: ['قص الكرتون الصلب', 'Cutting the board'], d: ['تُقص ألواح الكرتون الصلب إلى قاعدة وجوانب وغطاء.', 'Rigid board is cut into base, walls and lid.'] },
-      { tool: 'form', t: ['تشكيل القاعدة والجوانب', 'Forming base and walls'], d: ['تُرفع الجوانب حول القاعدة لتتشكل العلبة.', 'The walls are raised around the base to form the tray.'] },
-      { tool: 'tape', t: ['تثبيت الزوايا', 'Fixing the corners'], d: ['تُثبّت الزوايا بشرائط لتحافظ العلبة على شكلها.', 'Corners are taped so the tray keeps its shape.'] },
-      { tool: 'wrap', t: ['التغليف بالورق الخارجي', 'Wrapping'], d: ['تُغطّى العلبة بورق خارجي يمنحها ملمسها ولونها.', 'The tray is covered with outer paper that gives it its feel and colour.'] },
-      { tool: 'rollers', t: ['الألوان والطباعة', 'Colour and print'], d: ['يحمل الورق الخارجي ألوان العلامة وطباعتها.', 'The outer paper carries the brand colours and print.'] },
-      { tool: 'foil', t: ['الشعار المعدني أو البارز', 'Foil or embossed logo'], d: ['يُضاف الشعار برقائق معدنية أو طباعة بارزة.', 'The logo is added with foil or embossing.'] },
-      { tool: 'press', t: ['الغطاء والمغناطيس', 'Lid and magnets'], d: ['يُركّب الغطاء، ويُضاف المغناطيس عند الحاجة.', 'The lid is fitted, with magnets where needed.'] },
-      { tool: 'out', t: ['الحشوة الداخلية', 'Inner insert'], d: ['تُضاف حشوة داخلية تثبّت المنتج في مكانه.', 'An inner insert holds the product in place.'] }
-    ] },
     { id: 'bag', t: ['الأكياس الورقية', 'Paper bags'], stages: [
       { tool: 'none', t: ['لفافة الورق', 'Paper reel'], d: ['تدور اللفافة ويبدأ الورق بالانفراد على الخط.', 'The reel turns and the paper starts to unwind onto the line.'] },
       { tool: 'rollers', t: ['الطباعة', 'Printing'], d: ['يظهر التصميم على سطح الورق.', 'The design appears on the paper.'] },

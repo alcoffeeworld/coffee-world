@@ -614,3 +614,29 @@ html[dir=ltr] .jobs__list li.on h3{--dir:-1}
   .jobs__grid{grid-template-columns:1fr}
   .jobs__stage{order:2}
 }
+
+/* materials gallery: main image with variants below */
+.mat__gal{display:grid;gap:12px}
+.mat__tex>i{transition:opacity .7s ease,transform 1.2s cubic-bezier(.22,1,.36,1);opacity:0;transform:scale(1.06)}
+.mat__tex>i.on{opacity:1;transform:none}
+.mat__cnt{position:absolute;top:14px;inset-inline-end:16px;font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:99px;background:#303841cc;color:#fff;font-feature-settings:"tnum"}
+.mat__arr{position:absolute;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;border:0;background:#ffffffe6;color:var(--green);font-size:1.5rem;line-height:1;display:grid;place-items:center;opacity:0;transition:opacity .3s,transform .3s;box-shadow:0 8px 18px -8px #30384166}
+.mat__arr--p{left:12px}.mat__arr--n{right:12px}
+html[dir=rtl] .mat__arr--p{left:auto;right:12px}html[dir=rtl] .mat__arr--n{right:auto;left:12px}
+html[dir=rtl] .mat__arr{transform:scaleX(-1)}
+.mat__tex:hover .mat__arr,.mat__arr:focus-visible{opacity:1}
+.mat__bar{position:absolute;inset-inline:18px;bottom:10px;height:2px;border-radius:2px;background:#ffffff66;overflow:hidden}
+.mat__bar i{position:absolute;inset:0;background:var(--accent);transform-origin:left;animation:matBar 3.2s linear forwards}
+html[dir=rtl] .mat__bar i{transform-origin:right}
+.mat__tex.held .mat__bar i{animation-play-state:paused}
+@keyframes matBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.mat__tex .tag{bottom:22px}
+.mat__thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.mat__th{border:0;background:none;padding:0;display:grid;gap:5px;cursor:pointer;text-align:center}
+.mat__th i{display:block;aspect-ratio:1;border-radius:14px;box-shadow:inset 0 0 0 1px #0000000f;outline:2px solid transparent;outline-offset:2px;transition:outline-color .3s,transform .3s}
+.mat__th:hover i{transform:translateY(-2px)}
+.mat__th[aria-selected=true] i{outline-color:var(--accent)}
+.mat__th span{font-size:.7rem;color:var(--muted);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mat__th[aria-selected=true] span{color:var(--accent);font-weight:600}
+@media (hover:none){.mat__arr{opacity:1}}
+@media (max-width:900px){.mat__tex{aspect-ratio:16/11}}

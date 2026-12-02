@@ -240,13 +240,76 @@ const TEX = {
   fabric: `${noise('.55', '.12', 2)},repeating-linear-gradient(0deg,#00000010 0 1.5px,transparent 1.5px 4px),repeating-linear-gradient(90deg,#00000009 0 1.5px,transparent 1.5px 4px),linear-gradient(#f6f3ec,#ece7dd)`
 };
 $('#matList').innerHTML = SD.MAT.map((m, i) => `<button class="mat__tab" role="tab" id="mt-${m.id}" aria-controls="matView" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-i="${i}"><span class="mat__sw" style="background:${esc(TEX[m.id])}"></span>${esc(t(m.t))}</button>`).join('');
+/* variants per material: [ar, en, background] — the gallery shows the base texture first */
+const stripes = (a, b, w1, w2, ang = 90) => `repeating-linear-gradient(${ang}deg,${a} 0 ${w1}px,${b} ${w1}px ${w2}px)`;
+const VAR = {
+  paper: [
+    ['ورق مطلي لامع', 'Coated gloss', `linear-gradient(120deg,transparent 35%,#ffffffcc 48%,transparent 60%),linear-gradient(135deg,#fbfaf7,#eceae4)`],
+    ['ورق مطلي مطفأ', 'Coated matte', `${noise('.9', '.05')},linear-gradient(135deg,#f4f2ed,#e6e2da)`],
+    ['ورق غير مطلي', 'Uncoated', `${noise('.7', '.14')},linear-gradient(135deg,#f3eee3,#e4dccd)`],
+    ['ورق بملمس', 'Textured paper', `${stripes('#00000008', 'transparent', 1, 3, 0)},${stripes('#00000008', 'transparent', 1, 3, 90)},${noise('.6', '.08')},linear-gradient(#f2ede4,#e3dccf)`]
+  ],
+  board: [
+    ['مموج مفرد', 'Single-wall corrugated', `${noise('.6', '.1')},${stripes('#c39d6c', '#b08656', 9, 11)}`],
+    ['مموج مزدوج', 'Double-wall corrugated', `linear-gradient(#0000 47%,#9a7448 47% 53%,#0000 53%),${stripes('#c7a273', '#ad8455', 6, 8)}`],
+    ['كرتون أبيض', 'White boxboard', `${noise('.8', '.06')},linear-gradient(135deg,#fbfaf6,#e9e6df)`],
+    ['كرتون رمادي صلب', 'Grey rigid board', `${noise('.5', '.18', 4)},linear-gradient(135deg,#a9a59e,#8c8880)`]
+  ],
+  kraft: [
+    ['كرافت بني طبيعي', 'Natural brown kraft', `${noise('.02 .9', '.2', 2)},${noise('.7', '.12')},linear-gradient(135deg,#c49d6b,#b08756)`],
+    ['كرافت أبيض', 'White kraft', `${noise('.02 .9', '.1', 2)},${noise('.7', '.08')},linear-gradient(135deg,#f3eee4,#e3dacb)`],
+    ['كرافت مضلّع', 'Ribbed kraft', `${stripes('#ffffff1f', '#0000001a', 2, 5, 90)},${noise('.7', '.1')},linear-gradient(135deg,#c09868,#a98055)`],
+    ['كرافت مطبوع', 'Printed kraft', `radial-gradient(circle at 25% 30%,#303841 0 9%,transparent 9.5%),radial-gradient(circle at 70% 65%,#ff5722 0 7%,transparent 7.5%),${noise('.7', '.12')},linear-gradient(135deg,#c49d6b,#b08756)`]
+  ],
+  plastic: [
+    ['شفاف', 'Clear', `linear-gradient(115deg,transparent 30%,#ffffffd9 42%,transparent 52%),linear-gradient(135deg,#e8f1f1,#cfe0e0 60%,#eef5f5)`],
+    ['أبيض معتم', 'Opaque white', `radial-gradient(60% 50% at 30% 25%,#fff,transparent 70%),linear-gradient(135deg,#f6f6f4,#dcdcd8)`],
+    ['مصنفر', 'Frosted', `${noise('.95', '.07')},radial-gradient(70% 70% at 40% 30%,#f5f8f8,#d6dedf)`],
+    ['ملوّن', 'Coloured', `radial-gradient(60% 50% at 30% 25%,#ffffff66,transparent 70%),linear-gradient(135deg,#76abae,#4f8487)`]
+  ],
+  fibre: [
+    ['مقولب ناعم', 'Smooth moulded', `${noise('.5', '.1', 3)},linear-gradient(135deg,#e7dcc8,#d6c8ae)`],
+    ['مقولب خشن', 'Rough moulded', `${noise('.12', '.24', 4)},${noise('.9', '.12')},linear-gradient(135deg,#ddd0b7,#c8b897)`],
+    ['لون طبيعي', 'Natural tone', `${noise('.2', '.18', 4)},linear-gradient(135deg,#d2c09c,#bca883)`],
+    ['مبيّض', 'Bleached', `${noise('.25', '.12', 4)},linear-gradient(135deg,#f6f3ec,#e6e0d4)`]
+  ],
+  composite: [
+    ['فيلم مطفأ متعدد الطبقات', 'Matte multi-layer film', `${noise('.9', '.06')},linear-gradient(135deg,#3a4450,#2a3139)`],
+    ['فيلم لامع متعدد الطبقات', 'Gloss multi-layer film', `linear-gradient(120deg,transparent 35%,#ffffff40 47%,transparent 58%),linear-gradient(135deg,#3a4450,#2a3139)`],
+    ['كرافت مع بطانة داخلية', 'Kraft with inner lining', `linear-gradient(90deg,#0000 62%,#d6dadb 62%),${noise('.7', '.12')},linear-gradient(135deg,#c49d6b,#b08756)`],
+    ['فيلم معدني', 'Metallised film', `linear-gradient(110deg,#b9bec1,#eef0f1 30%,#a7adb1 50%,#e4e7e9 70%,#b3b8bb)`]
+  ]
+};
+let matTimer = 0, matHold = false;
 function showMat(i) {
-  const m = SD.MAT[i];
+  const m = SD.MAT[i], list = [[t(m.t), t(m.t), TEX[m.id]], ...(VAR[m.id] || [])].map(v => ({ n: AR ? v[0] : v[1], bg: v[2] }));
   $$('.mat__tab').forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1 });
   $('#matView').setAttribute('aria-labelledby', 'mt-' + m.id);
-  $('#matView').innerHTML = `<div class="mat__tex mat__anim"><i style="background:${esc(TEX[m.id])}"></i><span class="tag">${esc(t(m.t))}</span></div>
+  $('#matView').innerHTML = `<div class="mat__gal mat__anim">
+      <div class="mat__tex" id="matMain">${list.map((v, k) => `<i class="${k ? '' : 'on'}" style="background:${esc(v.bg)}"></i>`).join('')}
+        <span class="tag" id="matTag">${esc(list[0].n)}</span>
+        <span class="mat__cnt" dir="ltr" id="matCnt">1 / ${list.length}</span>
+        <button class="mat__arr mat__arr--p" data-d="-1" aria-label="${AR ? 'السابق' : 'Previous'}">‹</button><button class="mat__arr mat__arr--n" data-d="1" aria-label="${AR ? 'التالي' : 'Next'}">›</button>
+        <span class="mat__bar"><i id="matBar"></i></span></div>
+      <div class="mat__thumbs" role="tablist">${list.map((v, k) => `<button class="mat__th" role="tab" aria-selected="${!k}" data-k="${k}" title="${esc(v.n)}"><i style="background:${esc(v.bg)}"></i><span>${esc(v.n)}</span></button>`).join('')}</div>
+    </div>
     <div class="mat__info mat__anim" style="animation-delay:.08s"><h3>${esc(t(m.t))}</h3><p>${esc(t(m.d))}</p><ul class="mat__props">${m.p.map(x => `<li>${esc(t(x))}</li>`).join('')}</ul>
     <p class="eyebrow" style="margin-top:26px">${esc(t(SD.UI.madeFrom))}</p><div class="mat__uses">${m.u.map(([s, p, l]) => `<div class="mat__use">${P(s, p)}<span>${esc(t(l))}</span></div>`).join('')}</div></div>`;
+  let cur = 0;
+  const go = k => {
+    cur = (k + list.length) % list.length;
+    $$('#matMain > i').forEach((el, j) => el.classList.toggle('on', j === cur));
+    $$('.mat__th').forEach((b, j) => b.setAttribute('aria-selected', j === cur));
+    $('#matTag').textContent = list[cur].n; $('#matCnt').textContent = `${cur + 1} / ${list.length}`;
+    const bar = $('#matBar'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
+  };
+  const stop = () => { matHold = true; $('#matMain').classList.add('held') };
+  $('.mat__thumbs').addEventListener('click', e => { const b = e.target.closest('.mat__th'); if (b) { stop(); go(+b.dataset.k) } });
+  $('#matMain').addEventListener('click', e => { const b = e.target.closest('.mat__arr'); if (b) { stop(); go(cur + +b.dataset.d) } });
+  $('.mat__gal').addEventListener('mouseenter', () => $('#matMain').classList.add('held'));
+  $('.mat__gal').addEventListener('mouseleave', () => { if (!matHold) $('#matMain').classList.remove('held') });
+  clearInterval(matTimer); matHold = false;
+  if (!reduce) matTimer = setInterval(() => { const g = $('.mat__gal'); if (!g || matHold || $('#matMain').classList.contains('held') || document.hidden) return; const r = g.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) go(cur + 1) }, 3200);
 }
 showMat(0);
 /* arrow-key tabs, shared by materials, finishes and sectors */

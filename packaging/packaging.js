@@ -126,10 +126,10 @@ buildHero();
 }
 
 /* ---------- three jobs of packaging ---------- */
-$('#rolesGrid').innerHTML = SD.ROLES.map(w => `<a class="world" href="#packaging" style="background:${w.bg}">
-  <div class="world__set" aria-hidden="true">${w.vis.map(([s, p, x, y, wd, r, mv]) => { const [dx, dy, dr] = mv.split(','); return `<div class="wp" style="inset-inline-start:${x}%;top:${y}%;width:${wd}%;transform:rotate(${r}deg);--dx:${dx};--dy:${dy};--dr:${dr}">${P(s, p, 'pr--fl')}</div>` }).join('')}</div>
-  <h3>${esc(t(w.t))}</h3><p>${esc(t(w.d))}</p>
-  <span class="world__go">${esc(t(SD.UI.goCats))} <span class="arrow">→</span></span></a>`).join('');
+$('#rolesGrid').innerHTML = SD.ROLES.map((w, i) => `<a class="role" href="#packaging">
+  <div class="role__vis" aria-hidden="true">${lineup(w.vis)}</div>
+  <div class="role__body"><span class="role__n" dir="ltr">${pad(i + 1)}</span><h3>${esc(t(w.t))}</h3><p>${esc(t(w.d))}</p>
+  <span class="role__go"><span>${esc(t(SD.UI.goCats))}</span><span class="role__arr" aria-hidden="true">→</span></span></div></a>`).join('');
 
 /* ordered lineup on a small stand: largest in the middle, smaller toward the sides */
 function lineup(list) {
@@ -554,8 +554,18 @@ function motion() {
     $('.hero').addEventListener('pointermove', e => { const dx = e.clientX / innerWidth - .5, dy = e.clientY / innerHeight - .5; qs.forEach(q => { q.x(-dx * 46 * q.d); q.y(-dy * 18 * q.d); q.r(dx * 5 * q.d) }) });
     $('.hero').addEventListener('pointerleave', () => qs.forEach(q => { q.x(0); q.y(0); q.r(0) }));
   }
-  G.from('.world', { y: 80, opacity: 0, stagger: .12, ease: 'none', scrollTrigger: { trigger: '#rolesGrid', start: 'top 95%', end: 'top 55%', scrub: .5 } });
-  G.from('.world .wp', { y: -60, opacity: 0, stagger: .04, ease: 'none', scrollTrigger: { trigger: '#rolesGrid', start: 'top 85%', end: 'top 35%', scrub: .5 } });
+  /* three jobs: cards rise in turn, then each stand opens and its packs settle */
+  {
+    const tl = G.timeline({ paused: true, defaults: { ease: 'power3.out' } }), cards = $$('.role');
+    tl.from(cards, { y: 56, opacity: 0, duration: .9, stagger: .12 });
+    cards.forEach((c, i) => {
+      const packs = $$('.lp', c).sort((a, b) => a.dataset.o - b.dataset.o);
+      tl.from($('.lp__stand', c), { scaleX: 0, opacity: 0, duration: .7, ease: 'expo.out' }, .25 + i * .12)
+        .from(packs.map(el => $('.lp__d', el)), { y: -50, opacity: 0, scale: .85, duration: .8, stagger: .08, ease: 'back.out(1.25)' }, .35 + i * .12)
+        .from($$('.role__n, h3, p, .role__go', c), { y: 14, opacity: 0, duration: .6, stagger: .06 }, .45 + i * .12);
+    });
+    ST.create({ trigger: '#rolesGrid', start: 'top 82%', once: true, onEnter: () => tl.play() });
+  }
 
   mm.add('(min-width: 901px)', () => {
     /* categories: horizontal journey pinned to vertical scroll */

@@ -559,3 +559,25 @@ html[dir=rtl] select.inp{padding-left:40px}
 .hp .pr{transition:filter .7s cubic-bezier(.22,1,.36,1)}
 .hp.up .pr{filter:drop-shadow(0 30px 22px rgba(48,56,65,.2))}
 @media (prefers-reduced-motion:reduce){.hp.up .hp__h{transform:none}}
+
+/* three jobs: modern cards */
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.8vw,24px);align-items:stretch}
+.role{display:flex;flex-direction:column;border-radius:28px;background:#eef5f5;padding:10px;text-decoration:none;color:inherit;box-shadow:inset 0 1px 0 #fff,0 22px 44px -34px #30384170;transition:transform .55s cubic-bezier(.22,1,.36,1),box-shadow .55s cubic-bezier(.22,1,.36,1)}
+.role:hover,.role:focus-visible{transform:translateY(-6px);box-shadow:inset 0 1px 0 #fff,0 34px 56px -32px #30384188}
+.role__vis{position:relative;height:clamp(210px,19vw,260px);border-radius:20px;background:radial-gradient(90% 80% at 50% 25%,#8fbcbf,var(--sky2) 70%);overflow:hidden}
+.role__vis .lp__stand{bottom:16%}
+.role__vis .lp{bottom:20%}
+.role__body{display:grid;gap:8px;align-content:start;flex:1;padding:20px 14px 8px}
+.role__n{justify-self:start;font-size:.78rem;font-weight:600;color:var(--accent);border:1px solid #ff57224d;border-radius:99px;padding:2px 10px;font-feature-settings:"tnum"}
+.role h3{font-size:clamp(1.45rem,1.1rem + 1vw,2rem);color:var(--accent)}
+.role p{color:var(--muted);font-size:.98rem}
+.role__go{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;margin-top:12px;border-top:1px solid var(--line);color:var(--char);font-weight:500;font-size:.95rem}
+.role__arr{width:38px;height:38px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;flex:none;transition:background .4s,transform .5s cubic-bezier(.22,1,.36,1)}
+html[dir=rtl] .role__arr{transform:scaleX(-1)}
+.role:hover .role__arr{background:var(--accent);transform:translateX(4px)}
+html[dir=rtl] .role:hover .role__arr{transform:scaleX(-1) translateX(4px)}
+.role:hover .lp__h{transform:translateY(-10px)}
+.role:hover .lp:nth-child(3) .lp__h{transition-delay:.04s}
+.role:hover .lp:nth-child(4) .lp__h{transition-delay:.08s}
+@media (max-width:900px){.roles{grid-template-columns:1fr}.role__vis{height:220px}}
+.role__vis .lp__stand{width:84%!important}

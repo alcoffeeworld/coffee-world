@@ -288,15 +288,6 @@ window.SD = (function () {
       { tool: 'press', t: ['المقابض', 'Handles'], d: ['تُثبّت المقابض على جانبي الكيس.', 'Handles are fixed to both sides of the bag.'] },
       { tool: 'out', t: ['المنتج النهائي', 'Finished bag'], d: ['يخرج الكيس بهويته التجارية.', 'The bag comes out carrying its brand.'] }
     ] },
-    { id: 'flex', t: ['التغليف المرن', 'Flexible packaging'], stages: [
-      { tool: 'none', t: ['طبقات الأفلام', 'Film layers'], d: ['طبقات منفصلة يُختار كل منها لدوره في حماية المنتج.', 'Separate layers, each chosen for its role in protecting the product.'] },
-      { tool: 'rollers', t: ['الطباعة', 'Printing'], d: ['يُطبع التصميم على الطبقة الخارجية.', 'The design is printed on the outer layer.'] },
-      { tool: 'lam', t: ['التصفيح', 'Lamination'], d: ['تقترب الطبقات من بعضها لتصبح مادة تغليف واحدة.', 'The layers come together into a single packaging material.'] },
-      { tool: 'cut', t: ['القص', 'Slitting and cutting'], d: ['تُقص المادة إلى أحجام الأكياس المطلوبة.', 'The material is cut to the required pouch sizes.'] },
-      { tool: 'seal', t: ['اللحام والتشكيل', 'Sealing and forming'], d: ['تُلحم الأطراف بالحرارة ليتشكل الكيس.', 'The edges are heat-sealed to form the pouch.'] },
-      { tool: 'zip', t: ['السحاب والصمام', 'Zipper and valve'], d: ['يُضاف السحاب وصمام التفريغ عند الحاجة، كما في أكياس القهوة.', 'A zipper and degassing valve are added where needed, as on coffee bags.'] },
-      { tool: 'out', t: ['الكيس النهائي', 'Finished pouch'], d: ['يخرج الكيس جاهزًا للتعبئة.', 'The pouch comes out ready to be filled.'] }
-    ] },
     { id: 'print', t: ['الطباعة والتخصيص', 'Printing & customisation'], stages: [
       { tool: 'none', t: ['المنتج الخام', 'The plain pack'], d: ['العبوة بخامتها الأساسية، دون هوية.', 'The pack in its base material, with no identity.'] },
       { tool: 'rollers', t: ['الطباعة بالألوان', 'Colour printing'], d: ['تُطبع ألوان العلامة على السطح.', 'The brand colours are printed on the surface.'] },

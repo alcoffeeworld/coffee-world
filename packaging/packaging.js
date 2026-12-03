@@ -302,15 +302,16 @@ $('#hxTrack').addEventListener('pointerout', e => { const h = e.target.closest('
 function panelIn(pc) {
   const G = window.gsap, tl = G.timeline({ paused: true, defaults: { ease: 'power3.out' } });
   const packs = $$('.lp', pc).sort((a, b) => a.dataset.o - b.dataset.o);
-  tl.from($('.pc__glow', pc), { opacity: 0, duration: 1.6, ease: 'sine.out' }, 0)
-    .from($$('.am', pc), { opacity: 0, y: 20, scale: .6, duration: 1.2, stagger: .12, ease: 'power2.out' }, .5)
-    .from($('.lp__stand', pc), { scaleX: 0, opacity: 0, duration: .8, ease: 'expo.out' }, .05)
-    .from(packs.map(el => $('.lp__d', el)), { y: -70, opacity: 0, scale: .85, duration: .9, stagger: .09, ease: 'back.out(1.25)' }, .15)
-    .from($('.pc__n', pc), { y: 14, opacity: 0, duration: .6 }, .2)
-    .from($('h3', pc), { y: 24, opacity: 0, duration: .8 }, .28)
-    .from($('.pc__copy > p', pc), { y: 18, opacity: 0, duration: .7 }, .4)
-    .from($$('.pc__copy li', pc), { y: 12, opacity: 0, scale: .92, duration: .5, stagger: .05 }, .5)
-    .from($('.pc__copy .btn', pc), { y: 14, opacity: 0, duration: .6 }, .75);
+  /* the words arrive first, the scene settles around them */
+  tl.from($('.pc__n', pc), { y: 12, opacity: 0, duration: .45 }, 0)
+    .from($('h3', pc), { y: 18, opacity: 0, duration: .55 }, .04)
+    .from($('.pc__copy > p', pc), { y: 14, opacity: 0, duration: .5 }, .12)
+    .from($$('.pc__copy li', pc), { y: 10, opacity: 0, duration: .4, stagger: .03 }, .18)
+    .from($('.pc__copy .btn', pc), { y: 10, opacity: 0, duration: .45 }, .3)
+    .from($('.pc__glow', pc), { opacity: 0, duration: 1, ease: 'sine.out' }, 0)
+    .from($('.lp__stand', pc), { scaleX: 0, opacity: 0, duration: .6, ease: 'expo.out' }, .05)
+    .from(packs.map(el => $('.lp__d', el)), { y: -50, opacity: 0, scale: .88, duration: .65, stagger: .05, ease: 'back.out(1.25)' }, .12)
+    .from($$('.am', pc), { opacity: 0, y: 14, scale: .7, duration: .8, stagger: .06, ease: 'power2.out' }, .3);
   return tl;
 }
 
@@ -586,7 +587,7 @@ function motion() {
     $$('.pc').forEach((pc, i) => {
       const tl = panelIn(pc);
       if (i === 0) ST.create({ trigger: hx, start: 'top 70%', once: true, onEnter: () => tl.play() });
-      else ST.create({ trigger: pc, containerAnimation: tw, start: AR ? 'right 92%' : 'left 92%', horizontal: true, once: true, onEnter: () => tl.play() });
+      else ST.create({ trigger: pc, containerAnimation: tw, start: AR ? 'right 30%' : 'left 70%', horizontal: true, once: true, onEnter: () => tl.play() });
     });
 
     /* manufacturing journey: pinned between the categories and the box story */

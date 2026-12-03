@@ -883,3 +883,16 @@ html[dir=rtl] .eg__ctl button span{display:inline-block;transform:scaleX(-1)}
 .chips li,.pc li{min-width:0}
 .chips li .ct,.pc li .ct{white-space:normal;word-break:normal}
 @media (max-width:600px){.mk__tab em,.eg__pk em{display:none}.mk__tab b,.eg__pk b{font-size:.92rem}.mk__tab,.eg__pk{padding:10px 12px;gap:10px}.mk__tab svg,.eg__pk svg{width:26px;height:26px}}
+/* manufacturing line tabs: text-sized, no frame, underline only */
+.mk__tabs{display:flex;flex-wrap:wrap;gap:6px 28px;border-bottom:1px solid var(--line)}
+.mk__tab,.mk__tab:hover,.mk__tab[aria-selected=true]{flex:none;width:auto;padding:8px 2px 12px;gap:8px;border:0;border-radius:0;background:none!important;box-shadow:none!important;position:relative;color:var(--muted)}
+.mk__tab b{font-size:.98rem;font-weight:500;color:inherit;transition:color .3s}
+.mk__tab svg{width:20px;height:20px;opacity:.7;transition:opacity .3s}
+.mk__tab::after{content:"";position:absolute;inset:auto 0 -1px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.mk__tab:hover b{color:var(--green)}
+.mk__tab[aria-selected=true] b{color:var(--green);font-weight:600}
+.mk__tab[aria-selected=true] svg{opacity:1}
+.mk__tab[aria-selected=true]::after{transform:scaleX(1)}
+.mk__tab:active{transform:none}
+.mk__tab:active b{opacity:.7}
+@media (max-width:900px){.mk__tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:22px}.mk__tab{white-space:nowrap}}

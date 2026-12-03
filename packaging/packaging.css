@@ -1148,3 +1148,9 @@ textarea.inp{min-height:120px}
 /* tighter hand-off from the roles scene into the categories title */
 .pack{padding-top:clamp(20px,2.4vw,36px)}
 @media (min-width:901px){.pack{margin-top:calc(-1 * clamp(110px,18svh,190px));position:relative}}
+
+/* journey + working-with-us: the scene pins in the middle of the screen, so no empty band above or below it */
+.jr__pin{min-height:0;padding-block:clamp(12px,2vh,24px)}
+.jr{padding-top:clamp(28px,3.4vw,52px)}
+.jr .jr__head{margin-bottom:clamp(8px,1.2vw,16px)}
+#quote{padding-top:clamp(28px,3.4vw,52px)}

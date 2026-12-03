@@ -166,7 +166,7 @@ window.JOURNEY = (function () {
     const mm = G.matchMedia();
     mm.add('(min-width: 901px)', () => {
       const o = { p: 0 };
-      const st = ST.create({ trigger: '#jrPin', start: 'top top', end: () => '+=' + innerHeight * 4, pin: true, anticipatePin: 1, scrub: .8, refreshPriority: -1,
+      const st = ST.create({ trigger: '#jrPin', start: () => 'center ' + Math.round((72 + innerHeight) / 2) + 'px', end: () => '+=' + innerHeight * 4, pin: true, anticipatePin: 1, scrub: .8, refreshPriority: -1,
         onUpdate: s => G.to(o, { p: s.progress, duration: .5, ease: 'power2.out', overwrite: true, onUpdate: () => progress(o.p) }) });
       $$('#jrSteps li').forEach((li, i) => li.onclick = () => scrollTo({ top: st.start + (st.end - st.start) * i / (STAGES.length - 1), behavior: 'smooth' }));
       return () => st.kill();

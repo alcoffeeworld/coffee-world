@@ -261,18 +261,29 @@ const AMI = {
   heart: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11Z"/>',
   parcel: '<path d="M12 2.5 21 7v10l-9 4.5L3 17V7Z"/><path d="m3 7 9 4.5L21 7M12 11.5v10M7.5 4.7l9 4.6"/>',
   tag: '<path d="M3 12V4h8l10 10-8 8Z"/><circle cx="7.5" cy="8.5" r="1.4"/>',
-  check: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.7L16 9.5"/>'
+  check: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.7L16 9.5"/>',
+  drop: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11Z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>',
+  fork: '<path d="M7 3v6a2 2 0 0 0 4 0V3M9 11v10M9 3v5M17 3c-2.5 2-2.5 7 0 8.5V21"/>',
+  cup: '<path d="M5 9h11v4.5a5.5 5.5 0 0 1-11 0Z"/><path d="M16 10.5h1.5a2.2 2.2 0 0 1 0 4.4H15.6M8.5 3c-1 1.4 1 2.3 0 4M12.5 3c-1 1.4 1 2.3 0 4"/>',
+  star: '<path d="m12 3.5 2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8L8 13.5l-4.3-4 5.8-.7Z"/>',
+  balloon: '<path d="M12 15c-4 0-6-3.6-6-6.6a6 6 0 0 1 12 0C18 11.4 16 15 12 15Z"/><path d="m12 15-1 1.6h2L12 15m0 1.6c0 2.2-2 2.6-1 5.4"/>',
+  confetti: '<path d="M4 6h3M5.5 4.5v3M17.5 3.8l2 2M19.5 3.8l-2 2M16 18h4M18 16v4"/><circle cx="9" cy="16.5" r="1.3"/><circle cx="14.5" cy="9.5" r="1.3"/>',
+  truck: '<path d="M2.5 7h10.5v9H2.5ZM13 10h4l3 3v3h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>',
+  cart: '<path d="M3 4h2.4l2.2 10.5h10.2L20 8H6.4"/><circle cx="9" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/>',
+  pin: '<path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11Z"/><circle cx="12" cy="10" r="2.2"/>'
 };
+/* every motif appears once per panel, spread around the top and the sides */
+const AMP = [[12, 10, 1], [48, 5, 1.05], [84, 12, .95], [30, 22, .72], [68, 24, .72], [9, 40, .7], [89, 42, .7]];
 const AMB = {
-  food: [['steam', 14, 14, 1.1], ['leaf', 78, 10, .9], ['wheat', 46, 6, 1], ['lemon', 86, 38, .8], ['steam', 24, 42, .8], ['leaf', 62, 30, .7]],
-  coffee: [['bean', 18, 12, .9], ['steam', 50, 6, 1.1], ['bean', 80, 16, 1], ['bean', 70, 40, .7], ['steam', 14, 40, .8], ['leaf', 36, 28, .7]],
-  gift: [['spark', 16, 12, .9], ['bow', 50, 6, 1.1], ['spark', 82, 18, 1], ['heart', 22, 40, .7], ['spark', 70, 38, .6], ['spark', 38, 26, .5]],
-  ecom: [['parcel', 16, 12, 1], ['tag', 80, 10, .9], ['check', 48, 6, .9], ['parcel', 74, 38, .7], ['heart', 18, 40, .7], ['spark', 36, 28, .55]]
+  food: ['steam', 'wheat', 'leaf', 'fork', 'drop', 'lemon', 'spark'],
+  coffee: ['bean', 'cup', 'leaf', 'drop', 'spark', 'steam', 'heart'],
+  gift: ['star', 'bow', 'spark', 'heart', 'confetti', 'balloon', 'tag'],
+  ecom: ['parcel', 'check', 'truck', 'tag', 'pin', 'cart', 'spark']
 };
 function ambient(id) {
-  const ic = (AMB[id] || []).map(([n, x, y, s], i) => `<i class="am${y >= 26 ? ' am--lo' : ''}" style="left:${x}%;top:${y}%;--s:${s};--d:${8 + (i % 3) * 1.6}s;--w:${-i * 1.7}s"><svg viewBox="0 0 24 24">${AMI[n]}</svg></i>`).join('');
+  const ic = (AMB[id] || []).map((n, i) => [n, ...AMP[i]]).map(([n, x, y, s], i) => `<i class="am${y >= 26 ? ' am--lo' : ''}" style="left:${x}%;top:${y}%;--s:${s};--d:${8 + (i % 3) * 1.6}s;--w:${-i * 1.7}s"><svg viewBox="0 0 24 24">${AMI[n]}</svg></i>`).join('');
   const dots = Array.from({ length: 9 }, (_, i) => `<b style="left:${8 + ((i * 37) % 86)}%;--z:${3 + (i % 3) * 2}px;--d:${13 + (i % 4) * 2.5}s;--w:${-i * 2.1}s"></b>`).join('');
-  return `<div class="pc__amb"><span class="pc__glow"></span><span class="pc__arch"></span>${ic}<span class="pc__dots">${dots}</span></div>`;
+  return `<div class="pc__amb"><span class="pc__glow"></span>${ic}<span class="pc__dots">${dots}</span></div>`;
 }
 
 /* ---------- packaging categories ---------- */
@@ -291,8 +302,7 @@ $('#hxTrack').addEventListener('pointerout', e => { const h = e.target.closest('
 function panelIn(pc) {
   const G = window.gsap, tl = G.timeline({ paused: true, defaults: { ease: 'power3.out' } });
   const packs = $$('.lp', pc).sort((a, b) => a.dataset.o - b.dataset.o);
-  tl.from($('.pc__arch', pc), { scaleY: 0, opacity: 0, duration: 1.4, ease: 'expo.out' }, 0)
-    .from($('.pc__glow', pc), { opacity: 0, duration: 1.6, ease: 'sine.out' }, 0)
+  tl.from($('.pc__glow', pc), { opacity: 0, duration: 1.6, ease: 'sine.out' }, 0)
     .from($$('.am', pc), { opacity: 0, y: 20, scale: .6, duration: 1.2, stagger: .12, ease: 'power2.out' }, .5)
     .from($('.lp__stand', pc), { scaleX: 0, opacity: 0, duration: .8, ease: 'expo.out' }, .05)
     .from(packs.map(el => $('.lp__d', el)), { y: -70, opacity: 0, scale: .85, duration: .9, stagger: .09, ease: 'back.out(1.25)' }, .15)

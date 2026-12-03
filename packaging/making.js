@@ -205,10 +205,17 @@ window.MAKING = (function () {
   <g id="mkTag" transform="translate(640 128)"><g id="mkTagLine"><path d="M0 0L-80 60" stroke="#ff5722" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="-80" cy="60" r="5" fill="#ff5722"/></g><rect x="0" y="-18" width="1" height="36" fill="none"/><g id="mkTagBox"></g></g>
 </svg>`;
 
+  const TAB_ICON = {
+    cup: '<path d="M6 4.5h12V7H6Z"/><path d="M7 7h10l-1.2 13H8.2Z"/><path d="M7.6 11.5h8.8"/>',
+    box: '<path d="M3 8l9-4 9 4-9 4Z"/><path d="M3 8v8l9 4 9-4V8"/><path d="M12 12v8"/>',
+    bag: '<path d="M5 8h14l-1 12H6Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+    print: '<path d="M7 9V4h10v5"/><path d="M5 9h14v7H5Z"/><path d="M8 14h8v6H8Z"/>'
+  };
+  const TAB_SUB = { cup: ['من المروحة إلى الكوب', 'From blank to cup'], box: ['من اللوح إلى الصندوق', 'From sheet to box'], bag: ['من اللفافة إلى الكيس', 'From reel to bag'], print: ['من الخام إلى الهوية', 'From plain to branded'] };
   let line = 0, stage = 0, built = false, st = null;
   function build() {
     if (built) return; built = true;
-    $('#mkTabs').innerHTML = LINES.map((l, i) => `<button class="mk__tab" role="tab" id="mkt-${l.id}" aria-controls="mkPanel" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-i="${i}">${esc(t(l.t))}</button>`).join('');
+    $('#mkTabs').innerHTML = LINES.map((l, i) => `<button class="mk__tab" role="tab" id="mkt-${l.id}" aria-controls="mkPanel" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[l.id] || ''}</svg><span><b>${esc(t(l.t))}</b><em>${esc(t(TAB_SUB[l.id] || ''))} · ${l.stages.length} ${esc(t(['مراحل', 'stages']))}</em></span></button>`).join('');
     $('#mkScene').innerHTML = SCENE;
     $('#mkNote').textContent = t(U.note);
     $('#mkTabs').addEventListener('click', e => { const b = e.target.closest('.mk__tab'); if (b) pickLine(+b.dataset.i) });

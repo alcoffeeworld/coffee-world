@@ -19,7 +19,7 @@ window.JOURNEY = (function () {
     { t: ['نهتم بما وراء الشحنة', 'Beyond the shipment'], d: ['تنسيق المستندات التجارية، متطلبات المطابقة، التأمين، التخليص ومتابعة وصول الشحنات', 'Coordinating trade documents, conformity requirements, insurance, clearance and arrival tracking'] },
     { t: ['إلى حيث تعمل', 'To where you work'], d: ['تنسيق التوزيع والتسليم للفنادق والشركات والمكاتب والمصانع والمنشآت التجارية والسكنية، وتخطيط إعادة التوريد', 'Coordinating distribution and delivery to hotels, companies, offices, factories, commercial and residential sites, and planning reorders'] }
   ];
-  const ZW = 640, W = ZW * 6, H = 760, VW = 1040, VH = 680, GY = 470;
+  const ZW = 640, W = ZW * 6 + 160, H = 760, VW = 880, VH = 575, VY = 105, GY = 470;
   const CAM = STAGES.map((_, i) => Math.max(0, Math.min(W - VW, i * ZW + ZW / 2 - VW / 2)));
 
   /* ---------- isometric drawing ---------- */
@@ -29,10 +29,13 @@ window.JOURNEY = (function () {
   /* box with its back ground corner at (sx, sy); x runs down-right, y runs down-left */
   function box(sx, sy, w, d, h, c, extra = '') {
     const p = (x, y, z) => [sx + (x - y) * .866, sy + (x + y) * .5 - z];
-    return `<g><path d="${P([p(0, d, 0), p(w, d, 0), p(w, d, h), p(0, d, h)])}" fill="${sh(c, -.12)}"/><path d="${P([p(w, 0, 0), p(w, d, 0), p(w, d, h), p(w, 0, h)])}" fill="${sh(c, -.26)}"/><path d="${P([p(0, 0, h), p(w, 0, h), p(w, d, h), p(0, d, h)])}" fill="${sh(c, .06)}"/>${extra}</g>`;
+    const L = P([p(0, d, 0), p(w, d, 0), p(w, d, h), p(0, d, h)]), Rr = P([p(w, 0, 0), p(w, d, 0), p(w, d, h), p(w, 0, h)]);
+    return `<g><path d="${L}" fill="${sh(c, -.07)}"/><path d="${L}" fill="url(#jrSoft)"/><path d="${Rr}" fill="${sh(c, -.18)}"/><path d="${Rr}" fill="url(#jrSoft)"/><path d="${P([p(0, 0, h), p(w, 0, h), p(w, d, h), p(0, d, h)])}" fill="${sh(c, .07)}"/><path d="M${p(0, d, h)}L${p(w, d, h)}L${p(w, 0, h)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" stroke-linejoin="round"/>${extra}</g>`;
   }
   const pt = (sx, sy, x, y, z = 0) => [sx + (x - y) * .866, sy + (x + y) * .5 - z];
-  const shadow = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${rx * .32}" fill="${CH}" opacity=".1"/>`;
+  const shadow = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${rx * .3}" fill="${CH}" opacity=".16" filter="url(#jrBlur)"/>`;
+  /* draw on the left (front) face of a box: u runs along the face, v = -height */
+  const face = (sx, sy, d, inner) => { const o = pt(sx, sy, 0, d, 0); return `<g transform="matrix(.866 .5 0 1 ${o[0].toFixed(1)} ${o[1].toFixed(1)})">${inner}</g>` };
   function factory(sx, sy, w, d, h, c = BE, roof = CH2) {
     let s = shadow(sx + (w - d) * .43, sy + (w + d) * .25 + 8, (w + d) * .55) + box(sx, sy, w, d, h, c);
     const teeth = 4, tw = w / teeth;
@@ -41,14 +44,14 @@ window.JOURNEY = (function () {
     return s;
   }
   function chimney(x, y, h) { return `<rect x="${x}" y="${y - h}" width="16" height="${h}" fill="${CH2}"/><rect x="${x - 2}" y="${y - h}" width="20" height="6" fill="${CH}"/><g class="jr__smoke">${[0, 1, 2].map(i => `<circle cx="${x + 8}" cy="${y - h - 8}" r="${8 + i * 2}" fill="#fff" style="animation-delay:${i * .9}s"/>`).join('')}</g>` }
-  function truck(c = OR) { return box(0, 0, 70, 26, 32, c) + box(72 * .866, 72 * .5, 22, 26, 24, CH2) + `<ellipse cx="${-8}" cy="${50}" rx="7" ry="5" fill="${CH}"/><ellipse cx="${38}" cy="${74}" rx="7" ry="5" fill="${CH}"/><ellipse cx="${76}" cy="${94}" rx="7" ry="5" fill="${CH}"/>` }
+  function truck(c = OR) { return box(0, 0, 70, 26, 32, c) + box(72 * .866, 72 * .5, 22, 26, 24, CH2) + [[-12, 20], [28, 43], [53, 57]].map(([cx, cy]) => `<ellipse cx="${cx}" cy="${cy + 2}" rx="6.5" ry="5.5" fill="${CH}"/><ellipse cx="${cx}" cy="${cy + 2}" rx="2.5" ry="2" fill="#c5cbd0"/>`).join('') }
   const container = (sx, sy, c) => box(sx, sy, 60, 24, 24, c, [0, 1, 2, 3].map(i => { const a = pt(sx, sy, 8 + i * 13, 24, 3), b = pt(sx, sy, 8 + i * 13, 24, 21); return `<path d="M${a}L${b}" stroke="#000" stroke-opacity=".12" stroke-width="2"/>` }).join(''));
   const pin = (x, y) => `<g class="jr__pin" transform="translate(${x} ${y})"><path d="M0 0c-12-14-16-20-16-28a16 16 0 0 1 32 0c0 8-4 14-16 28Z" fill="${OR}"/><circle cx="0" cy="-28" r="6" fill="#fff"/></g>`;
   const card = (x, y, ok) => `<g transform="translate(${x} ${y})"><rect width="92" height="62" rx="8" fill="#fff" stroke="${BE2}"/><rect x="12" y="12" width="40" height="6" rx="3" fill="${OR}"/><rect x="12" y="26" width="64" height="5" rx="2.5" fill="${BE}"/><rect x="12" y="38" width="50" height="5" rx="2.5" fill="${BE}"/>${ok ? `<circle cx="74" cy="46" r="10" fill="${TE}"/><path d="M69 46l4 4 7-8" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>` : ''}</g>`;
   function building(sx, sy, w, d, h, c, win = '#fff') {
     let s = shadow(sx + (w - d) * .43, sy + (w + d) * .25 + 6, (w + d) * .5) + box(sx, sy, w, d, h, c);
     const rows = Math.floor((h - 20) / 22), cols = Math.max(2, Math.floor(w / 22));
-    for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) { const q = pt(sx, sy, 8 + k * (w - 14) / cols, d, 14 + r * 22); s += `<path d="${P([q, [q[0] + 9, q[1] + 5], [q[0] + 9, q[1] - 7], [q[0], q[1] - 12]])}" fill="${win}" opacity=".7"/>` }
+    for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) { const q = pt(sx, sy, 8 + k * (w - 14) / cols, d, 14 + r * 22); s += `<path d="${P([q, [q[0] + 9, q[1] + 5], [q[0] + 9, q[1] - 7], [q[0], q[1] - 12]])}" fill="${win}" opacity=".6" stroke="${win}" stroke-width="1.5" stroke-linejoin="round"/>` }
     return s;
   }
 
@@ -82,20 +85,47 @@ window.JOURNEY = (function () {
       `<g class="jr__docs">${card(x + 380, 120, true)}${card(x + 440, 210, true)}${card(x + 340, 260, false)}</g>` +
       `<g transform="translate(${x + 110} 180)"><path d="M30 0L60 12V36C60 54 46 66 30 72C14 66 0 54 0 36V12Z" fill="${TE}"/><path d="M18 36l9 9 16-18" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g>` +
       `<g class="jr__drive" style="--tx:160px;--ty:92px;animation-duration:7s"><g transform="translate(${x + 40} ${GY + 70})">${truck(OR)}</g></g>`,
-    /* 06 delivery: a modern city, deliveries landing on each building */
-    x => building(x + 60, GY - 60, 70, 60, 180, CH2, SKY) + building(x + 170, GY - 110, 80, 70, 240, '#5a7479', SKY) + building(x + 300, GY - 40, 90, 70, 120, '#e9dfcf', TE) +
-      building(x + 420, GY - 80, 70, 60, 200, CH, SKY) + building(x + 520, GY, 80, 70, 70, BE, OR) + building(x + 240, GY + 80, 70, 60, 60, '#efe8dd', TE) +
-      `<text x="${x + 330}" y="${GY - 70}" font-family="IBM Plex Sans Arabic,Inter,sans-serif" font-size="16" font-weight="700" fill="${OR}">HOTEL</text>` +
-      [[x + 95, GY - 250], [x + 205, GY - 360], [x + 345, GY - 170], [x + 455, GY - 290], [x + 560, GY - 80], [x + 275, GY + 10]].map(([px, py], i) => `<g class="jr__drop" style="animation-delay:${i * .5}s"><g transform="translate(${px} ${py})">${box(0, 0, 18, 18, 16, OR)}</g></g>`).join('') +
-      `<g class="jr__drive" style="--tx:-130px;--ty:75px;animation-duration:6s"><g transform="translate(${x + 470} ${GY + 120}) scale(.8)">${truck(BE)}</g></g>`
+    /* 06 delivery: a city of four venues, each receiving its order */
+    x => {
+      const SIGN = { hotel: ['فندق', 'HOTEL'], rest: ['مطعم', 'RESTAURANT'], cafe: ['كافيه', 'CAFÉ'], bank: ['بنك', 'BANK'] };
+      const label = (u, v, w, txt, bg = OR, fg = '#fff', fs = 13) => `<rect x="${u}" y="${v}" width="${w}" height="${fs + 9}" rx="${(fs + 9) / 2}" fill="${bg}"/><text x="${u + w / 2}" y="${v + fs + 2}" text-anchor="middle" font-family="IBM Plex Sans Arabic,Inter,sans-serif" font-size="${fs}" font-weight="700" fill="${fg}">${esc(t(txt))}</text>`;
+      const glass = (u, v, w, h) => `<rect x="${u}" y="${v}" width="${w}" height="${h}" rx="3" fill="#a9cbcd"/><rect x="${u}" y="${v}" width="${w * .35}" height="${h}" rx="3" fill="#fff" opacity=".25"/>`;
+      const awning = (u, v, w, c1, c2) => { let st = ''; const n = Math.round(w / 12); for (let k = 0; k < n; k++) st += `<rect x="${u + k * w / n}" y="${v}" width="${w / n}" height="16" fill="${k % 2 ? c2 : c1}"/><path d="M${u + k * w / n} ${v + 16}a${w / n / 2} 5 0 0 0 ${w / n} 0Z" fill="${k % 2 ? c2 : c1}"/>`; return st };
+      const roofDrop = (sx, sy, w, d, h, k) => { const q = pt(sx, sy, w / 2 - 9, d / 2 - 9, h); return `<g class="jr__drop" style="animation-delay:${k * .9}s"><g transform="translate(${q[0].toFixed(1)} ${(q[1] - 34).toFixed(1)})">${box(0, 0, 18, 18, 16, OR)}</g></g>` };
+      const venue = (sx, sy, w, d, h, c, front, k) => shadow(sx + (w - d) * .43, sy + (w + d) * .25 + 6, (w + d) * .52) + box(sx, sy, w, d, h, c) + face(sx, sy, d, front) + roofDrop(sx, sy, w, d, h, k);
+      /* distant skyline for depth */
+      let out = `<g opacity=".45">${[[x + 30, GY - 150, 46, 40, 170], [x + 250, GY - 175, 40, 36, 210], [x + 520, GY - 160, 50, 40, 180]].map(([a, b, w, d, h]) => box(a, b, w, d, h, '#a9c5c7')).join('')}</g>`;
+      /* road */
+      out += `<path d="${P([pt(x + 40, GY + 150, 0, 0), pt(x + 40, GY + 150, 640, 0), pt(x + 40, GY + 150, 640, 46), pt(x + 40, GY + 150, 0, 46)])}" fill="#d9d3c6"/><path d="M${pt(x + 40, GY + 150, 0, 23)}L${pt(x + 40, GY + 150, 640, 23)}" stroke="#fff" stroke-width="3" stroke-dasharray="14 12"/>`;
+      /* hotel */
+      out += venue(x + 100, GY - 80, 90, 66, 176, '#e9dfcf',
+        [0, 1, 2, 3, 4, 5].map(r => [0, 1, 2, 3].map(c2 => glass(10 + c2 * 20, -164 + r * 22, 12, 14)).join('')).join('') +
+        label(12, -42, 66, SIGN.hotel, OR, '#fff', 14) + `<rect x="34" y="-16" width="22" height="16" rx="2" fill="${CH}"/><path d="M28 -18h34l-4 -6h-26Z" fill="${CH2}"/>`, 0);
+      /* bank */
+      out += venue(x + 330, GY - 70, 116, 70, 92, '#f2ece2',
+        `<path d="M0 -92L58 -116L116 -92Z" fill="#e2d7c6"/>` + label(26, -112, 64, SIGN.bank, CH, '#F5F1E7', 14) +
+        [0, 1, 2, 3, 4].map(c2 => `<rect x="${10 + c2 * 22}" y="-80" width="10" height="66" rx="2" fill="#fbf8f2"/><rect x="${17 + c2 * 22}" y="-80" width="3" height="66" fill="#000" opacity=".06"/>`).join('') +
+        `<rect x="0" y="-86" width="116" height="6" fill="#e2d7c6"/><rect x="-6" y="-14" width="128" height="7" fill="#e2d7c6"/><rect x="-10" y="-7" width="136" height="7" fill="#d4c7b1"/><rect x="52" y="-44" width="14" height="30" rx="2" fill="${CH}"/>`, 1);
+      /* restaurant */
+      out += venue(x + 150, GY + 66, 116, 66, 72, '#efe8dd',
+        label(16, -72, 84, SIGN.rest, OR, '#fff', 14) + awning(6, -46, 104, OR, '#fff') + glass(10, -28, 40, 26) + glass(64, -28, 40, 26) + `<rect x="50" y="-28" width="14" height="28" rx="2" fill="${CH}"/>`, 2) +
+        [[x + 240, GY + 170], [x + 286, GY + 196]].map(([a, b]) => `<ellipse cx="${a}" cy="${b}" rx="15" ry="6" fill="#fbf8f2"/><rect x="${a - 1.5}" y="${b}" width="3" height="14" fill="${CH2}"/><circle cx="${a - 18}" cy="${b + 6}" r="5" fill="${OR}"/><circle cx="${a + 18}" cy="${b + 6}" r="5" fill="${OR}"/>`).join('');
+      /* café */
+      out += venue(x + 430, GY + 50, 86, 60, 64, '#dceaea',
+        label(8, -64, 70, SIGN.cafe, CH, '#F5F1E7', 14) + awning(4, -42, 78, TE, '#fff') + glass(8, -24, 30, 22) + `<rect x="44" y="-24" width="13" height="24" rx="2" fill="${CH}"/><path d="M62 -18h12v8a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5Z" fill="${OR}"/><path d="M74 -15a3 3 0 0 1 0 6" fill="none" stroke="${OR}" stroke-width="2"/>`, 3) +
+        `<rect x="${x + 520}" y="${GY + 130}" width="3" height="46" fill="${CH2}"/><path d="M${x + 494} ${GY + 134}Q${x + 521} ${GY + 108} ${x + 548} ${GY + 134}Z" fill="${TE}"/><ellipse cx="${x + 521}" cy="${GY + 176}" rx="13" ry="5" fill="#fbf8f2"/>`;
+      /* delivery van running along the road */
+      out += `<g class="jr__drive" style="--tx:300px;--ty:173px;animation-duration:10s"><g transform="translate(${x + 60} ${GY + 166}) scale(.72)">${truck(BE)}</g></g>`;
+      return out;
+    }
   ];
   /* one route through every stage, and a return arc back to the start */
   const ROUTE = `M150 ${GY + 30}C330 ${GY + 120} 520 ${GY + 140} 760 ${GY + 160}S1150 ${GY + 70} 1380 ${GY + 120}S1700 ${GY + 200} 1980 ${GY + 90}S2400 ${GY + 60} 2700 ${GY + 150}S3080 ${GY + 160} 3300 ${GY + 110}S3600 ${GY + 60} 3700 ${GY + 40}`;
   const LOOP = `M3700 ${GY + 40}C3500 40 300 20 150 ${GY + 30}`;
 
   function scene() {
-    return `<svg viewBox="${CAM[0]} 40 ${VW} ${VH}" id="jrSvg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect x="0" y="0" width="${W}" height="${H}" fill="${SKY}"/>
+    return `<svg viewBox="${CAM[0]} ${VY} ${VW} ${VH}" id="jrSvg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="jrSoft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="jrBlur" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="6"/></filter></defs><rect x="0" y="0" width="${W}" height="${H}" fill="${SKY}"/>
       <path d="M0 ${GY - 40}H${W}V${H}H0Z" fill="${CR}"/>
       ${STAGES.map((_, i) => `<g class="jr__zone" data-z="${i}">${Z[i](i * ZW)}</g>`).join('')}
       <path d="${LOOP}" fill="none" stroke="${OR}" stroke-width="4" stroke-dasharray="2 11" stroke-linecap="round" id="jrLoop"/>
@@ -125,7 +155,7 @@ window.JOURNEY = (function () {
   function progress(p) {
     const f = p * (STAGES.length - 1), i = Math.floor(f), k = f - i, e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     const camX = CAM[Math.min(i, CAM.length - 1)] + ((CAM[Math.min(i + 1, CAM.length - 1)] || 0) - CAM[Math.min(i, CAM.length - 1)]) * e;
-    svg.setAttribute('viewBox', `${camX.toFixed(1)} 40 ${VW} ${VH}`);
+    svg.setAttribute('viewBox', `${camX.toFixed(1)} ${VY} ${VW} ${VH}`);
     const r = Math.min(1, p * 1.04);
     route.style.strokeDashoffset = len * (1 - r);
     const q = route.getPointAtLength(len * r); dot.setAttribute('cx', q.x); dot.setAttribute('cy', q.y);

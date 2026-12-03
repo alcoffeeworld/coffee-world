@@ -918,7 +918,7 @@ html[dir=rtl] .eg__ctl button span{display:inline-block;transform:scaleX(-1)}
 .jr__tags li::before{content:"";width:8px;height:8px;border-radius:50%;background:#F45124}
 .jr__pin{min-height:100svh;display:flex;align-items:center;padding-block:clamp(20px,3vh,40px)}
 .jr__body{display:grid;grid-template-columns:1.75fr .75fr;grid-template-rows:auto auto;gap:16px clamp(18px,3vw,40px);align-items:center;width:100%}
-.jr__stage{position:relative;aspect-ratio:1040/680;max-height:72svh;width:100%;border-radius:30px;overflow:hidden;background:#D3E5E6;box-shadow:0 40px 70px -52px #344D52aa}
+.jr__stage{position:relative;aspect-ratio:880/575;max-height:72svh;width:100%;border-radius:30px;overflow:hidden;background:#D3E5E6;box-shadow:0 40px 70px -52px #344D52aa}
 .jr__stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .jr__card{display:grid;gap:10px;align-content:center;min-height:200px}
 .jr__n{font-size:3rem;font-weight:700;color:#F45124;line-height:1;font-feature-settings:"tnum"}
@@ -940,32 +940,32 @@ html[dir=rtl] .eg__ctl button span{display:inline-block;transform:scaleX(-1)}
 .jr__close .btn{background:#F45124;border-color:#F45124;color:#fff}
 .jr .fine{margin-top:0}
 /* scene motion */
-.jr__smoke circle{animation:puff 3s ease-out infinite;opacity:0}
+.jr__smoke circle{animation:puff 4.5s ease-out infinite;opacity:0}
 .jr__pin .jr__pin{animation:none}
-g.jr__pin{animation:pinBob 2.4s ease-in-out infinite alternate}
+g.jr__pin{animation:pinBob 3.2s cubic-bezier(.45,0,.55,1) infinite alternate}
 @keyframes pinBob{to{transform:translateY(-8px)}}
-.jr__lens{animation:lens 6s ease-in-out infinite alternate}
+.jr__lens{animation:lens 10s cubic-bezier(.45,0,.55,1) infinite alternate}
 @keyframes lens{0%{transform:translate(-160px,40px)}50%{transform:translate(0,0)}100%{transform:translate(70px,90px)}}
-.jr__belt>g{animation:belt2 6s linear infinite}
+.jr__belt>g{animation:belt2 9s linear infinite}
 @keyframes belt2{from{transform:translate(0,0);opacity:0}8%{opacity:1}92%{opacity:1}to{transform:translate(260px,150px);opacity:0}}
-.jr__press{animation:press 1.2s ease-in-out infinite}
+.jr__press{animation:press 1.8s cubic-bezier(.45,0,.55,1) infinite}
 @keyframes press{50%{transform:translateY(14px)}}
-.jr__drive{animation:drive 5s linear infinite}
+.jr__drive{animation:drive 8s cubic-bezier(.4,0,.6,1) infinite}
 @keyframes drive{from{transform:translate(0,0);opacity:0}10%{opacity:1}85%{opacity:1}to{transform:translate(var(--tx),var(--ty));opacity:0}}
-.jr__arm{transform-box:fill-box;transform-origin:100% 50%;animation:arm 5s ease-in-out infinite alternate}
+.jr__arm{transform-box:fill-box;transform-origin:100% 50%;animation:arm 7s cubic-bezier(.45,0,.55,1) infinite alternate}
 @keyframes arm{to{transform:rotate(-6deg)}}
-.jr__hook{animation:hook 2.5s ease-in-out infinite alternate}
+.jr__hook{animation:hook 3.5s cubic-bezier(.45,0,.55,1) infinite alternate}
 @keyframes hook{to{transform:translateY(40px)}}
-.jr__ship{animation:ship 9s ease-in-out infinite alternate}
+.jr__ship{animation:ship 16s cubic-bezier(.45,0,.55,1) infinite alternate}
 @keyframes ship{0%{transform:translate(-40px,0)}50%{transform:translate(0,-4px)}100%{transform:translate(60px,0)}}
-.jr__plane{animation:plane 8s linear infinite}
+.jr__plane{animation:plane 14s cubic-bezier(.3,0,.7,1) infinite}
 @keyframes plane{from{transform:translate(-200px,60px);opacity:0}10%{opacity:1}90%{opacity:1}to{transform:translate(520px,-60px);opacity:0}}
-.jr__gate{transform-box:fill-box;transform-origin:0 50%;animation:gate 4s ease-in-out infinite}
+.jr__gate{transform-box:fill-box;transform-origin:0 50%;animation:gate 7s cubic-bezier(.45,0,.55,1) infinite}
 @keyframes gate{0%,30%{transform:rotate(0)}45%,75%{transform:rotate(-60deg)}90%,100%{transform:rotate(0)}}
 .jr__docs>g{animation:pinBob 3s ease-in-out infinite alternate}
 .jr__docs>g:nth-child(2){animation-delay:-1s}.jr__docs>g:nth-child(3){animation-delay:-2s}
-.jr__drop{animation:drop 3s ease-in-out infinite}
-@keyframes drop{0%{transform:translateY(-30px);opacity:0}25%,70%{transform:none;opacity:1}100%{opacity:0}}
+.jr__drop{animation:drop 4s cubic-bezier(.22,1,.36,1) infinite}
+@keyframes drop{0%{transform:translateY(-26px);opacity:0}30%{transform:translateY(34px);opacity:1}38%{transform:translateY(30px)}70%{transform:translateY(34px);opacity:1}100%{transform:translateY(34px);opacity:0}}
 @media (max-width:900px){
   .jr__head,.jr__body{grid-template-columns:1fr}
   .jr__pin{min-height:0}

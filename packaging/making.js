@@ -217,7 +217,7 @@ window.MAKING = (function () {
     if (built) return; built = true;
     $('#mkTabs').innerHTML = LINES.map((l, i) => `<button class="mk__tab" role="tab" id="mkt-${l.id}" aria-controls="mkPanel" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[l.id] || ''}</svg><span><b>${esc(t(l.t))}</b></span></button>`).join('');
     $('#mkScene').innerHTML = SCENE;
-    $('#mkNote').textContent = t(U.note);
+    const mn = $('#mkNote'); if (mn) mn.textContent = t(U.note);
     $('#mkTabs').addEventListener('click', e => { const b = e.target.closest('.mk__tab'); if (b) pickLine(+b.dataset.i) });
     $('#mkTabs').addEventListener('keydown', e => {
       const n = LINES.length, k = e.key; let j = null;

@@ -150,7 +150,7 @@ window.ENGINEERING = (function () {
       const P = PRODUCTS[i];
       const touch = matchMedia('(hover: none)').matches;
       stage.innerHTML = `<div class="eg__3d"><div class="eg__fit"><div class="eg__world"><div class="g3 eg__shadow"></div>${P.parts.map(x => x.html).join('')}</div></div></div><p class="eg__hint">${esc(t(touch ? HINT_T : HINT))}</p>`;
-      panel.innerHTML = `<h3>${esc(t(P.title))}</h3><p>${esc(t(P.text))}</p><ol class="eg__parts">${P.parts.map((x, k) => `<li style="--i:${k}"><b dir="ltr">${String(k + 1).padStart(2, '0')}</b><span><strong>${esc(t(x.n))}</strong><em>${esc(t(x.f))}</em></span></li>`).join('')}</ol>`;
+      panel.innerHTML = `<h3>${esc(t(P.title))}</h3><p>${esc(t(P.text))}</p>`;
       world = $('.eg__world', stage);
       if (G) {
         if (sway) sway.kill();

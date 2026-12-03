@@ -863,4 +863,7 @@ html[dir=rtl] .eg__ctl button span{display:inline-block;transform:scaleX(-1)}
 .eg__parts b{font-size:.72rem;color:var(--accent);padding-top:.3em;font-feature-settings:"tnum"}
 .eg__parts strong{display:block;font-size:.92rem;color:var(--green);font-weight:600}
 .eg__parts em{display:block;font-style:normal;font-size:.8rem;color:var(--muted);line-height:1.45}
-.eng__ui{grid-template-columns:1.6fr .9fr}
+.eng__ui{grid-template-columns:1.7fr .8fr}
+.eng__panel{gap:14px;max-width:360px}
+.eng__panel h3{font-size:clamp(1.6rem,1.2rem + 1.2vw,2.3rem)}
+.eng__panel>p{font-size:1rem;line-height:1.8}

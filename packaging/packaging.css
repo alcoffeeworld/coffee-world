@@ -977,3 +977,7 @@ g.jr__pin{animation:pinBob 3.2s cubic-bezier(.45,0,.55,1) infinite alternate}
 @media (prefers-reduced-motion:reduce){.jr *{animation:none!important}}
 #jrHalo{animation:halo 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes halo{50%{transform:scale(1.6);opacity:.05}}
+/* numbers line up with the start of their text (right in Arabic) */
+.jr__n,.jr__steps li b,.mk__track li span,.pc__n{justify-self:start;width:max-content}
+.pc__n{align-self:flex-start}
+html[dir=rtl] .pc__n{align-self:flex-start}

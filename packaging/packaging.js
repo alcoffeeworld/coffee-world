@@ -299,6 +299,15 @@ $('#hxTrack').addEventListener('pointerover', e => { const h = e.target.closest(
 $('#hxTrack').addEventListener('pointerout', e => { const h = e.target.closest('.lp__h'); if (h && e.pointerType === 'mouse' && !h.contains(e.relatedTarget)) h.closest('.lp').classList.remove('up') });
 
 /* each panel assembles itself once: stand, packs from the centre out, then title, text, chips and button */
+/* a card plays its entrance as soon as a fifth of it is on screen, whichever way it arrives
+   (vertical scroll, the pinned horizontal track, a jump from the menu) */
+function watchPanels() {
+  const tls = new Map($$('.pc').map(pc => [pc, panelIn(pc)]));
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { tls.get(e.target).play(); io.unobserve(e.target) }
+  }), { threshold: .2 });
+  tls.forEach((_, pc) => io.observe(pc));
+}
 function panelIn(pc) {
   const G = window.gsap, tl = G.timeline({ paused: true, defaults: { ease: 'power3.out' } });
   const packs = $$('.lp', pc).sort((a, b) => a.dataset.o - b.dataset.o);
@@ -584,11 +593,7 @@ function motion() {
     hx.classList.add('hx--pinned');
     const tw = G.to(tr, { x: () => START * dist(), ease: 'none', scrollTrigger: { trigger: hx, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: .6, invalidateOnRefresh: true, anticipatePin: 1,
       onUpdate: s => { const k = Math.min(n, Math.floor(s.progress * n) + 1); $('#hxCount').textContent = `${pad(k)} / ${pad(n)}`; $('#hxProg').style.transform = `scaleX(${(.14 + s.progress * .86).toFixed(3)})` } } });
-    $$('.pc').forEach((pc, i) => {
-      const tl = panelIn(pc);
-      if (i === 0) ST.create({ trigger: hx, start: 'top 70%', once: true, onEnter: () => tl.play() });
-      else ST.create({ trigger: pc, containerAnimation: tw, start: AR ? 'right 30%' : 'left 70%', horizontal: true, once: true, onEnter: () => tl.play() });
-    });
+    watchPanels();
 
     /* manufacturing journey: pinned between the categories and the box story */
     const killMk = window.MAKING ? window.MAKING.pin(G, ST) : null;
@@ -603,7 +608,7 @@ function motion() {
     loop.add(() => { jtl.time(0) }, 12);
     ST.create({ trigger: '#jobsStage', start: 'top 85%', end: 'bottom 10%', onToggle: s => s.isActive ? loop.play() : loop.pause() });
     JOBS.items.forEach((li, i) => li.onclick = () => loop.seek(i * 4 + .01));
-    $$('.pc').forEach(pc => { const tl = panelIn(pc); ST.create({ trigger: pc, start: 'top 78%', once: true, onEnter: () => tl.play() }) });
+    watchPanels();
   });
 
   G.from('.mat__ui', { y: 40, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.mat__ui', start: 'top 92%', end: 'top 60%', scrub: .5 } });

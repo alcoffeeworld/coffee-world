@@ -543,6 +543,8 @@ function motion() {
   if (!use3D) G.from(hp.map(el => $('.hp__d', el)), { y: () => -innerHeight * .55, opacity: 0, rotation: () => G.utils.random(-7, 7), duration: 1.3, ease: 'back.out(1.15)', delay: i => .45 + order[i] / 50 * .9 });
   G.from('.hero h1 .w', { y: 46, opacity: 0, duration: 1, ease: 'expo.out', stagger: .09, delay: .15 });
   G.from(['.hero__lead', '.hero__copy .row', '.hero__cue'], { y: 22, opacity: 0, duration: 1, ease: 'expo.out', stagger: .1, delay: .55 });
+  G.from('.ha__item', { y: 34, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: .16, delay: .7 });
+  G.from('.ha__route', { opacity: 0, duration: 1.2, delay: 1.4 });
   G.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6 } })
     .to(use3D ? [] : hp, { x: i => (+hp[i].dataset.x - 50) / 50 * innerWidth * .22, y: i => -innerHeight * (.08 + (+hp[i].dataset.d) * .14), rotation: i => (+hp[i].dataset.x - 50) * .35, ease: 'none' }, 0)
     .to(use3D ? [] : '#heroPlinth', { scaleX: 1.2, opacity: 0, ease: 'none' }, 0)

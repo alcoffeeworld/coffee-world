@@ -1154,3 +1154,37 @@ textarea.inp{min-height:120px}
 .jr{padding-top:clamp(28px,3.4vw,52px)}
 .jr .jr__head{margin-bottom:clamp(8px,1.2vw,16px)}
 #quote{padding-top:clamp(28px,3.4vw,52px)}
+
+/* hero: copy starts from the reading side, a small animated world of the business beside it */
+.hero__copy{text-align:start;justify-items:stretch}
+.hero__txt{display:grid;justify-items:start;gap:clamp(16px,2vh,24px)}
+.hero h1{line-height:1.32;max-width:15ch}
+.hero__lead{line-height:1.95}
+.hero__copy .row{justify-content:flex-start}
+.hero__art{display:none}
+@media (min-width:901px){
+  .hero__copy{grid-template-columns:1.1fr .9fr;align-items:center;gap:clamp(24px,4vw,64px)}
+  .hero__art{display:block;width:100%;max-width:520px;justify-self:center}
+  .ha{width:100%;height:auto;max-height:44vh;display:block;overflow:visible}
+}
+.ha__float{animation:haFloat 6s cubic-bezier(.45,0,.55,1) var(--fd,0s) infinite alternate}
+@keyframes haFloat{to{transform:translateY(-9px)}}
+.ha__smoke circle{fill:#d8d0c4;opacity:0;animation:haSmoke 3.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.ha__smoke circle:nth-child(2){animation-delay:1.2s}.ha__smoke circle:nth-child(3){animation-delay:2.4s}
+@keyframes haSmoke{0%{opacity:0;transform:translate(0,0) scale(.6)}25%{opacity:.85}100%{opacity:0;transform:translate(-14px,-40px) scale(1.5)}}
+.ha__ln{transform-box:fill-box;transform-origin:right center;animation:haLine 6s cubic-bezier(.22,1,.36,1) var(--l,0s) infinite}
+html[dir=ltr] .ha__ln{transform-origin:left center}
+@keyframes haLine{0%{transform:scaleX(0)}25%,85%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+.ha__ok,.ha__pay{transform-box:fill-box;transform-origin:center}
+.ha__ok>*,.ha__pay>*{transform-box:fill-box;transform-origin:center;animation:haPop 6s cubic-bezier(.34,1.56,.64,1) 1.4s infinite}
+.ha__pay>*{animation-delay:3s}
+@keyframes haPop{0%,8%{transform:scale(0)}18%,88%{transform:scale(1)}100%{transform:scale(0)}}
+.ha__ship{animation:haBob 4s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes haBob{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(-5px) rotate(-.6deg)}}
+.ha__waves path{animation:haWave 3.2s linear infinite}
+.ha__waves path+path{animation-duration:4.4s;animation-direction:reverse}
+@keyframes haWave{to{transform:translateX(-28px)}}
+.ha__runner{filter:drop-shadow(0 4px 4px #30394133)}
+@media (prefers-reduced-motion:reduce){.ha *{animation:none!important}.ha__runner{display:none}}
+@media (min-width:901px){.hero__copy{grid-template-columns:1.25fr .75fr}.hero h1{max-width:none;font-size:clamp(2.2rem,.8rem + 3.3vw,4.3rem)}}
+html[lang=en] .hero h1{line-height:1.12}

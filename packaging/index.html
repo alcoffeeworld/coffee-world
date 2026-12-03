@@ -9,6 +9,8 @@
 (function(){var q=new URLSearchParams(location.search).get('lang'),s=null;try{s=localStorage.getItem('pack-lang')}catch(e){}
 var l=q==='en'||q==='ar'?q:(s==='en'?'en':'ar');document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';window.LANG=l;
 if(l==='en'){document.title='Packaging Solutions — From production lines to the details of your brand'}})();
+/* hold the hero until its entrance runs, so nothing flashes and then replays */
+(function(){var d=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('pre');setTimeout(function(){d.classList.remove('pre')},3500)})();
 </script>
 <title>حلول التعبئة والتغليف — من خطوط الإنتاج إلى تفاصيل علامتك التجارية</title>
 <meta name="description" content="حلول تعبئة وتغليف متكاملة للعلامات التجارية والشركات في الخليج: أكواب وعلب وأكياس وزجاجات وصناديق، بخامات وتشطيبات مخصصة، مع تنسيق العينات والتصنيع والشحن من الصين">

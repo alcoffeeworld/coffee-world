@@ -1134,3 +1134,6 @@ textarea.inp{min-height:120px}
 .fld.err .inp,.fld.err .drop{border-color:#d9876f;background:#fffaf8}
 .fld .e{color:#b4553c}
 .quote__side .h2{font-size:clamp(1.9rem,1.2rem + 2.1vw,3.1rem);line-height:1.25}
+/* first paint: the hero waits for its entrance instead of flashing */
+.pre .hero__copy,.pre .hero__cue,.pre #heroPlinth,.pre #heroStage,.pre .brand__nm{opacity:0}
+.brand__nm{transition:opacity .5s}

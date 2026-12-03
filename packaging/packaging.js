@@ -523,6 +523,7 @@ function motion() {
   const G = window.gsap, ST = window.ScrollTrigger;
   if (!G || !ST || reduce) { /* static fallbacks */
     if (use3D) window.HERO3D.settle();
+    document.documentElement.classList.remove('pre');
     document.documentElement.classList.add('no-motion');
     if (window.gsap) { const jt = JOBS.timeline(window.gsap); jt.progress(.62).pause(); JOBS.setActive(1) }
     JOBS.items.forEach((li, i) => li.onclick = () => JOBS.setActive(i));
@@ -535,10 +536,11 @@ function motion() {
   const mm = G.matchMedia();
 
   /* hero: the stand opens, packs drop onto it from the centre out, then spread apart on scroll */
+  document.documentElement.classList.remove('pre');
   const hp = $$('.hp'), order = hp.map(el => Math.abs(+el.dataset.x - 50));
   if (use3D) window.HERO3D.motion(G, ST);
   if (!use3D) G.from('#heroPlinth', { scaleX: 0, opacity: 0, duration: 1.2, ease: 'expo.out', delay: .1 });
-  if (!use3D) G.from(hp.map(el => $('.hp__d', el)), { y: () => -innerHeight * .55, opacity: 0, rotation: () => G.utils.random(-18, 18), duration: 1.15, ease: 'back.out(1.5)', delay: i => .45 + order[i] / 50 * .9 });
+  if (!use3D) G.from(hp.map(el => $('.hp__d', el)), { y: () => -innerHeight * .55, opacity: 0, rotation: () => G.utils.random(-7, 7), duration: 1.3, ease: 'back.out(1.15)', delay: i => .45 + order[i] / 50 * .9 });
   G.from('.hero h1 .w', { y: 46, opacity: 0, duration: 1, ease: 'expo.out', stagger: .09, delay: .15 });
   G.from(['.hero__lead', '.hero__copy .row', '.hero__cue'], { y: 22, opacity: 0, duration: 1, ease: 'expo.out', stagger: .1, delay: .55 });
   G.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6 } })

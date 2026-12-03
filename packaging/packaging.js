@@ -496,7 +496,7 @@ const F = SD.FORM, fT = k => esc(t(F[k]));
 $('#qf').innerHTML = `
   <div class="fld"><label for="f-name">${fT('name')} <em>*</em></label><input class="inp" id="f-name" name="name" autocomplete="name" data-req maxlength="120"></div>
   <div class="fld"><label for="f-company">${fT('company')}</label><input class="inp" id="f-company" name="company" autocomplete="organization" maxlength="160"></div>
-  <div class="fld"><label for="f-country">${fT('country')} <em>*</em></label><select class="inp" id="f-country" name="country" data-req><option value="">${fT('choose')}</option>${SD.COUNTRIES.map(c => `<option>${esc(t(c))}</option>`).join('')}<option>${fT('other')}</option></select></div>
+  <div class="fld"><label for="f-country">${fT('country')} <em>*</em></label><input class="inp" id="f-country" name="country" autocomplete="country-name" maxlength="80" placeholder="${esc(t(['اكتب اسم الدولة', 'Type your country']))}" data-req></div>
   <div class="fld"><label for="f-business">${fT('business')}</label><select class="inp" id="f-business" name="business"><option value="">${fT('choose')}</option>${SD.SECT.map(s => `<option>${esc(t(s.t))}</option>`).join('')}<option>${fT('other')}</option></select></div>
   <div class="fld"><label for="f-email">${fT('email')} <em>*</em></label><input class="inp" id="f-email" name="email" type="email" autocomplete="email" inputmode="email" dir="ltr" maxlength="160"></div>
   <div class="fld"><label for="f-phone">${fT('phone')}</label><input class="inp" id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="+966" maxlength="24"><small>${fT('phoneHint')}</small></div>

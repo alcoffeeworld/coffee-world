@@ -212,7 +212,7 @@ window.DEAL = (function () {
     $$('#dlSteps li').forEach((li, k) => { li.classList.toggle('on', k === i); li.classList.toggle('done', k < i) });
     $$('.dl__zone', svg).forEach((z, k) => { z.classList.toggle('on', k === i); if (k === i && z.getAnimations) z.getAnimations({ subtree: true }).forEach(a => { try { a.currentTime = 0 } catch (e) {} }) });
     const s = STAGES[i], card = $('#dlCard');
-    card.innerHTML = `<span class="jr__n" dir="ltr">${pad(i + 1)}</span>${AR ? `<span class="dl__k" dir="ltr">${s.k}</span>` : ''}<h3>${esc(t(s.t))}</h3><p>${esc(t(s.d))}</p>
+    card.innerHTML = `<span class="jr__n" dir="ltr">${pad(i + 1)}</span><h3>${esc(t(s.t))}</h3><p>${esc(t(s.d))}</p>
       <details class="dl__more"${open ? ' open' : ''}><summary>${esc(t(['التفاصيل', 'Details']))}</summary><ul>${s.x.map(v => `<li>${esc(t(v))}</li>`).join('')}</ul></details>`;
     $('details', card).addEventListener('toggle', e => { open = e.target.open });
     if (!reduce) card.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: 'cubic-bezier(.22,1,.36,1)' });

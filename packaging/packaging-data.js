@@ -44,8 +44,8 @@ window.SD = (function () {
     'why.eyebrow': 'Why choose us?', 'why.t': 'Clearer packaging, better decisions',
     'faq.eyebrow': 'Frequently asked questions', 'faq.t': 'Before you start',
     'faq.lead': 'Prices, quantities and lead times always depend on the pack, the factory, the destination and the specifications, so we set them out for each request in the quotation',
-    'q.eyebrow': 'Request a quote', 'q.t': 'Tell us about your product, and we will find the right pack',
-    'q.lead': 'Whether you need one specific pack or a full packaging range for a brand, share the details and we will start working on them',
+    'q.eyebrow': 'Request a quote', 'q.t': 'Bringing solutions closer, expanding what your business can do',
+    'q.lead': 'From packaging to custom manufacturing and complete supply, share your needs and we will work with you on solutions that fit your business and keep pace with your ambitions',
     'f.about': 'A packaging partner connecting brands and businesses in the Gulf with packaging factories and suppliers',
     'f.links': 'Sections', 'f.markets': 'Target markets', 'f.contact': 'Contact', 'f.rights': 'All rights reserved', 'f.privacy': 'Privacy policy',
     'p.t': 'Privacy policy'

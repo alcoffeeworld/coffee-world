@@ -1114,3 +1114,23 @@ html[dir=ltr] .dl__seg{--o:0%}
 .dl__tsh{animation:dlHopS 1.6s cubic-bezier(.45,0,.55,1) infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes dlHop{to{transform:translateY(-7px)}}
 @keyframes dlHopS{to{transform:scale(.8);opacity:.1}}
+
+/* quote form: calmer, lighter edges, softer beige */
+.form{background:#f8f4ee;border:1px solid #ece4d7;border-radius:26px;box-shadow:0 30px 60px -48px #3038413d;gap:20px 18px}
+.fld{gap:8px}
+.fld>label,.fld legend{font-size:.84rem;font-weight:500;color:var(--muted)}
+.inp{min-height:48px;padding:11px 15px;border-radius:12px;border:1px solid #e9e1d4;background:#fffdfa;font-size:.96rem;box-shadow:none;transition:border-color .3s,box-shadow .3s,background .3s}
+.inp::placeholder{color:#a3a9ae}
+.inp:hover{border-color:#d9cfbf}
+.inp:focus{border-color:#f4512488;background:#fff;box-shadow:0 0 0 4px #f4512414}
+textarea.inp{min-height:120px}
+.drop{border:1px solid #e9e1d4;border-radius:12px;background:#fffdfa;padding:14px;transition:border-color .3s,background .3s}
+.drop:hover{border-color:#f4512466;background:#fff}
+.drop strong{font-weight:600}
+.files li{background:#efe8dd}
+.check{font-size:.86rem}
+.check input{width:18px;height:18px}
+.form__foot{padding-top:2px;border-top:1px solid #ece4d7;margin-top:4px;padding-top:16px}
+.fld.err .inp,.fld.err .drop{border-color:#d9876f;background:#fffaf8}
+.fld .e{color:#b4553c}
+.quote__side .h2{font-size:clamp(1.9rem,1.2rem + 2.1vw,3.1rem);line-height:1.25}

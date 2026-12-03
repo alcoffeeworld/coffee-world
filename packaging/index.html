@@ -193,15 +193,31 @@ if(l==='en'){document.title='Packaging Solutions — From production lines to th
 </section>
 
 <!-- CHINA TO GULF -->
-<section class="route band" id="route" aria-labelledby="route-t">
-  <div class="wrap">
-    <div class="head center">
-      <h2 class="h2" id="route-t" data-t="route.t">نقرّب المسافات بين التصنيع وعلامتك</h2>
+<section class="jr" id="route" aria-labelledby="jr-t">
+  <div class="wrap jr__head">
+    <div>
+      <h2 class="h2" id="jr-t" data-t="jr.t">العالم مصدرنا، والمنطقة وجهتنا</h2>
+      <ul class="jr__tags"><li data-t="jr.tag1">تصنيع عالمي</li><li data-t="jr.tag2">توريد متكامل</li><li data-t="jr.tag3">وصول إقليمي</li></ul>
     </div>
-    <figure class="route__map" id="routeMap">
-      <figcaption class="fine" data-t="route.note">الخريطة توضيحية للأسواق التي نستهدفها، ولا تعني وجود فروع أو مستودعات أو عمليات قائمة في هذه الدول، المسارات تقريبية</figcaption>
-    </figure>
-    <ul class="route__markets" id="routeMarkets"></ul>
+    <p class="lead" data-t="jr.lead">نربط قدرات التصنيع العالمية باحتياجات الأعمال في الشرق الأوسط، من اختيار المصنع وتطوير المنتج إلى الشحن والتوريد والتسليم، ضمن منظومة واحدة تتكامل مع أعمالك</p>
+  </div>
+  <div class="jr__pin" id="jrPin">
+    <div class="wrap jr__body">
+      <div class="jr__stage" id="jrStage"></div>
+      <div class="jr__card" id="jrCard" aria-live="polite"></div>
+      <ol class="jr__steps" id="jrSteps"></ol>
+    </div>
+  </div>
+  <div class="wrap jr__value">
+    <h3 class="jr__vt" data-t="jr.vt">أعمالك في المنطقة، وإمكاناتك حول العالم</h3>
+    <ul class="jr__vals">
+      <li><b data-t="jr.v1t">جهة تواصل واحدة</b><span data-t="jr.v1d">لتنسيق سلسلة التوريد كاملة</span></li>
+      <li><b data-t="jr.v2t">حلول حسب احتياجك</b><span data-t="jr.v2d">من منتج واحد إلى تجهيز مشروع</span></li>
+      <li><b data-t="jr.v3t">خيارات تصنيع عالمية</b><span data-t="jr.v3d">مصادر وخامات ومنتجات متعددة</span></li>
+      <li><b data-t="jr.v4t">توريد يتجدد مع أعمالك</b><span data-t="jr.v4d">للطلبات الدورية والمشاريع والتوسع</span></li>
+    </ul>
+    <div class="jr__close"><p data-t="jr.close">أنت تدير أعمالك، ونحن ننسّق رحلة توريدها</p><a class="btn" href="#quote" data-t="jr.cta">لنبدأ رحلة التوريد</a></div>
+    <p class="fine" data-t="jr.note">مشهد توضيحي لمراحل التوريد، ولا يمثل منشآت أو وسائل نقل مملوكة لنا</p>
   </div>
 </section>
 
@@ -295,6 +311,7 @@ if(l==='en'){document.title='Packaging Solutions — From production lines to th
 <script src="making.js" defer></script>
 <script src="sectors.js" defer></script>
 <script src="engineering.js" defer></script>
+<script src="journey.js" defer></script>
 <script src="packaging.js" defer></script>
 </body>
 </html>

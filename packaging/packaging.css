@@ -909,3 +909,69 @@ html[dir=rtl] .eg__ctl button span{display:inline-block;transform:scaleX(-1)}
 .eg__pk:active{transform:none}
 .eg__pk:active b{opacity:.7}
 @media (max-width:900px){.eng__pick{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:22px}.eg__pk{white-space:nowrap}.eg__pk b{font-size:.98rem}}
+
+/* global sourcing journey */
+.jr{background:var(--sky);padding-top:clamp(44px,5.5vw,84px)}
+.jr__head{display:grid;grid-template-columns:1.1fr .9fr;gap:14px 40px;align-items:end;margin-bottom:clamp(18px,2.4vw,28px)}
+.jr__tags{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px}
+.jr__tags li{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--green)}
+.jr__tags li::before{content:"";width:8px;height:8px;border-radius:50%;background:#F45124}
+.jr__pin{min-height:100svh;display:flex;align-items:center;padding-block:clamp(20px,3vh,40px)}
+.jr__body{display:grid;grid-template-columns:1.75fr .75fr;grid-template-rows:auto auto;gap:16px clamp(18px,3vw,40px);align-items:center;width:100%}
+.jr__stage{position:relative;aspect-ratio:1040/680;max-height:72svh;width:100%;border-radius:30px;overflow:hidden;background:#D3E5E6;box-shadow:0 40px 70px -52px #344D52aa}
+.jr__stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.jr__card{display:grid;gap:10px;align-content:center;min-height:200px}
+.jr__n{font-size:3rem;font-weight:700;color:#F45124;line-height:1;font-feature-settings:"tnum"}
+.jr__card h3{font-size:clamp(1.5rem,1.1rem + 1.2vw,2.2rem);color:var(--accent)}
+.jr__card p{color:var(--char);line-height:1.8}
+.jr__steps{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.jr__steps li{display:grid;gap:4px;padding-top:9px;border-top:3px solid #344D5222;cursor:pointer;font-size:.82rem;color:var(--muted);transition:border-color .4s,color .4s}
+.jr__steps li b{font-feature-settings:"tnum"}
+.jr__steps li.done{border-color:#344D52;color:var(--char)}
+.jr__steps li.on{border-color:#F45124;color:#F45124;font-weight:600}
+.jr__value{display:grid;gap:22px;padding-block:clamp(36px,5vw,64px) clamp(44px,5.5vw,84px)}
+.jr__vt{font-size:clamp(1.6rem,1.2rem + 1.4vw,2.6rem);color:var(--accent)}
+.jr__vals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 28px}
+.jr__vals li{display:grid;gap:4px;padding-top:14px;border-top:1px solid var(--line2)}
+.jr__vals b{color:var(--green);font-size:1.05rem}
+.jr__vals span{color:var(--muted);font-size:.94rem}
+.jr__close{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:22px 26px;border-radius:22px;background:#344D52;color:#F5F1E7}
+.jr__close p{font-size:clamp(1.05rem,.95rem + .5vw,1.35rem);font-weight:600}
+.jr__close .btn{background:#F45124;border-color:#F45124;color:#fff}
+.jr .fine{margin-top:0}
+/* scene motion */
+.jr__smoke circle{animation:puff 3s ease-out infinite;opacity:0}
+.jr__pin .jr__pin{animation:none}
+g.jr__pin{animation:pinBob 2.4s ease-in-out infinite alternate}
+@keyframes pinBob{to{transform:translateY(-8px)}}
+.jr__lens{animation:lens 6s ease-in-out infinite alternate}
+@keyframes lens{0%{transform:translate(-160px,40px)}50%{transform:translate(0,0)}100%{transform:translate(70px,90px)}}
+.jr__belt>g{animation:belt2 6s linear infinite}
+@keyframes belt2{from{transform:translate(0,0);opacity:0}8%{opacity:1}92%{opacity:1}to{transform:translate(260px,150px);opacity:0}}
+.jr__press{animation:press 1.2s ease-in-out infinite}
+@keyframes press{50%{transform:translateY(14px)}}
+.jr__drive{animation:drive 5s linear infinite}
+@keyframes drive{from{transform:translate(0,0);opacity:0}10%{opacity:1}85%{opacity:1}to{transform:translate(var(--tx),var(--ty));opacity:0}}
+.jr__arm{transform-box:fill-box;transform-origin:100% 50%;animation:arm 5s ease-in-out infinite alternate}
+@keyframes arm{to{transform:rotate(-6deg)}}
+.jr__hook{animation:hook 2.5s ease-in-out infinite alternate}
+@keyframes hook{to{transform:translateY(40px)}}
+.jr__ship{animation:ship 9s ease-in-out infinite alternate}
+@keyframes ship{0%{transform:translate(-40px,0)}50%{transform:translate(0,-4px)}100%{transform:translate(60px,0)}}
+.jr__plane{animation:plane 8s linear infinite}
+@keyframes plane{from{transform:translate(-200px,60px);opacity:0}10%{opacity:1}90%{opacity:1}to{transform:translate(520px,-60px);opacity:0}}
+.jr__gate{transform-box:fill-box;transform-origin:0 50%;animation:gate 4s ease-in-out infinite}
+@keyframes gate{0%,30%{transform:rotate(0)}45%,75%{transform:rotate(-60deg)}90%,100%{transform:rotate(0)}}
+.jr__docs>g{animation:pinBob 3s ease-in-out infinite alternate}
+.jr__docs>g:nth-child(2){animation-delay:-1s}.jr__docs>g:nth-child(3){animation-delay:-2s}
+.jr__drop{animation:drop 3s ease-in-out infinite}
+@keyframes drop{0%{transform:translateY(-30px);opacity:0}25%,70%{transform:none;opacity:1}100%{opacity:0}}
+@media (max-width:900px){
+  .jr__head,.jr__body{grid-template-columns:1fr}
+  .jr__pin{min-height:0}
+  .jr__stage{aspect-ratio:4/3.4;max-height:none}
+  .jr__steps{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .jr__steps li span{display:none}
+  .jr__vals{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){.jr *{animation:none!important}}

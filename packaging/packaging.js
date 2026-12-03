@@ -451,38 +451,7 @@ const svcOn = li => { $$('#svcList li').forEach(x => x.classList.toggle('on', x 
 svcOn($('#svcList li'));
 { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) svcOn(e.target) }), { rootMargin: '-48% 0px -48% 0px' }); $$('#svcList li').forEach(li => io.observe(li)) }
 
-/* ---------- route map (land shapes reused from the coffee site's map.json) ---------- */
-$('#routeMarkets').innerHTML = SD.GCC.map(c => `<li>${esc(t(c.t))}</li>`).join('');
-$('#routeMap').insertAdjacentHTML('afterbegin', `<div class="route__legend"><span><i></i>${esc(t(SD.UI.sea))}</span><span><i class="air"></i>${esc(t(SD.UI.air))}</span></div>`);
-const SEA = 'M793 222C806 232 804 262 791 290C784 286 776 272 764 266C752 266 738 278 726 279C712 272 692 252 676 234C668 226 662 219 655 215';
-const AIR = 'M786 205Q720 150 648 211';
-function buildRoute(m) {
-  const land = m.land + Object.entries(m.c).filter(([k]) => k !== '156' && k !== '682').map(([, c]) => c.d).join('');
-  const vb = innerWidth < 700 ? '606 168 200 160' : '600 166 240 130';
-  const pins = SD.GCC.map(c => `<g transform="translate(${c.x} ${c.y})"><circle class="rpulse" r="2.2"/><circle class="rdot" r="1.15" stroke="#fff" stroke-width=".4"/><text class="rlbl rlbl--s" x="${c.lx}" y="${c.ly}" text-anchor="${(c.a === 'end') === !AR ? 'end' : 'start'}" ${AR ? 'direction="rtl"' : ''}>${esc(t(c.t))}</text></g>`).join('');
-  $('#routeMap').insertAdjacentHTML('afterbegin', `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(t(SD.UI.china))} → ${esc(t(SD.UI.gcc))}">
-    <path class="land" d="${land}"/><path class="land cn" d="${m.c['156'].d}"/><path class="land gcc" d="${m.c['682'].d}"/>
-    <path class="rline rline--air" id="rAir" d="${AIR}"/><path class="rline" id="rSea" d="${SEA}"/>
-    <g id="rShip"><path class="rship" d="M-2.6 -.8h5.2l-1 1.8h-3.2Z"/><rect class="rship" x="-1.6" y="-2" width="2.2" height="1.1" opacity=".75"/></g>
-    <g transform="translate(793 222)"><circle class="rpulse" r="3"/><circle r="1.6" fill="#ff5722" stroke="#fff" stroke-width=".5"/></g>
-    <g transform="translate(786 205)"><circle r="1.2" fill="#ff5722" stroke="#fff" stroke-width=".4"/></g>
-    <text class="rlbl" x="770" y="196" text-anchor="middle">${esc(t(SD.UI.china))}</text>
-    ${pins}
-  </svg>`);
-  const sea = $('#rSea'), air = $('#rAir'), len = sea.getTotalLength(), ship = $('#rShip');
-  sea.style.strokeDasharray = len;
-  const draw = k => { sea.style.strokeDashoffset = len * (1 - k); air.style.opacity = Math.min(1, k * 1.4); const p = sea.getPointAtLength(len * k), q = sea.getPointAtLength(Math.max(0, len * k - .5)); ship.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${(Math.atan2(p.y - q.y, p.x - q.x) * 180 / Math.PI + 180).toFixed(0)})`); ship.style.opacity = k > .02 && k < .99 ? 1 : 0 };
-  if (reduce || !window.gsap || !window.ScrollTrigger) { draw(1); return }
-  draw(0);
-  const o = { k: 0 };
-  gsap.to(o, { k: 1, ease: 'none', onUpdate: () => draw(o.k), scrollTrigger: { trigger: '#routeMap', start: 'top 75%', end: 'bottom 45%', scrub: .6 } });
-  ScrollTrigger.refresh();
-}
-{
-  let done = false;
-  const io = new IntersectionObserver(es => { if (done || !es.some(e => e.isIntersecting)) return; done = true; io.disconnect(); fetch('../map.json').then(r => { if (!r.ok) throw 0; return r.json() }).then(buildRoute).catch(() => { }) }, { rootMargin: '600px 0px' });
-  io.observe($('#routeMap'));
-}
+if (window.JOURNEY) window.JOURNEY.build();
 
 /* ---------- how we work ---------- */
 $('#howPath').insertAdjacentHTML('beforeend', SD.HOW.map((s, i) => `<li class="step"><span class="step__dot">${pad(i + 1)}</span><div class="step__c"><h3>${esc(t(s[0]))}</h3><p>${esc(t(s[1]))}</p></div></li>`).join(''));
@@ -585,7 +554,7 @@ document.addEventListener('click', e => {
   $('#quoteArt').innerHTML = comp([['box', 'greenG', 0, 30, 34, -3], ['bag', 'kraftG', 30, 6, 26, 2], ['pouch', 'kraftG', 58, 30, 24, -3], ['cup', 'paperG', 86, 40, 14, 4]], 'qp');
   const FL = [['#packaging', ['فئات التغليف', 'Packaging categories']], ['#materials', ['الخامات', 'Materials']], ['#making', ['رحلة التصنيع', 'Manufacturing']], ['#custom', ['من نخدم', 'Who we serve']], ['#finishes', ['التشطيبات', 'Finishes']], ['#sectors', ['القطاعات', 'Sectors']], ['#services', ['خدماتنا', 'Services']], ['#how', ['آلية العمل', 'How we work']], ['#faq', ['الأسئلة الشائعة', 'FAQ']]];
   $('#fLinks').innerHTML = FL.map(([h, x]) => `<li><a href="${h}">${esc(t(x))}</a></li>`).join('');
-  $('#fMarkets').textContent = SD.GCC.map(c => t(c.t)).join(AR ? '، ' : ', ');
+  $('#fMarkets').textContent = AR ? 'الشرق الأوسط' : 'The Middle East';
   const cl = [];
   if (em) cl.push(`<li><a href="mailto:${esc(em)}" dir="ltr">${esc(em)}</a></li>`);
   if (wa) cl.push(`<li><a href="https://wa.me/${wa}" target="_blank" rel="noopener" dir="ltr">+${wa}</a></li>`);
@@ -622,6 +591,7 @@ function motion() {
   }
   G.registerPlugin(ST);
   if (window.ENGINEERING) window.ENGINEERING.motion(G, ST);
+  if (window.JOURNEY) window.JOURNEY.motion(G, ST);
   const mm = G.matchMedia();
 
   /* hero: the stand opens, packs drop onto it from the centre out, then spread apart on scroll */

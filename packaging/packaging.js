@@ -482,19 +482,7 @@ svcOn($('#svcList li'));
 { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) svcOn(e.target) }), { rootMargin: '-48% 0px -48% 0px' }); $$('#svcList li').forEach(li => io.observe(li)) }
 
 if (window.JOURNEY) window.JOURNEY.build();
-
-/* ---------- how we work ---------- */
-$('#howPath').insertAdjacentHTML('beforeend', SD.HOW.map((s, i) => `<li class="step"><span class="step__dot">${pad(i + 1)}</span><div class="step__c"><h3>${esc(t(s[0]))}</h3><p>${esc(t(s[1]))}</p></div></li>`).join(''));
-
-/* ---------- reorders ---------- */
-$('#cycModels').innerHTML = SD.CYC.map((s, i) => `<li><b>${pad(i + 1)}</b><h3>${esc(t(s[0]))}</h3><p>${esc(t(s[1]))}</p></li>`).join('');
-{
-  const orb = [['cup', 'paperG'], ['pouch', 'kraftG'], ['box', 'greenG'], ['bag', 'kraftG'], ['burger', 'whiteG'], ['mailer', 'kraft']];
-  const R = 230, items = orb.map(([s, p], i) => { const a = i / orb.length * Math.PI * 2 - Math.PI / 2, x = 300 + Math.cos(a) * R, y = 300 + Math.sin(a) * R; const c = C[p]; return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="cyc__counter"><circle r="44" fill="#efe8dd"/><svg x="-30" y="-38" width="60" height="72" viewBox="0 0 100 120" style="${Object.entries(c).map(([k, v]) => `--${k}:${v}`).join(';')}"><use href="#p-${s}"/></svg></g></g>` }).join('');
-  const bars = [['#303841', 0], ['#ff5722', -3], ['#76abae', -6]].map(([c, d], i) => `<rect x="${236 + i * 46}" y="230" width="32" height="140" rx="8" fill="#e7e1d4"/><rect class="lvl" style="animation-delay:${d}s" x="${236 + i * 46}" y="230" width="32" height="140" rx="8" fill="${c}"/>`).join('');
-  const lbl = (txt, x, y) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="500" fill="#55606b" font-family="IBM Plex Sans Arabic,Inter,sans-serif">${esc(t(txt))}</text>`;
-  $('#cycArt').innerHTML = `<svg viewBox="0 0 600 600"><circle cx="300" cy="300" r="${R}" fill="none" stroke="#3038412b" stroke-dasharray="3 9"/><circle cx="300" cy="300" r="150" fill="#efe8dd" opacity=".7"/><g class="cyc__orbit"><path d="M300 70a230 230 0 0 1 72 11" fill="none" stroke="#303841" stroke-width="2.5" stroke-linecap="round"/><path d="M366 72l8 10-12 4" fill="none" stroke="#303841" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${items}</g>${bars}${lbl(SD.UI.cycSell, 300, 210)}${lbl(SD.UI.cycRe, 300, 400)}</svg>`;
-}
+if (window.DEAL) window.DEAL.build();
 
 /* ---------- why ---------- */
 $('#whyList').innerHTML = SD.WHY.map((s, i) => `<li class="rv"><b>${pad(i + 1)}</b><h3>${esc(t(s[0]))}</h3><p>${esc(t(s[1]))}</p></li>`).join('');
@@ -582,7 +570,7 @@ document.addEventListener('click', e => {
   if (em) btns.push(`<a class="btn btn--ghost" href="mailto:${esc(em)}">${esc(t(SD.UI.email))}</a>`);
   if (btns.length) { d.innerHTML = btns.join(''); d.hidden = false }
   $('#quoteArt').innerHTML = comp([['box', 'greenG', 0, 30, 34, -3], ['bag', 'kraftG', 30, 6, 26, 2], ['pouch', 'kraftG', 58, 30, 24, -3], ['cup', 'paperG', 86, 40, 14, 4]], 'qp');
-  const FL = [['#packaging', ['فئات التغليف', 'Packaging categories']], ['#materials', ['الخامات', 'Materials']], ['#making', ['رحلة التصنيع', 'Manufacturing']], ['#custom', ['من نخدم', 'Who we serve']], ['#finishes', ['التشطيبات', 'Finishes']], ['#sectors', ['القطاعات', 'Sectors']], ['#services', ['خدماتنا', 'Services']], ['#how', ['آلية العمل', 'How we work']], ['#faq', ['الأسئلة الشائعة', 'FAQ']]];
+  const FL = [['#packaging', ['فئات التغليف', 'Packaging categories']], ['#materials', ['الخامات', 'Materials']], ['#making', ['رحلة التصنيع', 'Manufacturing']], ['#custom', ['من نخدم', 'Who we serve']], ['#finishes', ['التشطيبات', 'Finishes']], ['#sectors', ['القطاعات', 'Sectors']], ['#services', ['خدماتنا', 'Services']], ['#deal', ['آلية العمل', 'How we work']], ['#faq', ['الأسئلة الشائعة', 'FAQ']]];
   $('#fLinks').innerHTML = FL.map(([h, x]) => `<li><a href="${h}">${esc(t(x))}</a></li>`).join('');
   $('#fMarkets').textContent = AR ? 'الشرق الأوسط' : 'The Middle East';
   const cl = [];
@@ -616,12 +604,12 @@ function motion() {
     document.documentElement.classList.add('no-motion');
     if (window.gsap) { const jt = JOBS.timeline(window.gsap); jt.progress(.62).pause(); JOBS.setActive(1) }
     JOBS.items.forEach((li, i) => li.onclick = () => JOBS.setActive(i));
-    $('#howFill').style.transform = 'scaleY(1)'; $$('.step').forEach(s => s.classList.add('on'));
     return;
   }
   G.registerPlugin(ST);
   if (window.ENGINEERING) window.ENGINEERING.motion(G, ST);
   if (window.JOURNEY) window.JOURNEY.motion(G, ST);
+  if (window.DEAL) window.DEAL.motion(G, ST);
   const mm = G.matchMedia();
 
   /* hero: the stand opens, packs drop onto it from the centre out, then spread apart on scroll */
@@ -685,10 +673,6 @@ function motion() {
   G.from('.fin__plate', { y: 60, rotation: START * 3, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.fin__ui', start: 'top 92%', end: 'top 55%', scrub: .5 } });
   G.from('.qp', { y: 80, opacity: 0, rotation: i => (i % 2 ? 10 : -10), stagger: .08, ease: 'none', scrollTrigger: { trigger: '#quoteArt', start: 'top 95%', end: 'top 60%', scrub: .5 } });
 
-  /* how we work: the line draws itself and lights each stage */
-  G.to('#howFill', { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '#howPath', start: 'top 65%', end: 'bottom 65%', scrub: .4 } });
-  $$('.step').forEach(s => ST.create({ trigger: s, start: 'top 66%', onEnter: () => s.classList.add('on'), onLeaveBack: () => s.classList.remove('on') }));
-  $$('.step__c').forEach((c, i) => G.from(c, { x: (i % 2 ? -1 : 1) * START * -40, opacity: 0, ease: 'none', scrollTrigger: { trigger: c, start: 'top 90%', end: 'top 65%', scrub: .4 } }));
 
   addEventListener('load', () => ST.refresh());
   setTimeout(() => ST.refresh(), 700);

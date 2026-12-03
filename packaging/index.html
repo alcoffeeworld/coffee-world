@@ -38,7 +38,7 @@ if(l==='en'){document.title='Packaging Solutions — From production lines to th
         <li><a href="#making" data-t="nav.make">التصنيع</a></li>
         <li><a href="#custom" data-t="nav.cus">من نخدم</a></li>
         <li><a href="#sectors" data-t="nav.sectors">القطاعات</a></li>
-        <li><a href="#how" data-t="nav.how">آلية العمل</a></li>
+        <li><a href="#deal" data-t="nav.how">آلية العمل</a></li>
       </ul>
     </nav>
     <a class="lang" id="lang" href="?lang=en" hreflang="en" lang="en">English</a>
@@ -221,28 +221,6 @@ if(l==='en'){document.title='Packaging Solutions — From production lines to th
   </div>
 </section>
 
-<!-- HOW WE WORK -->
-<section class="how band" id="how" aria-labelledby="how-t">
-  <div class="wrap">
-    <div class="head center">
-      <h2 class="h2" id="how-t" data-t="how.t">من فكرتك الأولى إلى طلبك القادم</h2>
-    </div>
-    <ol class="how__path" id="howPath"><li class="how__rail" aria-hidden="true"><i id="howFill"></i></li></ol>
-  </div>
-</section>
-
-<!-- REORDERS -->
-<section class="cyc band" id="continuous" aria-labelledby="cyc-t">
-  <div class="wrap cyc__grid">
-    <div>
-      <h2 class="h2" id="cyc-t" data-t="cyc.t">منتجاتك تُباع باستمرار، وعبواتك تصل باستمرار</h2>
-      <p class="lead" data-t="cyc.lead">سواء كنت تدير مقهى أو محمصة أو مصنعًا أو علامة تجارية، نساعدك في تخطيط طلبات العبوات المتكررة حسب مبيعاتك، حتى لا تنفد في منتصف الموسم</p>
-      <ul class="cyc__models" id="cycModels"></ul>
-    </div>
-    <div class="cyc__art" id="cycArt" aria-hidden="true"></div>
-  </div>
-</section>
-
 <!-- WHY US -->
 <section class="why band dark" id="why" aria-labelledby="why-t">
   <div class="wrap">
@@ -261,6 +239,29 @@ if(l==='en'){document.title='Packaging Solutions — From production lines to th
       <p class="lead" data-t="faq.lead">الأسعار والكميات والمدد تعتمد دائمًا على العبوة والمصنع والوجهة والمواصفات، لذلك نوضحها لكل طلب في عرض السعر</p>
     </div>
     <div class="faq__list" id="faqList"></div>
+  </div>
+</section>
+
+<!-- WORKING WITH US -->
+<section class="jr dl" id="deal" aria-labelledby="dl-t">
+  <div class="wrap jr__head">
+    <h2 class="h2" id="dl-t" data-t="dl.t">من أول اتفاق، إلى شراكة مستمرة</h2>
+    <p class="lead" data-t="dl.lead">تجربة تعامل متكاملة، تبدأ بفهم احتياجات أعمالك وتحديد المواصفات والكميات، وتمتد إلى اعتماد العينات والاتفاق التجاري والدفع والتنفيذ والتوريد المستمر</p>
+  </div>
+  <div class="jr__pin" id="dlPin">
+    <div class="wrap jr__body">
+      <div class="jr__stage" id="dlStage"></div>
+      <div class="jr__card" id="dlCard" aria-live="polite"></div>
+      <ol class="jr__steps" id="dlSteps"></ol>
+    </div>
+  </div>
+  <div class="wrap jr__value">
+    <div class="dl__end">
+      <div><h3 class="jr__vt" data-t="dl.et">شراكة تبدأ بطلب، وتتطور مع أعمالك</h3>
+      <p class="lead" data-t="dl.ed">سواء كنت تحتاج إلى طلب مستقل، أو تجهيز مشروع متكامل، أو توريد دوري ومستمر، نعمل معك على تطوير آلية تعامل تتناسب مع احتياجات أعمالك</p></div>
+      <a class="btn" href="#quote"><span data-t="dl.cta">شاركنا احتياجاتك</span> <span class="arrow">→</span></a>
+    </div>
+    <p class="fine" data-t="dl.note">مشهد توضيحي لمراحل التعامل، والتكاليف والمدد وشروط الدفع تُحدد لكل طلب في عرض السعر</p>
   </div>
 </section>
 
@@ -312,6 +313,7 @@ if(l==='en'){document.title='Packaging Solutions — From production lines to th
 <script src="sectors.js" defer></script>
 <script src="engineering.js" defer></script>
 <script src="journey.js" defer></script>
+<script src="deal.js" defer></script>
 <script src="packaging.js" defer></script>
 </body>
 </html>

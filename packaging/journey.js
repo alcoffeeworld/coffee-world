@@ -180,5 +180,5 @@ window.JOURNEY = (function () {
       return () => { clearInterval(autoT); s2.kill() };
     });
   }
-  return { build, motion };
+  return { build, motion, kit: { box, pt, P, sh, shadow, face, factory, chimney, truck, card, building } };
 })();

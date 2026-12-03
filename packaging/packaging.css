@@ -1034,3 +1034,10 @@ html[dir=ltr] :is(.mat__tab,.fin__b,.sec__b)::after{--o:left}
 .seg span:hover{color:var(--green)}
 .seg input:checked+span{color:var(--green);font-weight:600}
 .seg input:checked+span::after{transform:scaleX(1)}
+/* journey: text on the start side (right in Arabic), scene on the other */
+@media (min-width:901px){
+  .jr__body{grid-template-columns:.75fr 1.75fr}
+  .jr__card{grid-column:1;grid-row:1}
+  .jr__stage{grid-column:2;grid-row:1}
+  .jr__steps{grid-column:1/-1;grid-row:2}
+}

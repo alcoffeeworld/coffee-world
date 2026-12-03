@@ -79,7 +79,10 @@ window.ENGINEERING = (function () {
         part(cuboid(228, 28, 178, '#35565c', { top: '<i class="gb-logo"></i>' }), 0, 70, 0, [0, 280, 0]) }
   ];
 
-  let stage, panel, pick, cur = -1, tl = null, trig = null, G = null;
+  let stage, panel, pick, cur = -1, tl = null, G = null, world = null, sway = null, rx = null, ry = null, live = false, leaveT = 0;
+  const REST = { x: -16, y: -28 };
+  const HINT = ['مرّر الماوس فوق المجسّم لتفكيكه وتحريكه', 'Hover the model to take it apart and turn it'];
+  const HINT_T = ['المس المجسّم واسحب لتحريكه', 'Touch and drag the model to turn it'];
   function build() {
     stage = $('#engStage'); panel = $('#engPanel'); pick = $('#engPick');
     if (!stage) return;
@@ -87,31 +90,61 @@ window.ENGINEERING = (function () {
     pick.innerHTML = PRODUCTS.map((p, i) => `<button class="eg__pk" role="tab" aria-selected="false" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${p.icon}</svg><span><b>${esc(t(p.name))}</b><em>${esc(t(p.sub))}</em></span></button>`).join('');
     pick.addEventListener('click', e => { const b = e.target.closest('.eg__pk'); if (b) select(+b.dataset.i) });
     new ResizeObserver(() => stage.style.setProperty('--s', Math.min(1, stage.clientWidth / 820).toFixed(3))).observe(stage);
+    /* hover: explode and follow the pointer; leave: reassemble and settle */
+    const turn = e => {
+      if (!live || !rx) return;
+      const r = stage.getBoundingClientRect(), dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5;
+      ry(REST.y + dx * 220); rx(REST.x + dy * 70);
+    };
+    stage.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') open() });
+    stage.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || live) turn(e) });
+    stage.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') close() });
+    stage.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { clearTimeout(leaveT); open(); turn(e) } });
+    stage.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') { clearTimeout(leaveT); leaveT = setTimeout(close, 1400) } });
     select(0, true);
   }
-  function target() { return reduce ? 1 : (trig ? trig.progress : 0) }
+  function open() {
+    if (!G || !tl || reduce) return;
+    live = true; stage.classList.add('live');
+    if (sway) sway.pause();
+    G.to(tl, { progress: 1, duration: 1, ease: 'power3.out', overwrite: true });
+  }
+  function close() {
+    if (!G || !tl) return;
+    live = false; stage.classList.remove('live');
+    G.to(tl, { progress: 0, duration: .9, ease: 'power3.inOut', overwrite: true });
+    G.to(world, { rotationX: REST.x, rotationY: REST.y, duration: 1, ease: 'power3.inOut', overwrite: true, onComplete: startSway });
+  }
+  function startSway() {
+    if (!G || reduce || live) return;
+    if (sway) sway.kill();
+    sway = G.to(world, { rotationY: REST.y + 18, duration: 4.5, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  }
   function select(i, first) {
     if (i === cur) return;
     $$('.eg__pk', pick).forEach((b, k) => b.setAttribute('aria-selected', k === i));
     const swap = () => {
       cur = i;
       const P = PRODUCTS[i];
-      stage.innerHTML = `<div class="eg__3d"><div class="eg__fit"><div class="eg__world"><div class="g3 eg__shadow"></div>${P.build()}</div></div></div>`;
+      const touch = matchMedia('(hover: none)').matches;
+      stage.innerHTML = `<div class="eg__3d"><div class="eg__fit"><div class="eg__world"><div class="g3 eg__shadow"></div>${P.build()}</div></div></div><p class="eg__hint">${esc(t(touch ? HINT_T : HINT))}</p>`;
       panel.innerHTML = `<h3>${esc(t(P.title))}</h3><p>${esc(t(P.text))}</p>`;
+      world = $('.eg__world', stage);
       if (G) {
+        if (sway) sway.kill();
+        G.set(world, { rotationX: REST.x, rotationY: REST.y, transformPerspective: 0 });
+        rx = G.quickTo(world, 'rotationX', { duration: .8, ease: 'power3' });
+        ry = G.quickTo(world, 'rotationY', { duration: .8, ease: 'power3' });
         tl = G.timeline({ paused: true });
         $$('.eg__part', stage).forEach((el, k) => { const [x, y, z] = el.dataset.ex.split(',').map(Number); tl.to($('.eg__pp', el), { x, y: -y, z, duration: 1, ease: 'power2.inOut' }, k * .06) });
-        tl.to('.eg__shadow', { scale: 1.25, opacity: .55, duration: 1 }, 0);
-        if (first) tl.progress(target()); else { tl.progress(0); G.to(tl, { progress: target(), duration: 1.2, delay: .25, ease: 'power2.inOut' }) }
+        tl.to($('.eg__shadow', stage), { scale: 1.25, opacity: .55, duration: 1 }, 0);
+        if (reduce) tl.progress(1);
+        else if (live) open(); else startSway();
       }
       stage.classList.remove('swap');
     };
     if (first) swap(); else { stage.classList.add('swap'); setTimeout(swap, 250) }
   }
-  /* scroll: the pack comes apart as the section approaches, and closes again on the way back */
-  function motion(G2, ST) {
-    if (!stage || reduce) { if (tl) tl.progress(1); return }
-    trig = ST.create({ trigger: stage, start: 'top 80%', end: 'center 45%', scrub: .7, refreshPriority: -1, invalidateOnRefresh: true, onUpdate: s => { if (tl && !G2.isTweening(tl)) tl.progress(s.progress) } });
-  }
+  function motion() {}
   return { build, motion };
 })();

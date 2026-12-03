@@ -835,7 +835,7 @@ html[dir=rtl] .eg__ctl button span{display:inline-block;transform:scaleX(-1)}
 .eng__stage{aspect-ratio:16/11}
 .eg__3d{position:absolute;inset:0;perspective:1600px;perspective-origin:50% 28%}
 .eg__fit{position:absolute;left:50%;top:auto;bottom:20%;transform-style:preserve-3d;transform:scale(var(--s,1))}
-.eg__world{position:absolute;left:0;top:0;transform-style:preserve-3d;transform:rotateX(-16deg) rotateY(-28deg);animation:egSway 9s ease-in-out infinite alternate}
+.eg__world{position:absolute;left:0;top:0;transform-style:preserve-3d;transform:rotateX(-16deg) rotateY(-28deg)}
 @keyframes egSway{from{transform:rotateX(-16deg) rotateY(-38deg)}to{transform:rotateX(-16deg) rotateY(-6deg)}}
 .eg__part,.eg__pp{position:absolute;left:0;top:0;transform-style:preserve-3d}
 .f3{position:absolute;backface-visibility:visible}
@@ -852,3 +852,7 @@ html[dir=rtl] .eg__ctl button span{display:inline-block;transform:scaleX(-1)}
 .pu-foil{position:absolute;inset:0;background:linear-gradient(110deg,#b9bec1,#eef0f1 35%,#a7adb1 55%,#e4e7e9 75%,#b3b8bb)}
 @media (max-width:900px){.eng__ui{grid-template-columns:1fr}.eng__stage{aspect-ratio:1/1}}
 @media (prefers-reduced-motion:reduce){.eg__world{animation:none}}
+.eng__stage{cursor:grab;touch-action:pan-y}
+.eng__stage.live{cursor:grabbing}
+.eg__hint{position:absolute;inset:auto 0 18px;margin:0;text-align:center;font-size:.85rem;color:var(--muted);transition:opacity .4s;pointer-events:none}
+.eng__stage.live .eg__hint{opacity:0}

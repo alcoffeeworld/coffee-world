@@ -377,8 +377,8 @@ if (window.MAKING) window.MAKING.build();
 
 /* ---------- customisation: an isometric box that gains identity step by step ---------- */
 if (window.SECTORS) window.SECTORS.build();
+if (window.ENGINEERING) window.ENGINEERING.build();
 decorateChips(document);
-$('#cusTrio').innerHTML = SD.TRIO.map(x => `<div class="duo rv"><div class="duo__vis" aria-hidden="true">${P(x.s, x.a)}<span class="duo__arrow">→</span>${P(x.s, x.b)}</div><h3>${esc(t(x.t))}</h3><p>${esc(t(x.d))}</p><span class="vh">${esc(t(SD.UI.before))} / ${esc(t(SD.UI.after))}</span></div>`).join('');
 
 /* ---------- printing & finishing: one box lid, restyled per finish ---------- */
 $('#finPlate').innerHTML = `<svg viewBox="0 0 600 440" class="fp" id="fp" data-f="emboss">

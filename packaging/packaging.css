@@ -1144,3 +1144,7 @@ textarea.inp{min-height:120px}
 .pack__head .lead,.head .lead,.mk__head .lead,.sxs__head .lead,.eng__head .lead,.jr__head .lead{max-width:72ch;margin:0}
 .mk__head>div,.jr__head>div{display:contents}
 .jr__head .jr__tags{order:3;margin-top:4px}
+
+/* tighter hand-off from the roles scene into the categories title */
+.pack{padding-top:clamp(20px,2.4vw,36px)}
+@media (min-width:901px){.pack{margin-top:calc(-1 * clamp(110px,18svh,190px));position:relative}}

@@ -621,6 +621,7 @@ function motion() {
     return;
   }
   G.registerPlugin(ST);
+  if (window.ENGINEERING) window.ENGINEERING.motion(G, ST);
   const mm = G.matchMedia();
 
   /* hero: the stand opens, packs drop onto it from the centre out, then spread apart on scroll */

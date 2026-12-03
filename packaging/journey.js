@@ -119,28 +119,27 @@ window.JOURNEY = (function () {
       return out;
     }
   ];
-  /* one route through every stage, and a return arc back to the start */
+  /* one route through every stage,  */
   const ROUTE = `M150 ${GY + 30}C330 ${GY + 120} 520 ${GY + 140} 760 ${GY + 160}S1150 ${GY + 70} 1380 ${GY + 120}S1700 ${GY + 200} 1980 ${GY + 90}S2400 ${GY + 60} 2700 ${GY + 150}S3080 ${GY + 160} 3300 ${GY + 110}S3600 ${GY + 60} 3700 ${GY + 40}`;
-  const LOOP = `M3700 ${GY + 40}C3500 40 300 20 150 ${GY + 30}`;
 
   function scene() {
     return `<svg viewBox="${CAM[0]} ${VY} ${VW} ${VH}" id="jrSvg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs><linearGradient id="jrSoft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="jrBlur" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="6"/></filter></defs><rect x="0" y="0" width="${W}" height="${H}" fill="${SKY}"/>
       <path d="M0 ${GY - 40}H${W}V${H}H0Z" fill="${CR}"/>
       ${STAGES.map((_, i) => `<g class="jr__zone" data-z="${i}">${Z[i](i * ZW)}</g>`).join('')}
-      <path d="${LOOP}" fill="none" stroke="${OR}" stroke-width="4" stroke-dasharray="2 11" stroke-linecap="round" id="jrLoop"/>
-      <path d="${ROUTE}" fill="none" stroke="${OR}" stroke-width="5" stroke-linecap="round" id="jrRoute"/>
-      <circle r="10" fill="${OR}" stroke="#fff" stroke-width="4" id="jrDot"/>
+      <path d="${ROUTE}" fill="none" stroke="${OR}" stroke-width="10" stroke-linecap="round" opacity=".1" id="jrGlow"/>
+      <path d="${ROUTE}" fill="none" stroke="${OR}" stroke-width="3" stroke-linecap="round" opacity=".9" id="jrRoute"/>
+      <circle r="11" fill="${OR}" opacity=".18" id="jrHalo"/><circle r="6" fill="${OR}" stroke="#fff" stroke-width="3" id="jrDot"/>
     </svg>`;
   }
 
-  let root, svg, route, loop, dot, len, llen, cur = -1, autoT = 0;
+  let root, svg, route, glow, halo, dot, len, cur = -1, autoT = 0;
   function build() {
     root = $('#jrStage'); if (!root) return;
     root.innerHTML = scene();
-    svg = $('#jrSvg', root); route = $('#jrRoute', root); loop = $('#jrLoop', root); dot = $('#jrDot', root);
-    len = route.getTotalLength(); llen = loop.getTotalLength();
-    route.style.strokeDasharray = len; loop.style.strokeDashoffset = 0;
+    svg = $('#jrSvg', root); route = $('#jrRoute', root); glow = $('#jrGlow', root); halo = $('#jrHalo', root); dot = $('#jrDot', root);
+    len = route.getTotalLength();
+    route.style.strokeDasharray = len; glow.style.strokeDasharray = len;
     $('#jrSteps').innerHTML = STAGES.map((s, i) => `<li data-i="${i}" tabindex="0" role="button"><b dir="ltr">${pad(i + 1)}</b><span>${esc(t(s.t))}</span></li>`).join('');
     progress(reduce ? 1 : 0);
   }
@@ -157,9 +156,8 @@ window.JOURNEY = (function () {
     const camX = CAM[Math.min(i, CAM.length - 1)] + ((CAM[Math.min(i + 1, CAM.length - 1)] || 0) - CAM[Math.min(i, CAM.length - 1)]) * e;
     svg.setAttribute('viewBox', `${camX.toFixed(1)} ${VY} ${VW} ${VH}`);
     const r = Math.min(1, p * 1.04);
-    route.style.strokeDashoffset = len * (1 - r);
-    const q = route.getPointAtLength(len * r); dot.setAttribute('cx', q.x); dot.setAttribute('cy', q.y);
-    loop.style.opacity = p > .9 ? Math.min(1, (p - .9) * 12) : 0;
+    route.style.strokeDashoffset = glow.style.strokeDashoffset = len * (1 - r);
+    const q = route.getPointAtLength(len * r); dot.setAttribute('cx', q.x); dot.setAttribute('cy', q.y); halo.setAttribute('cx', q.x); halo.setAttribute('cy', q.y);
     setStage(Math.min(STAGES.length - 1, Math.round(f)));
   }
   function motion(G, ST) {

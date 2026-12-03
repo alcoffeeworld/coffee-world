@@ -975,3 +975,5 @@ g.jr__pin{animation:pinBob 3.2s cubic-bezier(.45,0,.55,1) infinite alternate}
   .jr__vals{grid-template-columns:1fr 1fr}
 }
 @media (prefers-reduced-motion:reduce){.jr *{animation:none!important}}
+#jrHalo{animation:halo 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes halo{50%{transform:scale(1.6);opacity:.05}}

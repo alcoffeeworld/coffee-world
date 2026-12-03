@@ -115,7 +115,7 @@ addEventListener('DOMContentLoaded', () => decorateChips(document));
 /* ---------- static texts, brand, language switch ---------- */
 if (!AR) {
   $$('[data-t]').forEach(el => { const v = SD.EN[el.dataset.t]; if (v) el.textContent = v; });
-  const m = $('meta[name=description]'); if (m) m.content = 'End-to-end packaging for brands and businesses in the Gulf: cups, boxes, bags, bottles and mailers in custom materials and finishes, with sample, production and shipping coordination from China.';
+  const m = $('meta[name=description]'); if (m) m.content = 'End-to-end packaging for brands and businesses in the Gulf: cups, boxes, bags, bottles and mailers in custom materials and finishes, with sample, production and shipping coordination from China';
   $('#nav').setAttribute('aria-label', 'Page sections');
   $('.brand').setAttribute('aria-label', 'Home');
   $('#privClose').setAttribute('aria-label', 'Close');

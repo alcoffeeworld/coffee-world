@@ -834,7 +834,7 @@ html[dir=rtl] .eg__ctl button span{display:inline-block;transform:scaleX(-1)}
 .eng__ui{grid-template-columns:1.8fr .7fr}
 .eng__stage{aspect-ratio:16/11}
 .eg__3d{position:absolute;inset:0;perspective:1600px;perspective-origin:50% 28%}
-.eg__fit{position:absolute;left:50%;top:auto;bottom:20%;transform-style:preserve-3d;transform:scale(var(--s,1))}
+.eg__fit{position:absolute;left:50%;top:auto;bottom:30%;transform-style:preserve-3d;transform:scale(var(--s,1))}
 .eg__world{position:absolute;left:0;top:0;transform-style:preserve-3d;transform:rotateX(-16deg) rotateY(-28deg)}
 @keyframes egSway{from{transform:rotateX(-16deg) rotateY(-38deg)}to{transform:rotateX(-16deg) rotateY(-6deg)}}
 .eg__part,.eg__pp{position:absolute;left:0;top:0;transform-style:preserve-3d}
@@ -856,3 +856,11 @@ html[dir=rtl] .eg__ctl button span{display:inline-block;transform:scaleX(-1)}
 .eng__stage.live{cursor:grabbing}
 .eg__hint{position:absolute;inset:auto 0 18px;margin:0;text-align:center;font-size:.85rem;color:var(--muted);transition:opacity .4s;pointer-events:none}
 .eng__stage.live .eg__hint{opacity:0}
+.bean{width:18px;height:26px;border-radius:50%;background:radial-gradient(ellipse at 35% 30%,#8a6240,#5b3d26);box-shadow:inset 0 0 0 1px #3a2a1e}
+.bean::after{content:"";position:absolute;left:8px;top:3px;bottom:3px;width:2px;border-radius:2px;background:#3a2a1e}
+.eg__parts{display:grid;gap:0;margin-top:6px;max-height:380px;overflow:auto;scrollbar-width:thin}
+.eg__parts li{display:grid;grid-template-columns:2.4ch 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);animation:chipIn .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i) * 45ms)}
+.eg__parts b{font-size:.72rem;color:var(--accent);padding-top:.3em;font-feature-settings:"tnum"}
+.eg__parts strong{display:block;font-size:.92rem;color:var(--green);font-weight:600}
+.eg__parts em{display:block;font-style:normal;font-size:.8rem;color:var(--muted);line-height:1.45}
+.eng__ui{grid-template-columns:1.6fr .9fr}

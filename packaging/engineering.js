@@ -109,7 +109,7 @@ window.ENGINEERING = (function () {
     stage = $('#engStage'); panel = $('#engPanel'); pick = $('#engPick');
     if (!stage) return;
     G = window.gsap || null;
-    pick.innerHTML = PRODUCTS.map((p, i) => `<button class="eg__pk" role="tab" aria-selected="false" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${p.icon}</svg><span><b>${esc(t(p.name))}</b><em>${esc(t(p.sub))}</em></span></button>`).join('');
+    pick.innerHTML = PRODUCTS.map((p, i) => `<button class="eg__pk" role="tab" aria-selected="false" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${p.icon}</svg><span><b>${esc(t(p.name))}</b></span></button>`).join('');
     pick.addEventListener('click', e => { const b = e.target.closest('.eg__pk'); if (b) select(+b.dataset.i) });
     new ResizeObserver(() => stage.style.setProperty('--s', Math.min(.9, stage.clientWidth / 900).toFixed(3))).observe(stage);
     /* hover: explode and follow the pointer; leave: reassemble and settle */

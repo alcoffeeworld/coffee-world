@@ -896,3 +896,16 @@ html[dir=rtl] .eg__ctl button span{display:inline-block;transform:scaleX(-1)}
 .mk__tab:active{transform:none}
 .mk__tab:active b{opacity:.7}
 @media (max-width:900px){.mk__tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:22px}.mk__tab{white-space:nowrap}}
+/* engineering picker: same underline tabs as the manufacturing lines */
+.eng__pick{display:flex;flex-wrap:wrap;gap:6px 28px;border-bottom:1px solid var(--line)}
+.eg__pk,.eg__pk:hover,.eg__pk[aria-selected=true]{flex:none;width:auto;padding:8px 2px 12px;gap:8px;border:0;border-radius:0;background:none!important;box-shadow:none!important;position:relative;color:var(--muted)}
+.eg__pk b{font-size:.98rem;font-weight:500;color:inherit;transition:color .3s}
+.eg__pk svg{width:20px;height:20px;opacity:.7;transition:opacity .3s}
+.eg__pk::after{content:"";position:absolute;inset:auto 0 -1px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.eg__pk:hover b{color:var(--green)}
+.eg__pk[aria-selected=true] b{color:var(--green);font-weight:600}
+.eg__pk[aria-selected=true] svg{opacity:1}
+.eg__pk[aria-selected=true]::after{transform:scaleX(1)}
+.eg__pk:active{transform:none}
+.eg__pk:active b{opacity:.7}
+@media (max-width:900px){.eng__pick{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:22px}.eg__pk{white-space:nowrap}.eg__pk b{font-size:.98rem}}

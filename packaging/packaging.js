@@ -410,86 +410,8 @@ if (window.SECTORS) window.SECTORS.build();
 if (window.ENGINEERING) window.ENGINEERING.build();
 decorateChips(document);
 
-/* ---------- printing & finishing: one box lid, restyled per finish ---------- */
-$('#finPlate').innerHTML = `<svg viewBox="0 0 600 440" class="fp" id="fp" data-f="emboss">
-  <defs>
-    <linearGradient id="fGold" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#9c7a42"/><stop offset=".45" stop-color="#f3dfae"/><stop offset=".55" stop-color="#e2c27f"/><stop offset="1" stop-color="#8f6d38"/></linearGradient>
-    <linearGradient id="fGloss" x1="0" x2="1" y1="0" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".55"/><stop offset=".52" stop-color="#fff" stop-opacity=".08"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="fSpot" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#b9a98f"/><stop offset=".42" stop-color="#cdbfaa"/><stop offset=".5" stop-color="#ffffff"/><stop offset=".58" stop-color="#cdbfaa"/><stop offset="1" stop-color="#b9a98f"/></linearGradient>
-    <linearGradient id="fFilm" x1="0" x2="1" y1="0" y2="1"><stop offset=".2" stop-color="#fff" stop-opacity="0"/><stop offset=".4" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <filter id="fNoise" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .08 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
-    <clipPath id="fWin"><rect x="226" y="236" width="148" height="78" rx="12"/></clipPath>
-    <g id="fMark"><rect x="-92" y="-38" width="56" height="56" rx="12"/><text x="-20" y="2" direction="ltr" font-family="Inter,IBM Plex Sans Arabic,sans-serif" font-size="34" font-weight="700" letter-spacing="1">${esc(t(SD.UI.logo))}</text></g>
-  </defs>
-  <ellipse cx="300" cy="402" rx="250" ry="24" fill="url(#gSh)"/>
-  <g class="fp__base"><rect x="62" y="74" width="476" height="300" rx="14" fill="#a99a80"/><circle cx="150" cy="80" r="7" fill="#9aa7a2"/><circle cx="450" cy="80" r="7" fill="#9aa7a2"/></g>
-  <g class="fp__lid">
-    <rect x="50" y="56" width="500" height="320" rx="16" fill="#cdbfaa"/>
-    <rect x="50" y="350" width="500" height="26" rx="10" fill="#b9a98f"/>
-    <rect x="50" y="56" width="500" height="300" rx="16" fill="#e2d7c6"/>
-    <rect class="fp__matte" x="50" y="56" width="500" height="300" rx="16" fill="#fff" filter="url(#fNoise)"/>
-    <g class="fp__win"><rect x="226" y="236" width="148" height="78" rx="12" fill="#efe6d4"/><g clip-path="url(#fWin)"><circle cx="258" cy="276" r="20" fill="#6b4a2f"/><circle cx="300" cy="270" r="20" fill="#7a5636"/><circle cx="342" cy="278" r="20" fill="#5f412a"/><rect x="226" y="236" width="148" height="78" fill="url(#fFilm)"/></g><rect x="226" y="236" width="148" height="78" rx="12" fill="none" stroke="#b9a98f" stroke-width="3"/></g>
-    <g transform="translate(300 176)">
-      <g class="fp__l fp__l--plain" fill="#303841"><use href="#fMark"/></g>
-      <g class="fp__l fp__l--emb"><g transform="translate(-2 -2)" fill="#fff" opacity=".35"><use href="#fMark"/></g><g transform="translate(2.5 2.5)" fill="#000" opacity=".45"><use href="#fMark"/></g><g fill="#e2d7c6"><use href="#fMark"/></g></g>
-      <g class="fp__l fp__l--deb"><g transform="translate(2 2)" fill="#fff" opacity=".22"><use href="#fMark"/></g><g transform="translate(-2 -2)" fill="#000" opacity=".5"><use href="#fMark"/></g><g fill="#e2d7c6"><use href="#fMark"/></g></g>
-      <g class="fp__l fp__l--foil" fill="url(#fGold)"><use href="#fMark"/></g>
-      <g class="fp__l fp__l--spot" fill="url(#fSpot)"><use href="#fMark"/></g>
-    </g>
-    <rect class="fp__gloss" x="50" y="56" width="500" height="300" rx="16" fill="url(#fGloss)"/>
-  </g>
-</svg>`;
-$('#finList').innerHTML = SD.FIN.map((f, i) => `<button class="fin__b" role="tab" id="fb-${f.id}" aria-controls="finInfo" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-i="${i}">${esc(t(f.t))}</button>`).join('');
-function showFin(i) {
-  const f = SD.FIN[i];
-  $$('.fin__b').forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1 });
-  $('#fp').dataset.f = f.id;
-  $('#finInfo').setAttribute('aria-labelledby', 'fb-' + f.id);
-  $('#finInfo').innerHTML = `<h3 class="mat__anim">${esc(t(f.t))}</h3><p class="mat__anim">${esc(t(f.d))}</p><p class="eyebrow">${esc(t(SD.UI.finUse))}</p><ul class="chips">${f.u.map(x => `<li>${esc(t(x))}</li>`).join('')}</ul>`;
-}
-showFin(0);
-$('#finList').addEventListener('click', e => { const b = e.target.closest('.fin__b'); if (b) showFin(+b.dataset.i) });
-tabKeys($('#finList'), '.fin__b', SD.FIN.length, showFin);
-
-/* ---------- sectors ---------- */
-$('#secList').innerHTML = SD.SECT.map((s, i) => `<button class="sec__b" role="tab" aria-selected="${i === 0}" aria-controls="secView" id="sb-${i}" data-i="${i}" tabindex="${i === 0 ? 0 : -1}">${esc(t(s.t))}</button>`).join('');
-function showSec(i) {
-  const s = SD.SECT[i];
-  $$('.sec__b').forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1 });
-  $('#secView').setAttribute('aria-labelledby', 'sb-' + i);
-  $('#secView').innerHTML = `<div class="sec__art mat__anim">${s.v.map(([n, p]) => P(n, p)).join('')}</div><h3>${esc(t(s.t))}</h3><p>${esc(t(s.d))}</p>
-    <ul class="chips">${s.pk.map(x => `<li>${esc(t(x))}</li>`).join('')}</ul>
-    <a class="tlink" href="#quote" data-cat="${s.cat}" data-biz="${i}" data-prod="${esc(s.pk.map(x => t(x)).join(AR ? '، ' : ', '))}">${esc(t(SD.UI.askSector))} <span class="arrow">→</span></a>`;
-}
-showSec(0);
-$('#secList').addEventListener('click', e => { const b = e.target.closest('.sec__b'); if (b) showSec(+b.dataset.i) });
-tabKeys($('#secList'), '.sec__b', SD.SECT.length, showSec);
-
-/* ---------- services ---------- */
-const ART = {
-  factory: '<path d="M60 230V150l50 30v-30l50 30v-30l50 30V90h24v140Z"/><path d="M234 90h24v140"/><path d="M40 230h280"/><path d="M90 205h24M140 205h24M190 205h24"/><path d="M246 80q8-16 0-30q-8-14 4-26"/>',
-  sample: '<path d="M110 120l70-30 70 30-70 30Z"/><path d="M110 120v70l70 30v-70M250 120v70l-70 30"/><path d="M250 150l40 14"/><rect x="286" y="152" width="40" height="26" rx="4"/><path d="M80 240h240"/>',
-  docs: '<rect x="96" y="60" width="110" height="150" rx="6"/><rect x="156" y="84" width="110" height="150" rx="6"/><path d="M176 120h70M176 140h70M176 160h46M116 90h50"/><path d="M182 196l14 12 26-28"/>',
-  qc: '<path d="M90 150l60-26 60 26-60 26Z"/><path d="M90 150v56l60 26v-56M210 150v56l-60 26"/><circle cx="232" cy="110" r="38"/><path d="M259 137l34 34"/><path d="M216 110l11 11 21-22"/>',
-  ship: '<path d="M40 190h280l-30 40H74Z"/><path d="M90 190v-30h50v30M140 190v-46h50v46M190 190v-30h50v30M240 190v-22h40v22"/><path d="M110 160v30M160 144v46M210 160v30"/><path d="M30 246q20-10 40 0t40 0 40 0 40 0 40 0 40 0 40 0"/>',
-  store: '<path d="M60 230V100l120-50 120 50v130"/><path d="M90 230v-90h180v90"/><path d="M90 170h180M90 200h180"/><rect x="104" y="148" width="30" height="22"/><rect x="144" y="148" width="30" height="22"/><rect x="200" y="178" width="30" height="22"/><rect x="236" y="178" width="30" height="22"/>',
-  cycle: '<path d="M250 150a70 70 0 1 1-20-50"/><path d="M234 74l-4 28 28 2"/><path d="M150 150l30-14 30 14-30 14Z"/><path d="M150 150v26l30 14v-26M210 150v26l-30 14"/>'
-};
-$('#svcArt').innerHTML = Object.entries(ART).map(([k, d]) => `<svg viewBox="0 0 360 270" data-k="${k}" fill="none" stroke="#76abae" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`).join('') + `<figcaption id="svcCap"></figcaption>`;
-$('#svcList').innerHTML = SD.SVC.map((s, i) => `<li data-k="${s[2]}"><b>${pad(i + 1)}</b><h3>${esc(t(s[0]))}</h3><p>${esc(t(s[1]))}</p></li>`).join('');
-const svcOn = li => { $$('#svcList li').forEach(x => x.classList.toggle('on', x === li)); $$('#svcArt svg').forEach(s => s.classList.toggle('on', s.dataset.k === li.dataset.k)); $('#svcCap').textContent = t(SD.SVC_ART[li.dataset.k]) };
-svcOn($('#svcList li'));
-{ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) svcOn(e.target) }), { rootMargin: '-48% 0px -48% 0px' }); $$('#svcList li').forEach(li => io.observe(li)) }
-
 if (window.JOURNEY) window.JOURNEY.build();
 if (window.DEAL) window.DEAL.build();
-
-/* ---------- why ---------- */
-$('#whyList').innerHTML = SD.WHY.map((s, i) => `<li class="rv"><b>${pad(i + 1)}</b><h3>${esc(t(s[0]))}</h3><p>${esc(t(s[1]))}</p></li>`).join('');
-$('#whyList').insertAdjacentHTML('afterend', `<p class="why__note">${esc(t(SD.UI.whyNote))}</p>`);
-
-/* ---------- faq ---------- */
-$('#faqList').innerHTML = SD.FAQ.map(q => `<details class="qa"><summary>${esc(t(q[0]))}</summary><p>${esc(t(q[1]))}</p></details>`).join('');
 
 /* ---------- quote form ---------- */
 const F = SD.FORM, fT = k => esc(t(F[k]));
@@ -570,7 +492,7 @@ document.addEventListener('click', e => {
   if (em) btns.push(`<a class="btn btn--ghost" href="mailto:${esc(em)}">${esc(t(SD.UI.email))}</a>`);
   if (btns.length) { d.innerHTML = btns.join(''); d.hidden = false }
   $('#quoteArt').innerHTML = comp([['box', 'greenG', 0, 30, 34, -3], ['bag', 'kraftG', 30, 6, 26, 2], ['pouch', 'kraftG', 58, 30, 24, -3], ['cup', 'paperG', 86, 40, 14, 4]], 'qp');
-  const FL = [['#packaging', ['فئات التغليف', 'Packaging categories']], ['#materials', ['الخامات', 'Materials']], ['#making', ['رحلة التصنيع', 'Manufacturing']], ['#custom', ['من نخدم', 'Who we serve']], ['#finishes', ['التشطيبات', 'Finishes']], ['#sectors', ['القطاعات', 'Sectors']], ['#services', ['خدماتنا', 'Services']], ['#deal', ['آلية العمل', 'How we work']], ['#faq', ['الأسئلة الشائعة', 'FAQ']]];
+  const FL = [['#packaging', ['فئات التغليف', 'Packaging categories']], ['#materials', ['الخامات', 'Materials']], ['#making', ['رحلة التصنيع', 'Manufacturing']], ['#custom', ['من نخدم', 'Who we serve']], ['#deal', ['آلية العمل', 'How we work']]];
   $('#fLinks').innerHTML = FL.map(([h, x]) => `<li><a href="${h}">${esc(t(x))}</a></li>`).join('');
   $('#fMarkets').textContent = AR ? 'الشرق الأوسط' : 'The Middle East';
   const cl = [];
@@ -670,7 +592,6 @@ function motion() {
   });
 
   G.from('.mat__ui', { y: 40, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.mat__ui', start: 'top 92%', end: 'top 60%', scrub: .5 } });
-  G.from('.fin__plate', { y: 60, rotation: START * 3, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.fin__ui', start: 'top 92%', end: 'top 55%', scrub: .5 } });
   G.from('.qp', { y: 80, opacity: 0, rotation: i => (i % 2 ? 10 : -10), stagger: .08, ease: 'none', scrollTrigger: { trigger: '#quoteArt', start: 'top 95%', end: 'top 60%', scrub: .5 } });
 
 

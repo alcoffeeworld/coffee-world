@@ -182,21 +182,27 @@ window.DEAL = (function () {
     return `<svg viewBox="${CAM[0]} ${VY} ${VW} ${VH}" id="dlSvg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs><linearGradient id="dlCup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".02"/><stop offset=".35" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient></defs>
       <rect x="0" y="0" width="${W}" height="${H}" fill="${SKY}"/><path d="M0 ${GY - 40}H${W}V${H}H0Z" fill="${CR}"/>
+      <path d="${ROUTE}" fill="none" stroke="none" id="dlRoute"/><g id="dlTiles"></g>
       ${STAGES.map((_, i) => `<g class="dl__zone" data-z="${i}">${Z[i](i * ZW)}</g>`).join('')}
-      <path d="${ROUTE}" fill="none" stroke="${OR}" stroke-width="10" stroke-linecap="round" opacity=".1" id="dlGlow"/>
-      <path d="${ROUTE}" fill="none" stroke="${OR}" stroke-width="3" stroke-linecap="round" opacity=".9" id="dlRoute"/>
-      <circle r="11" fill="${OR}" opacity=".18" id="dlHalo"/><circle r="6" fill="${OR}" stroke="#fff" stroke-width="3" id="dlDot"/>
+      <g id="dlToken"><ellipse rx="20" ry="7" fill="${CH}" opacity=".16" filter="url(#jrBlur)" class="dl__tsh"/><g class="dl__hop">${K.box(-15.6, -26, 18, 18, 16, OR)}<path d="M-8 -30l8 4.6 8 -4.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/></g></g>
     </svg>`;
   }
 
-  let root, svg, route, glow, halo, dot, len, cur = -1, autoT = 0;
+  let root, svg, route, token, tiles = [], lit = -1, len, cur = -1, autoT = 0;
   function build() {
     root = $('#dlStage'); if (!root || !window.JOURNEY) return;
     K = window.JOURNEY.kit;
     root.innerHTML = scene();
-    svg = $('#dlSvg', root); route = $('#dlRoute', root); glow = $('#dlGlow', root); halo = $('#dlHalo', root); dot = $('#dlDot', root);
+    svg = $('#dlSvg', root); route = $('#dlRoute', root); token = $('#dlToken', root);
     len = route.getTotalLength();
-    route.style.strokeDasharray = len; glow.style.strokeDasharray = len;
+    /* a paved path of soft stepping tiles under the scene; tiles light up as the order passes */
+    const STEP = 46, n = Math.floor(len / STEP), stops = CAM.map(c => c + VW / 2);
+    let html = '';
+    for (let k = 0; k <= n; k++) {
+      const q = route.getPointAtLength(k * STEP), big = stops.some(sx => Math.abs(q.x - sx) < STEP / 2), w = big ? 24 : 15, h = w * .56;
+      html += `<path class="dl__tile${big ? ' dl__tile--stop' : ''}" d="M${q.x.toFixed(1)} ${(q.y - h).toFixed(1)}l${w} ${h}l${-w} ${h}l${-w} ${-h}Z"/>`;
+    }
+    $('#dlTiles', root).innerHTML = html; tiles = [...root.querySelectorAll('#dlTiles path')];
     $('#dlSteps').innerHTML = STAGES.map((s, i) => `<li data-i="${i}" tabindex="0" role="button"><b dir="ltr">${pad(i + 1)}</b><span>${esc(t(s.t))}</span></li>`).join('');
     progress(0);
   }
@@ -216,8 +222,10 @@ window.DEAL = (function () {
     const a = CAM[Math.min(i, N - 1)], b = CAM[Math.min(i + 1, N - 1)];
     svg.setAttribute('viewBox', `${(a + (b - a) * e).toFixed(1)} ${VY} ${VW} ${VH}`);
     const r = Math.min(1, p * 1.03);
-    route.style.strokeDashoffset = glow.style.strokeDashoffset = len * (1 - r);
-    const q = route.getPointAtLength(len * r); dot.setAttribute('cx', q.x); dot.setAttribute('cy', q.y); halo.setAttribute('cx', q.x); halo.setAttribute('cy', q.y);
+    const q = route.getPointAtLength(len * r);
+    token.setAttribute('transform', `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})`);
+    const m = Math.round(r * (tiles.length - 1));
+    if (m !== lit) { tiles.forEach((el, k) => el.classList.toggle('on', k <= m)); lit = m }
     setStage(Math.min(N - 1, Math.round(f)));
   }
   function motion(G, ST) {

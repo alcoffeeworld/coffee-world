@@ -248,10 +248,37 @@ function lineup(list) {
   }).join('');
 }
 
+
+/* calm ambient scene behind each category lineup: a soft arch, floating line motifs, rising light */
+const AMI = {
+  steam: '<path d="M8 22c-4-4 4-6 0-11s3-7 0-9M16 22c-4-4 4-6 0-11s3-7 0-9"/>',
+  leaf: '<path d="M4 20C4 9 11 4 21 4c0 10-6 17-17 16Z"/><path d="M4 20 14 10"/>',
+  wheat: '<path d="M12 22V6"/><path d="M12 9c-3 0-5-2-5-5 3 0 5 2 5 5Zm0 0c3 0 5-2 5-5-3 0-5 2-5 5Zm0 5c-3 0-5-2-5-5 3 0 5 2 5 5Zm0 0c3 0 5-2 5-5-3 0-5 2-5 5Z"/>',
+  lemon: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M12 6.5v11M6.5 12h11M8.1 8.1l7.8 7.8M15.9 8.1l-7.8 7.8"/>',
+  bean: '<ellipse cx="12" cy="12" rx="7" ry="9.5" transform="rotate(30 12 12)"/><path d="M15.5 4.5c-5 3-2 11-7 15"/>',
+  spark: '<path d="M12 2c.8 5 2 7.2 7 8-5 .8-6.2 3-7 8-.8-5-2-7.2-7-8 5-.8 6.2-3 7-8Z"/>',
+  bow: '<path d="M12 11C9 6 3 5 3 9s6 4 9 2Zm0 0c3-5 9-6 9-2s-6 4-9 2Z"/><path d="m12 11-3 9m3-9 3 9"/>',
+  heart: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11Z"/>',
+  parcel: '<path d="M12 2.5 21 7v10l-9 4.5L3 17V7Z"/><path d="m3 7 9 4.5L21 7M12 11.5v10M7.5 4.7l9 4.6"/>',
+  tag: '<path d="M3 12V4h8l10 10-8 8Z"/><circle cx="7.5" cy="8.5" r="1.4"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.7L16 9.5"/>'
+};
+const AMB = {
+  food: [['steam', 14, 14, 1.1], ['leaf', 78, 10, .9], ['wheat', 46, 6, 1], ['lemon', 86, 38, .8], ['steam', 24, 42, .8], ['leaf', 62, 30, .7]],
+  coffee: [['bean', 18, 12, .9], ['steam', 50, 6, 1.1], ['bean', 80, 16, 1], ['bean', 70, 40, .7], ['steam', 14, 40, .8], ['leaf', 36, 28, .7]],
+  gift: [['spark', 16, 12, .9], ['bow', 50, 6, 1.1], ['spark', 82, 18, 1], ['heart', 22, 40, .7], ['spark', 70, 38, .6], ['spark', 38, 26, .5]],
+  ecom: [['parcel', 16, 12, 1], ['tag', 80, 10, .9], ['check', 48, 6, .9], ['parcel', 74, 38, .7], ['heart', 18, 40, .7], ['spark', 36, 28, .55]]
+};
+function ambient(id) {
+  const ic = (AMB[id] || []).map(([n, x, y, s], i) => `<i class="am${y >= 26 ? ' am--lo' : ''}" style="left:${x}%;top:${y}%;--s:${s};--d:${8 + (i % 3) * 1.6}s;--w:${-i * 1.7}s"><svg viewBox="0 0 24 24">${AMI[n]}</svg></i>`).join('');
+  const dots = Array.from({ length: 9 }, (_, i) => `<b style="left:${8 + ((i * 37) % 86)}%;--z:${3 + (i % 3) * 2}px;--d:${13 + (i % 4) * 2.5}s;--w:${-i * 2.1}s"></b>`).join('');
+  return `<div class="pc__amb"><span class="pc__glow"></span><span class="pc__arch"></span>${ic}<span class="pc__dots">${dots}</span></div>`;
+}
+
 /* ---------- packaging categories ---------- */
 $('#hxTrack').innerHTML = SD.PACK.map((c, i) => `<article class="pc" id="pc-${c.id}" aria-labelledby="pct-${c.id}">
   <div class="pc__in" style="--bg:${c.bg}">
-    <div class="pc__vis" aria-hidden="true">${lineup(c.vis)}</div>
+    <div class="pc__vis" aria-hidden="true">${ambient(c.id)}${lineup(c.vis)}</div>
     <div class="pc__copy"><span class="pc__n" dir="ltr">${pad(i + 1)} / ${pad(SD.PACK.length)}</span><h3 id="pct-${c.id}">${esc(t(c.t))}</h3><p>${esc(t(c.d))}</p>
       <ul>${c.items.map(x => `<li>${esc(t(x))}</li>`).join('')}</ul>
       <a class="btn" href="#quote" data-cat="${c.id}">${esc(t(SD.UI.inquire))} <span class="arrow">→</span></a></div>
@@ -264,7 +291,10 @@ $('#hxTrack').addEventListener('pointerout', e => { const h = e.target.closest('
 function panelIn(pc) {
   const G = window.gsap, tl = G.timeline({ paused: true, defaults: { ease: 'power3.out' } });
   const packs = $$('.lp', pc).sort((a, b) => a.dataset.o - b.dataset.o);
-  tl.from($('.lp__stand', pc), { scaleX: 0, opacity: 0, duration: .8, ease: 'expo.out' })
+  tl.from($('.pc__arch', pc), { scaleY: 0, opacity: 0, duration: 1.4, ease: 'expo.out' }, 0)
+    .from($('.pc__glow', pc), { opacity: 0, duration: 1.6, ease: 'sine.out' }, 0)
+    .from($$('.am', pc), { opacity: 0, y: 20, scale: .6, duration: 1.2, stagger: .12, ease: 'power2.out' }, .5)
+    .from($('.lp__stand', pc), { scaleX: 0, opacity: 0, duration: .8, ease: 'expo.out' }, .05)
     .from(packs.map(el => $('.lp__d', el)), { y: -70, opacity: 0, scale: .85, duration: .9, stagger: .09, ease: 'back.out(1.25)' }, .15)
     .from($('.pc__n', pc), { y: 14, opacity: 0, duration: .6 }, .2)
     .from($('h3', pc), { y: 24, opacity: 0, duration: .8 }, .28)

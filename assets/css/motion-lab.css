@@ -1,0 +1,30 @@
+/* عالم القهوة: styles for the motion trial page */
+.mw{display:inline-block;overflow:hidden;vertical-align:bottom;padding-block:.08em .14em;margin-block:-.08em -.14em}
+.mw__i{display:inline-block;will-change:transform}
+
+/* chapter rail */
+.chap{direction:ltr;position:fixed;z-index:45;left:clamp(14px,1.6vw,26px);top:50%;transform:translate(-12px,-50%);opacity:0;pointer-events:none;transition:opacity .5s var(--ease),transform .5s var(--ease),color .4s;color:var(--forest);display:none}
+.chap--on{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+.chap__n{display:flex;align-items:baseline;gap:5px;font-variant-numeric:tabular-nums;margin-bottom:14px}
+.chap__clip{display:inline-block;overflow:hidden;line-height:1.1}
+.chap__cur{display:inline-block;font-size:1.5rem;font-weight:700;line-height:1}
+.chap__of{font-size:.78rem;opacity:.55}
+.chap ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.chap a{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font-size:.8rem;padding:2px 0}
+.chap i{position:relative;width:2px;height:26px;border-radius:2px;background:currentColor;opacity:.18;flex:none;overflow:hidden;transition:opacity .3s}
+.chap i b{position:absolute;inset:0;background:var(--cherry);transform-origin:top;transform:scaleY(0)}
+.chap a.on i{opacity:1;background:#23382c2e}
+.chap a span{opacity:0;transform:translateX(-6px);direction:rtl;transition:opacity .35s var(--ease),transform .35s var(--ease);white-space:nowrap}
+.chap a.on span,.chap:hover span{opacity:.9;transform:none}
+.chap a:not(.on) span{opacity:0}
+.chap:hover a span{opacity:.55}.chap:hover a.on span{opacity:1}
+.chap a:hover span{opacity:1!important}
+.chap--dark{color:var(--cream)}
+.chap--dark a.on i{background:#f5f2e933}
+.chap--dark i b{background:var(--agri)}
+@media (min-width:1320px){.chap{display:block}}
+
+@media (prefers-reduced-motion:reduce){.chap{display:none}}
+.hero h1 span.mw,.hero h1 span.mw__i{display:inline-block}
+.mwl{display:inline;min-width:0}
+.hero h1 span.mwl{display:inline}

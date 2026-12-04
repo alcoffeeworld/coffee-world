@@ -596,13 +596,13 @@ html[dir=ltr] :is(.btn,.tlink,.dt__tool,.lang,.dt__tabs button,.sc__models butto
 .dt__shadow{width:420px;height:300px;transform:translate3d(-210px,8px,-150px) rotateX(90deg);background:radial-gradient(closest-side,#0007,transparent);transition:opacity .8s}
 .dt__studio.open .dt__shadow{opacity:.45}
 .dp{transition:transform 1s var(--ease),opacity .6s}
-.dp__in{transition:transform .5s var(--ease)}
+.dp__in{transition:transform .7s var(--ease)}
 .dt__studio.open .dp{transform:var(--ex);transition-delay:calc(var(--d,0) * 1ms)}
 .dp--pop{opacity:0}
 .dt__studio.open .dp--pop{opacity:1}
-.dt__stage.focus .dp:not(.hl) .f3{filter:brightness(.5) saturate(.6)}
+.dt__stage.focus .dp:not(.on) .f3{filter:brightness(.55) saturate(.6)}
 .f3{transition:filter .4s}
-.dt__stage.focus .dp.hl .dp__in{transform:translate3d(0,-14px,0)}
+.dp.on .dp__in{transform:translate3d(0,-24px,0)}
 .dt__stage.swap .dt__world{opacity:0}
 .dt__world{transition:opacity .4s}
 .dt__hint{position:absolute;inset:auto 0 16px;text-align:center;font-size:.8rem;color:#f5f1e7c0;pointer-events:none;transition:opacity .5s}
@@ -614,13 +614,30 @@ html[dir=ltr] :is(.btn,.tlink,.dt__tool,.lang,.dt__tabs button,.sc__models butto
 .dt__parts li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);opacity:0;transform:translateY(8px);transition:opacity .45s,transform .6s var(--ease);cursor:default}
 .dt__studio.open .dt__parts li{opacity:1;transform:none;transition-delay:calc(200ms + var(--i) * 70ms)}
 .dt__parts li span{color:var(--char)}
-@media (prefers-reduced-motion:reduce){.dp,.dp__in,.dt__parts,.dt__parts li{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.dp,.dp__in,.sp,.dt__lab,.dt__parts,.dt__parts li{transition:none!important}}
 @media (min-width:1001px){.dt__stage{position:sticky;top:96px;align-self:start}}
 /* each product comes apart into its pieces when the set opens, and further under the pointer */
-.sp{--k:0;transform:translate3d(calc(var(--x) * var(--k) * 1px),calc(var(--y) * var(--k) * -1px),calc(var(--z) * var(--k) * 1px));transition:transform .9s var(--ease)}
-.dt__studio.open .sp{--k:1;transition-delay:calc(250ms + var(--d,0) * 1ms)}
-.dt__studio.open .dp:hover .sp,.dt__studio.open .dp.hl .sp{--k:1.75;transition-delay:0s}
-.dt__studio.open .dp:hover .dp__in{transform:translate3d(0,-18px,0)}
+.sp{--k:0;transform:translate3d(calc(var(--x) * var(--k) * 1px),calc(var(--y) * var(--k) * -1px),calc(var(--z) * var(--k) * 1px));transition:transform .75s var(--ease)}
+/* open: every product parts slightly; the one pointed at comes fully apart, the others close up */
+.dt__studio.open .sp{--k:.3;transition-delay:calc(300ms + var(--d,0) * 1ms)}
+.dt__stage.focus .sp{--k:0;transition-delay:0s}
+.dt__stage.focus .dp.on .sp{--k:1;transition-delay:80ms}
+.dt__lab{position:absolute;left:50%;top:20px;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:#fbf8f2;color:var(--char);font-size:.88rem;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:0 14px 30px -16px #0008;opacity:0;transform:translate(-50%,-8px);transition:opacity .3s,transform .45s var(--ease)}
+.dt__lab .bi{width:1.2em;height:1.2em;color:var(--or)}
+.dt__lab.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.dp,.dp__in,.sp,.dt__lab,.dt__parts,.dt__parts li{transition:none!important}}
+@media (min-width:1001px){.dt__stage{position:sticky;top:96px;align-self:start}}
+/* each product comes apart into its pieces when the set opens, and further under the pointer */
+.sp{--k:0;transform:translate3d(calc(var(--x) * var(--k) * 1px),calc(var(--y) * var(--k) * -1px),calc(var(--z) * var(--k) * 1px));transition:transform .75s var(--ease)}
+/* open: every product parts slightly; the one pointed at comes fully apart, the others close up */
+.dt__studio.open .sp{--k:.3;transition-delay:calc(300ms + var(--d,0) * 1ms)}
+.dt__stage.focus .sp{--k:0;transition-delay:0s}
+.dt__stage.focus .dp.on .sp{--k:1;transition-delay:80ms}
+.dt__lab{position:absolute;left:0;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#fbf8f2;color:var(--char);font-size:.86rem;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:0 14px 30px -16px #0008;opacity:0;transform:translate(var(--lx,50%),var(--ly,0)) translate(-50%,calc(-100% - 18px)) scale(.92);transition:opacity .25s,transform .25s var(--ease)}
+.dt__lab .bi{width:1.2em;height:1.2em;color:var(--or)}
+.dt__lab.show{opacity:1;transform:translate(var(--lx,50%),var(--ly,0)) translate(-50%,calc(-100% - 18px))}
+.dt__lab.pin,.dt__lab.pin.show{left:50%;top:22px;transform:translateX(-50%)}
+.dt__lab.pin:not(.show){transform:translateX(-50%) translateY(-6px)}
 /* a short, tidy panel: product names in two columns, one row per option */
 .dt__parts ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
 .dt__parts li{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:.86rem;line-height:1.4;grid-template-columns:none}

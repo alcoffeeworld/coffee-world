@@ -1,5 +1,5 @@
 /* Section 03: the product set of each of the six spaces, built in CSS 3D. Hovering spreads the set and its list opens beside it;
-   the model follows the pointer, and pressing and dragging turns it to any angle. Options change the model in place.
+   pointing at a product (or its name) lifts it and takes it apart, and pressing and dragging turns the set to any angle. Options change the model in place.
    Simplified illustrations: options describe choices only, with no claim of performance, ingredient or certification. */
 window.DETAILS = (function () {
   'use strict';
@@ -175,13 +175,13 @@ window.DETAILS = (function () {
     if (!S.base) base += s.tray === 'box' ? stand(0, 0, 150.7, 26, BY, '#F45124') : box(0, BY, -148, 470, 10, 4, shade(B[0], -.08)) + box(0, BY, 148, 470, 10, 4, shade(B[0], -.04));
     /* each product lifts off and moves outward from where it stands */
     const pos = items.map(h => { const m = /translate3d\((-?[\d.]+)px,-?[\d.]+px,(-?[\d.]+)px\)/.exec(h); return m ? [+m[1], +m[2]] : [0, 0] });
-    return part('base', base, [0, -86, 0]) + shown(i, s).map((k, n) => part(k, items[k], [Math.round(pos[k][0] * .42), 26 + (n % 3) * 22, Math.round(pos[k][1] * .55)])).join('');
+    return part('base', base, [0, -34, 0]) + shown(i, s).map(k => part(k, items[k], [Math.round(pos[k][0] * .2), 26, Math.round(pos[k][1] * .26)])).join('');
   }
   /* which products a set shows at its current options (the welcome set grows with the service level) */
   const shown = (i, s) => D.DETAILS[i].k !== 'welcome' ? D.DETAILS[i].items.map((_, k) => k) : [0, 1, 3, 5].concat(+s.lvl >= 2 ? [2, 4] : [], +s.lvl >= 3 ? [6] : []).sort((a, b) => a - b);
   const STATE = D.DETAILS.map(p => Object.fromEntries(p.opts.map(o => [o.k, o.v[0][0]])));
   const REST = { x: -22, y: -32 };
-  let cur = 0, open = false, stage, world, view = { x: REST.x, y: REST.y }, aim = { x: REST.x, y: REST.y }, base = { x: REST.x, y: REST.y }, drag = null, raf = 0, onScreen = true, swayT = 0, leaveT = 0;
+  let cur = 0, open = false, stage, world, lab, view = { x: REST.x, y: REST.y }, aim = { x: REST.x, y: REST.y }, base = { x: REST.x, y: REST.y }, drag = null, raf = 0, onScreen = true, last = 0, leaveT = 0, active = null, clrT = 0;
 
   function render() {
     const P = D.DETAILS[cur], s = STATE[cur];
@@ -190,21 +190,39 @@ window.DETAILS = (function () {
     $$('.dp', world).forEach((d, n) => d.style.setProperty('--d', n * 70));
     $('#dtParts').innerHTML = `<p class="dt__pt">${esc(t(D.DETAIL_UI.parts))}</p><ul>${list.map((i, n) => `<li data-p="${i}" style="--i:${n}" title="${esc(t(P.items[i]))}">${window.HUI.ic(window.HUI.ITEM[cur][i] || 'check')}<span>${esc(t([SP.p[i][0], SP.p[i][1]]))}</span></li>`).join('')}</ul>`;
     $$('#dtOpts [data-k]').forEach(b => b.setAttribute('aria-checked', String(s[b.dataset.k] === b.dataset.v)));
+    const a = active; active = null; if (a != null && list.includes(+a)) setActive(a, lastSrc);
   }
+  /* one product at a time: it lifts, comes apart into its pieces, the rest dims, and its name shows */
+  let lastSrc = 'list';
+  function setActive(p, src = 'list') {
+    clearTimeout(clrT); clrT = 0; lastSrc = src;
+    if (p === active) return; active = p;
+    const on = p != null;
+    stage.classList.toggle('focus', on);
+    $$('.dp', world).forEach(d => d.classList.toggle('on', on && d.dataset.p === p));
+    $$('#dtParts li').forEach(x => x.classList.toggle('hl', on && x.dataset.p === p));
+    if (on) {
+      const li = $(`#dtParts li[data-p="${p}"]`);
+      lab.innerHTML = li ? li.innerHTML : '';
+    }
+    lab.classList.toggle('show', on);
+  }
+  const clearSoon = () => { if (active != null && !clrT) clrT = setTimeout(() => { clrT = 0; setActive(null) }, 320) };
   function setOpen(o) {
     open = o; $('#dtStudio').classList.toggle('open', o);
     const b = $('#dtEx'); b.innerHTML = window.HUI.ic('layers') + `<span>${esc(t(o ? D.DETAIL_UI.assemble : D.DETAIL_UI.explode))}</span>`; b.setAttribute('aria-pressed', String(o));
-    if (!o) { aim.x = base.x; aim.y = base.y }
+    if (!o) { aim.x = base.x; aim.y = base.y; setActive(null) }
     loop();
   }
   /* rotation: eases towards its aim; while closed the product turns slowly on its own */
   function loop() { if (!raf) raf = requestAnimationFrame(tick) }
   function tick(ts) {
-    raf = 0;
-    if (!open && !drag && !reduce && onScreen) { swayT = ts; aim.y = base.y + Math.sin(ts / 2600) * 16 }
-    view.x += (aim.x - view.x) * .12; view.y += (aim.y - view.y) * .12;
+    raf = 0; const dt = Math.min(64, last ? ts - last : 16); last = ts;
+    if (!open && !drag && !reduce && onScreen) aim.y = base.y + Math.sin(ts / 2600) * 16;
+    const k = 1 - Math.exp(-dt / (drag ? 70 : 220));
+    view.x += (aim.x - view.x) * k; view.y += (aim.y - view.y) * k;
     world.style.transform = `rotateX(${view.x.toFixed(2)}deg) rotateY(${view.y.toFixed(2)}deg)`;
-    if ((!open && !drag && !reduce && onScreen) || Math.abs(aim.x - view.x) + Math.abs(aim.y - view.y) > .05) loop();
+    if ((!open && !drag && !reduce && onScreen) || Math.abs(aim.x - view.x) + Math.abs(aim.y - view.y) > .05) loop(); else last = 0;
   }
   function show(i) {
     cur = i; const P = D.DETAILS[i];
@@ -213,15 +231,15 @@ window.DETAILS = (function () {
     $('#dtOpts').innerHTML = P.opts.map(o => `<div class="dt__opt"><span class="dt__ol" id="dto-${o.k}">${esc(t(o.t))}</span><div class="dt__ov" role="radiogroup" aria-labelledby="dto-${o.k}">${o.v.map(([v, l]) => {
       const sw = /^#/.test(v); return `<button type="button" role="radio" class="${sw ? 'sw' : 'ch'}" data-k="${o.k}" data-v="${esc(v)}" aria-checked="false"${sw ? ` style="--sw:${v}" aria-label="${esc(t(l))}" title="${esc(t(l))}"` : ''}>${sw ? '' : esc(t(l))}</button>` }).join('')}</div></div>`).join('') + (P.note ? `<p class="dt__note">${esc(t(P.note))}</p>` : '');
     $('#dtAsk').dataset.cust = i;
-    base = { ...REST }; aim = { ...REST }; loop();
+    base = { ...REST }; aim = { ...REST }; setActive(null); loop();
     stage.classList.add('swap'); render(); requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('swap')));
   }
 
   function build() {
     stage = $('#dtStage'); if (!stage) return;
     const touch = matchMedia('(hover: none)').matches;
-    stage.innerHTML = `<div class="dt__3d"><div class="dt__fit"><div class="g3 dt__world"></div></div></div><p class="dt__hint">${esc(t(touch ? D.DETAIL_UI.hintT : D.DETAIL_UI.hint))}</p>`;
-    world = $('.dt__world', stage);
+    stage.innerHTML = `<div class="dt__3d"><div class="dt__fit"><div class="g3 dt__world"></div></div></div><p class="dt__lab" aria-hidden="true"></p><p class="dt__hint">${esc(t(touch ? D.DETAIL_UI.hintT : D.DETAIL_UI.hint))}</p>`;
+    world = $('.dt__world', stage); lab = $('.dt__lab', stage);
     new ResizeObserver(() => stage.style.setProperty('--s', Math.min(1.45, stage.clientWidth / 580).toFixed(3))).observe(stage);
     new IntersectionObserver(es => { onScreen = es[0].isIntersecting; if (onScreen) loop() }).observe(stage);
     $('#dtTabs').innerHTML = D.DETAILS.map((p, i) => `<button type="button" role="tab" id="dtt-${i}" aria-controls="dtStage" aria-selected="false">${window.HUI.ic(window.HUI.SPACE[i])}<span><b>${esc(t(D.SPACES[i].t))}</b></span></button>`).join('');
@@ -237,29 +255,41 @@ window.DETAILS = (function () {
     rb.addEventListener('click', () => { base = { ...REST }; aim = { ...REST }; loop() });
     /* parts list: pointing at a part lifts it out in the model */
     const pl = $('#dtParts');
-    pl.addEventListener('pointerover', e => { const li = e.target.closest('li[data-p]'); stage.classList.toggle('focus', !!li); $$('.dp', world).forEach(d => d.classList.toggle('hl', !!li && d.dataset.p === li.dataset.p)); $$('li', pl).forEach(x => x.classList.toggle('hl', x === li)) });
-    pl.addEventListener('pointerleave', () => { stage.classList.remove('focus'); $$('.hl', $('#dtStudio')).forEach(x => x.classList.remove('hl')) });
+    pl.addEventListener('pointerover', e => { const li = e.target.closest('li[data-p]'); if (li) setActive(li.dataset.p, 'list'); else clearSoon() });
+    pl.addEventListener('pointerleave', () => setActive(null));
+    pl.addEventListener('click', e => { const li = e.target.closest('li[data-p]'); if (li) { if (!open) setOpen(true); setActive(active === li.dataset.p ? null : li.dataset.p, 'list') } });
 
-    /* pointer: hover opens and follows; press and drag turns freely */
+    /* pointer: hover opens the set and picks a product; press and drag turns freely */
     const rel = e => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5] };
+    /* the product under the pointer; empty space keeps the last one for a moment, so a lifting piece never flickers */
+    const pick = e => { const el = document.elementFromPoint(e.clientX, e.clientY), d = el && el.closest && el.closest('.dp'); return d && world.contains(d) && d.dataset.p !== 'base' ? d.dataset.p : null };
     stage.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { clearTimeout(leaveT); setOpen(true) } });
     /* it stays open while the pointer is anywhere in the studio, so the parts list and options can be reached */
     $('#dtStudio').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) setOpen(false) });
-    stage.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) { aim.x = base.x; aim.y = base.y; loop() } });
+    stage.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) { aim.x = base.x; aim.y = base.y; loop(); setActive(null) } });
     stage.addEventListener('pointerdown', e => {
       if (e.button) return;
       clearTimeout(leaveT); if (!open) setOpen(true);
-      drag = { x: e.clientX, y: e.clientY, bx: base.x, by: base.y, ax: aim.x, ay: aim.y };
+      drag = { x: e.clientX, y: e.clientY, bx: base.x, by: base.y, ax: aim.x, ay: aim.y, moved: false };
       stage.setPointerCapture(e.pointerId); stage.classList.add('grab');
     });
     stage.addEventListener('pointermove', e => {
       if (drag) {
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.moved && Math.hypot(dx, dy) > 6) { drag.moved = true; setActive(null) }
+        if (!drag.moved) return;
         aim.y = drag.ay + dx * .5; aim.x = Math.max(-88, Math.min(88, drag.ax - dy * .45)); base = { x: aim.x, y: aim.y }; loop();
-      } else if (e.pointerType === 'mouse') { if (!open) setOpen(true); const [rx, ry] = rel(e); aim.y = base.y + rx * 70; aim.x = Math.max(-88, Math.min(88, base.x - ry * 30)); loop() }
+      } else if (e.pointerType === 'mouse') {
+        if (!open) setOpen(true);
+        /* a light parallax only, so the product under the pointer stays under it */
+        const [rx, ry] = rel(e); aim.y = base.y + rx * 22; aim.x = Math.max(-88, Math.min(88, base.x - ry * 10)); loop();
+        const p = pick(e);
+        if (p != null) setActive(p, 'pointer'); else clearSoon();
+      }
     });
     const end = e => {
-      if (!drag) return; drag = null; stage.classList.remove('grab');
+      if (!drag) return; const tap = !drag.moved; drag = null; stage.classList.remove('grab');
+      if (tap && e.pointerType !== 'mouse') { const p = pick(e); setActive(p === active ? null : p, 'pointer') }
       if (e.pointerType !== 'mouse') { leaveT = setTimeout(() => setOpen(false), 3500) }
       else { const r = $('#dtStudio').getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) setOpen(false) }
     };

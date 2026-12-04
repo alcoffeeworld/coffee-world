@@ -92,12 +92,12 @@ window.SCALE = (function () {
   }
   function build() {
     const root = $('#scale'); if (!root) return;
-    $('#scModels').innerHTML = S.models.map(m => `<button type="button" role="radio" aria-checked="${m.k === model}" data-m="${m.k}"><b>${esc(t(m.t))}</b><span>${esc(t(m.d))}</span></button>`).join('');
+    $('#scModels').innerHTML = S.models.map(m => `<button type="button" role="radio" aria-checked="${m.k === model}" data-m="${m.k}"><b>${window.HUI.ic(window.HUI.MODEL[m.k])}${esc(t(m.t))}</b><span>${esc(t(m.d))}</span></button>`).join('');
     $('#scIn').innerHTML = S.inputs.map(i => `<div class="si"><label for="r-${i.k}">${esc(t(i.t))}</label><div class="si__row"><input type="range" id="r-${i.k}" min="${i.min}" max="${i.max}" step="${i.step}" value="${i.v}" data-k="${i.k}" aria-describedby="n-${i.k}"><span class="si__num"><input type="number" id="n-${i.k}" min="${i.min}" max="${i.max}" step="${i.step}" value="${i.v}" data-k="${i.k}" inputmode="decimal" aria-label="${esc(t(i.t))}">${i.u ? `<em>${i.u}</em>` : ''}</span></div></div>`).join('');
     $('#scOut').innerHTML = `<div><span>${esc(t(S.out.rn))}</span><b id="scRn" dir="ltr">0</b></div><div><span>${esc(t(S.out.to))}</span><b id="scTo" dir="ltr">0</b></div><div><span>${esc(t(S.out.gn))}</span><b id="scGn" dir="ltr">0</b></div>`;
     $('#scRates').innerHTML = `<summary>${esc(t(S.ui.rates))}</summary><table><thead><tr><th scope="col">${esc(t(S.ui.product))}</th><th scope="col">${esc(t(S.ui.rate))}</th><th scope="col">${esc(t(S.ui.est))} · <span id="scDays" dir="ltr"></span> ${AR ? 'يوم' : 'days'}</th></tr></thead><tbody>${S.rates.map(r => `<tr><th scope="row">${esc(t(r.t))}</th><td><input type="number" min="0" max="50" step=".1" value="${r.v}" data-rate="${r.k}" aria-label="${esc(t(r.t))} — ${esc(t(S.basis[r.b]))}"><small>${esc(t(S.basis[r.b]))}</small></td><td><b id="est-${r.k}" dir="ltr">0</b></td></tr>`).join('')}</tbody></table>`;
     $('#scNote').textContent = t(S.ui.note);
-    $('#scAdd').innerHTML = `${esc(t(S.ui.add))} <span class="arrow">→</span>`;
+    $('#scAdd').innerHTML = `${window.HUI.ic('calc')}${esc(t(S.ui.add))}`;
     root.addEventListener('input', e => {
       const el = e.target;
       if (el.dataset.k) { const i = S.inputs.find(x => x.k === el.dataset.k); let v = parseFloat(el.value); if (isNaN(v)) return; v = Math.max(i.min, Math.min(i.max, v)); V[i.k] = v; const other = el.type === 'range' ? $('#n-' + i.k) : $('#r-' + i.k); if (other) other.value = v; stopIntro(); render() }
@@ -108,7 +108,7 @@ window.SCALE = (function () {
       const r = calc(), m = S.models.find(x => x.k === model);
       const lines = [`${t(S.inputs[0].t)}: ${V.rooms}`, `${t(S.inputs[1].t)}: ${V.occ}%`, `${t(S.inputs[2].t)}: ${V.los}`, `${t(S.inputs[3].t)}: ${V.days}`, `${t(S.inputs[4].t)}: ${V.gpr}`, `${t(S.out.rn)}: ${nf.format(r.rn)}`, `${t(S.out.to)}: ${nf.format(r.to)}`, ...r.items.map(it => `${t(it.t)}: ${nf.format(it.est)} (${RATE[it.k]} ${t(S.basis[it.b])})`)];
       document.dispatchEvent(new CustomEvent('hosp:calc', { detail: { rooms: V.rooms, model: t(m.t), modelKey: model, text: lines.join('\n') } }));
-      const b = $('#scAdd'); b.innerHTML = `${esc(t(S.ui.added))} ✓`; setTimeout(() => { b.innerHTML = `${esc(t(S.ui.add))} <span class="arrow">→</span>` }, 2600);
+      const b = $('#scAdd'); b.innerHTML = `${window.HUI.ic('check')}${esc(t(S.ui.added))}`; setTimeout(() => { b.innerHTML = `${window.HUI.ic('calc')}${esc(t(S.ui.add))}` }, 2600);
     });
     render();
   }

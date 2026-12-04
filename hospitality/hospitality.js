@@ -22,6 +22,9 @@ $$('[data-brand]').forEach(el => el.textContent = BRAND);
   a.addEventListener('click', () => { try { localStorage.setItem('hosp-lang', other) } catch (e) {} });
 }
 $('#yr').textContent = new Date().getFullYear();
+/* icons on the fixed buttons */
+[['.hdr__cta', 'share'], ['#exploreBtn', 'explore'], ['.hero .btn--ghost', 'share'], ['#lang', 'globe'], ['#dtAsk', 'plus']].forEach(([q, n]) => { const el = $(q); if (el) el.insertAdjacentHTML('afterbegin', window.HUI.ic(n)) });
+{ const ar = $('#dtAsk .arrow'); if (ar) ar.outerHTML = '' }
 /* headline words for the reveal */
 { const h = $('#hero-t'); h.innerHTML = h.textContent.trim().split(/\s+/).map(w => `<span class="w"><span>${esc(w)}</span></span>`).join(' ') }
 
@@ -59,10 +62,10 @@ $('#qf').innerHTML = `
     <div class="fld"><label for="f-city">${fT('city')}</label><input class="inp" id="f-city" autocomplete="address-level2" maxlength="80"></div>
   </fieldset>
   <fieldset class="qf__step" data-s="1"><legend class="vh">${fT('s2')}</legend>
-    <fieldset class="fld fld--w" id="f-cats"><legend>${fT('cats')} <em>*</em></legend><div class="chips">${CATS.map((c, i) => `<label class="chip"><input type="checkbox" name="cat" value="${i}"><span>${esc(c)}</span></label>`).join('')}</div></fieldset>
+    <fieldset class="fld fld--w" id="f-cats"><legend>${fT('cats')} <em>*</em></legend><div class="chips">${CATS.map((c, i) => `<label class="chip"><input type="checkbox" name="cat" value="${i}"><span>${window.HUI.ic(window.HUI.SPACE[i])}${esc(c)}</span></label>`).join('')}</div></fieldset>
     <div class="calc fld--w" id="f-calc" hidden><div><b>${fT('calc')}</b><pre id="f-calc-t"></pre></div><button type="button" class="linkbtn" id="f-calc-x">${fT('calcX')}</button></div>
     <div class="fld fld--w"><label for="f-qty">${fT('qty')}</label><input class="inp" id="f-qty" placeholder="${fT('qtyPh')}" maxlength="300"></div>
-    <fieldset class="fld fld--w"><legend>${fT('supply')}</legend><div class="seg">${F.supplyV.map((x, i) => `<label><input type="radio" name="supply" value="${i}"${i === 3 ? '' : ''}><span>${esc(t(x))}</span></label>`).join('')}</div></fieldset>
+    <fieldset class="fld fld--w"><legend>${fT('supply')}</legend><div class="seg">${F.supplyV.map((x, i) => `<label><input type="radio" name="supply" value="${i}"${i === 3 ? '' : ''}><span>${window.HUI.ic(window.HUI.SUPPLY[i])}${esc(t(x))}</span></label>`).join('')}</div></fieldset>
     <div class="fld"><label for="f-custom">${fT('custom')}</label><input class="inp" id="f-custom" placeholder="${fT('customPh')}" maxlength="600"></div>
     <div class="fld"><label for="f-date">${fT('date')}</label><input class="inp" id="f-date" type="month" dir="ltr"></div>
     <div class="fld fld--w"><span class="fl" id="f-files-l">${fT('files')}</span><label class="drop" for="f-files"><input type="file" id="f-files" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.zip" aria-labelledby="f-files-l"><strong>${fT('pick')}</strong><small>${fT('filesHint')}</small></label><ul class="files" id="fileList"></ul></div>
@@ -75,7 +78,7 @@ $('#qf').innerHTML = `
     <label class="check fld--w"><input type="checkbox" id="f-ok"><span>${fT('consent')}</span></label>
   </fieldset>
   <div class="status" id="status" tabindex="-1" aria-live="polite"></div>
-  <div class="qf__foot"><button type="button" class="linkbtn" id="qBack" hidden>${fT('back')}</button><button type="button" class="btn" id="qNext">${fT('next')} <span class="arrow">→</span></button><button type="submit" class="btn" id="qSend" hidden>${fT('submit')} <span class="arrow">→</span></button></div>`;
+  <div class="qf__foot"><button type="button" class="linkbtn" id="qBack" hidden>${fT('back')}</button><button type="button" class="btn" id="qNext">${fT('next')} <span class="arrow">→</span></button><button type="submit" class="btn" id="qSend" hidden>${window.HUI.ic('send')}${fT('submit')}</button></div>`;
 {
   const f = $('#qf'), st = $('#status'); let step = 0;
   const steps = $$('.qf__step', f), dots = $$('.qf__steps li', f);
@@ -128,7 +131,7 @@ $('#qf').innerHTML = `
     const d = { facility: v('f-facility'), ftype: v('f-ftype'), rooms: v('f-rooms'), country: v('f-country'), city: v('f-city'), cats: cats.join('، '), qty: v('f-qty'), supply, custom: v('f-custom'), date: v('f-date'), files, name: v('f-name'), email: v('f-email'), phone: v('f-phone'), notes: v('f-notes') };
     const hasDb = !!(SITE.supabaseUrl && SITE.supabaseAnonKey), hasMail = !!SITE.web3formsKey;
     if (!hasDb && !hasMail) { st.innerHTML = `<p class="warn">${fT('off')}</p>`; st.focus(); return }
-    const btn = $('#qSend'), old = btn.innerHTML; btn.disabled = true; btn.textContent = t(F.sending);
+    const btn = $('#qSend'), old = btn.innerHTML; btn.disabled = true; btn.innerHTML = window.HUI.ic('send') + esc(t(F.sending));
     /* the admin inbox shows the notes in full, so the key facts lead them (labels in Arabic, like the inbox) */
     const head = [['المنشأة', d.facility], ['النوع', d.ftype], ['الغرف', d.rooms], ['نوع التوريد', d.supply], ['الهاتف', d.phone], ['الموعد المستهدف', d.date], ['الملفات', d.files && `${d.files} (أُرفقت أسماؤها فقط، اطلبها من العميل)`]].filter(x => x[1]).map(([k, x]) => `${k}: ${x}`).join('\n');
     const notes = [head, d.custom && `التخصيص: ${d.custom}`, d.notes && `ملاحظات العميل:\n${d.notes}`, calc && `${t(F.calc)}:\n${calc.text}`].filter(Boolean).join('\n\n').slice(0, 3900);
@@ -159,8 +162,8 @@ $('#qf').innerHTML = `
 {
   const wa = String(CFG.whatsapp || '').replace(/\D/g, ''), em = String(CFG.email || '').trim(), d = $('#direct');
   const btns = [];
-  if (wa) btns.push(`<a class="btn btn--ghost" href="https://wa.me/${wa}" target="_blank" rel="noopener">${fT('whatsapp')}</a>`);
-  if (em) btns.push(`<a class="btn btn--ghost" href="mailto:${esc(em)}">${fT('emailBtn')}</a>`);
+  if (wa) btns.push(`<a class="btn btn--ghost" href="https://wa.me/${wa}" target="_blank" rel="noopener">${window.HUI.ic('chat')}${fT('whatsapp')}</a>`);
+  if (em) btns.push(`<a class="btn btn--ghost" href="mailto:${esc(em)}">${window.HUI.ic('mail')}${fT('emailBtn')}</a>`);
   if (btns.length) { d.innerHTML = `<span>${fT('direct')}</span>` + btns.join(''); d.hidden = false }
   const H = window.HOTEL;
   if (H) $('#qtArt').innerHTML = `<svg viewBox="-260 -150 520 170" aria-hidden="true"><ellipse cx="0" cy="6" rx="240" ry="16" fill="url(#hPlinth)"/>${[['towels', -170, 1.1], ['robe', -70, 1.25], ['kit', 40, 1], ['shampoo', 120, 1.1], ['slippers', 190, .9]].map(([n, x, s], i) => `<g class="qa" style="--i:${i}">${H.icon(n, x, 0, s)}</g>`).join('')}</svg>`;

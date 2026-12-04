@@ -162,8 +162,8 @@ window.DETAILS = (function () {
     sv.classList.toggle('ex', exploded);
     $('#dtLens').innerHTML = lensFor(cur);
     $('#dtStage').classList.toggle('macro', macro);
-    $('#dtEx').textContent = t(exploded ? D.DETAIL_UI.assemble : D.DETAIL_UI.explode); $('#dtEx').setAttribute('aria-pressed', exploded);
-    $('#dtMac').textContent = t(macro ? D.DETAIL_UI.macroOff : D.DETAIL_UI.macro); $('#dtMac').setAttribute('aria-pressed', macro);
+    $('#dtEx').innerHTML = window.HUI.ic('layers') + `<span>${esc(t(exploded ? D.DETAIL_UI.assemble : D.DETAIL_UI.explode))}</span>`; $('#dtEx').setAttribute('aria-pressed', exploded);
+    $('#dtMac').innerHTML = window.HUI.ic('zoom') + `<span>${esc(t(macro ? D.DETAIL_UI.macroOff : D.DETAIL_UI.macro))}</span>`; $('#dtMac').setAttribute('aria-pressed', macro);
     $$('#dtOpts [data-k]').forEach(b => b.setAttribute('aria-checked', String(s[b.dataset.k] === b.dataset.v)));
   }
   function show(i) {
@@ -180,7 +180,7 @@ window.DETAILS = (function () {
   function build() {
     const root = $('#dtStudio'); if (!root) return;
     const TABI = ['slippers', 'towels', 'shampoo', 'kit'];
-    $('#dtTabs').innerHTML = D.DETAILS.map((p, i) => `<button type="button" role="tab" id="dtt-${i}" aria-controls="dtStage" aria-selected="false"><svg viewBox="-60 -110 120 120" aria-hidden="true">${window.HOTEL.icon(TABI[i], 0, 0, .9)}</svg><span><b>${esc(t(p.t))}</b></span></button>`).join('');
+    $('#dtTabs').innerHTML = D.DETAILS.map((p, i) => `<button type="button" role="tab" id="dtt-${i}" aria-controls="dtStage" aria-selected="false">${window.HUI.ic(window.HUI.PRODUCT[i])}<span><b>${esc(t(p.t))}</b></span></button>`).join('');
     $('#dtTabs').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) { stopAuto(); show(+b.id.slice(4)) } });
     $('#dtTabs').addEventListener('keydown', e => {
       const n = D.DETAILS.length; let j = null;

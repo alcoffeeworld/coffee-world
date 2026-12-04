@@ -273,7 +273,7 @@ const toast=t=>{const d=document.createElement('div');d.className='toast';d.text
 const ask=(t,yes='نعم، احذف')=>new Promise(res=>{const d=document.createElement('div');d.className='confirm';d.innerHTML=`<div><p>${esc(t)}</p><div class="ract"><button class="btn" type="button">${esc(yes)}</button><button class="link muted" type="button">إلغاء</button></div></div>`;document.body.appendChild(d);const [y,n]=$$('button',d);y.onclick=()=>{d.remove();res(true)};n.onclick=()=>{d.remove();res(false)}});
 const img=u=>{u=A.safeUrl(u);return u.startsWith('assets/')?'../'+u:u};
 const PURPOSE={supply:'طلب توريد',export:'عرض للتصدير',content:'محتوى لمقهى'};
-const KIND={crops:'محاصيل البن',products:'منتجات المقاهي'};
+const KIND={crops:'محاصيل البن',products:'منتجات المقاهي',packaging:'التعبئة والتغليف',hospitality:'الضيافة والتشغيل'};
 const VIA={email:'البريد الإلكتروني',phone:'اتصال هاتفي',whatsapp:'واتساب'};
 const CH={email:'بالبريد',whatsapp:'عبر واتساب',phone:'باتصال',note:'ملاحظة'};
 const when=d=>new Date(d).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'});

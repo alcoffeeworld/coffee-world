@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F5F1E7">
+<script>
+/* language before first paint: ?lang=en, then the saved choice, Arabic by default */
+(function(){var q=new URLSearchParams(location.search).get('lang'),s=null;try{s=localStorage.getItem('hosp-lang')}catch(e){}
+var l=q==='en'||q==='ar'?q:(s==='en'?'en':'ar');document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';window.LANG=l;
+if(l==='en'){document.title='Hospitality & Hotel Supplies — Hospitality, made of details'}})();
+(function(){var d=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('pre');setTimeout(function(){d.classList.remove('pre')},3000)})();
+</script>
+<title>مستلزمات الضيافة والتشغيل الفندقي — ضيافة تُصنع من التفاصيل</title>
+<meta name="description" content="مستلزمات الضيافة والتشغيل للفنادق والمنتجعات والشقق الفندقية والمجمعات السكنية: الغرف، العناية الشخصية، الضيافة، المنسوجات، الشقق، والنظافة والتشغيل، مع التخصيص وتنظيم التوريد المستمر">
+<meta property="og:title" content="ضيافة تُصنع من التفاصيل — مستلزمات الضيافة والتشغيل">
+<meta property="og:description" content="كل ما تحتاجه منشأتك لتكون جاهزة لاستقبال ضيوفها كل يوم">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:locale:alternate" content="en_US">
+<link rel="alternate" hreflang="ar" href="./?lang=ar">
+<link rel="alternate" hreflang="en" href="./?lang=en">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="hospitality.css">
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">انتقل إلى المحتوى</a>
+
+<header class="hdr" id="hdr">
+  <div class="wrap hdr__in">
+    <a class="brand" href="#top" aria-label="الرئيسية"><span class="brand__mk" aria-hidden="true"></span><span class="brand__nm" data-brand></span></a>
+    <nav class="nav" id="nav" aria-label="أقسام الصفحة">
+      <ul>
+        <li><a href="#top" data-t="nav.home">الرئيسية</a></li>
+        <li><a href="#spaces" data-t="nav.spaces">المساحات</a></li>
+        <li><a href="#details" data-t="nav.details">التفاصيل</a></li>
+        <li><a href="#scale" data-t="nav.scale">التوريد</a></li>
+        <li><a href="#how" data-t="nav.how">آلية التعامل</a></li>
+      </ul>
+    </nav>
+    <a class="lang" id="lang" href="?lang=en" hreflang="en" lang="en">English</a>
+    <a class="btn btn--sm hdr__cta" href="#quote" data-t="cta.share">شاركنا احتياجات منشأتك</a>
+    <button class="menu" id="menu" aria-expanded="false" aria-controls="nav"><span class="vh" data-t="menu">القائمة</span><i></i></button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- 01 HERO + 02 SPACES: one pinned stage on desktop; the camera pulls back from the room to the building -->
+<div class="story" id="story">
+  <div class="stage" id="stage">
+    <section class="hero" id="top" aria-labelledby="hero-t">
+      <div class="hero__frame" id="heroFrame" aria-hidden="true"></div>
+      <div class="hero__art" id="heroArtM" aria-hidden="true"></div>
+      <div class="hero__scrim" aria-hidden="true"></div>
+      <div class="hero__copy wrap">
+        <div class="hero__txt">
+          <h1 id="hero-t" data-t="hero.t">ضيافة تُصنع من التفاصيل.</h1>
+          <p class="hero__lead" data-t="hero.lead">من أول لحظة ترحيب إلى آخر تفاصيل الإقامة، نوفر مستلزمات الضيافة والتشغيل التي تواكب احتياجات منشأتك، وتعكس هويتها، وترتقي بتجربة ضيوفها.</p>
+          <p class="hero__tag" data-t="hero.tag">تجهيز متكامل. تفاصيل مدروسة. توريد مستمر.</p>
+          <div class="row">
+            <a class="btn" href="#spaces" id="exploreBtn" data-t="cta.explore">استكشف حلولنا</a>
+            <a class="btn btn--ghost" href="#quote" data-t="cta.share">شاركنا احتياجات منشأتك</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero__cue" aria-hidden="true"><span></span></div>
+    </section>
+
+    <section class="spaces" id="spaces" aria-labelledby="sp-t">
+      <header class="spaces__head wrap">
+        <h2 class="h2" id="sp-t" data-t="sp.t">كل مساحة، لها تفاصيلها.</h2>
+        <p class="lead" data-t="sp.lead">من الغرف والأجنحة إلى مناطق الضيافة والتشغيل، نوفر المستلزمات التي تحتاجها منشأتك في مختلف مساحاتها.</p>
+      </header>
+      <div class="spaces__world" id="world"></div>
+      <div class="spaces__card" id="spCard" aria-live="polite"></div>
+      <ol class="spaces__rail" id="spRail" aria-label="المساحات"></ol>
+    </section>
+  </div>
+</div>
+
+<!-- 03 DETAILS & CUSTOMISATION -->
+<section class="dt" id="details" aria-labelledby="dt-t">
+  <div class="wrap dt__head">
+    <h2 class="h2" id="dt-t" data-t="dt.t">تفاصيل تحمل هويتك، وتجربة تحمل طابعك.</h2>
+    <p class="lead" data-t="dt.lead">نطوّر خيارات الضيافة بما يتناسب مع هوية منشأتك ومستوى خدماتها، من اختيار الخامات والمكونات إلى الألوان والروائح والتشطيبات والتفاصيل المخصصة.</p>
+  </div>
+  <div class="wrap dt__studio" id="dtStudio">
+    <div class="dt__tabs" id="dtTabs" role="tablist" aria-labelledby="dt-t"></div>
+    <div class="dt__stage" id="dtStage" role="tabpanel">
+      <div class="dt__svgwrap"></div>
+      <div class="dt__lens" id="dtLens" aria-hidden="true"></div>
+    </div>
+    <div class="dt__panel">
+      <h3 id="dtName"></h3>
+      <p class="dt__sub" id="dtSub"></p>
+      <div class="dt__tools"><button type="button" class="dt__tool" id="dtEx" aria-pressed="false"></button><button type="button" class="dt__tool" id="dtMac" aria-pressed="false"></button></div>
+      <div class="dt__opts" id="dtOpts"></div>
+      <a class="tlink" href="#quote" id="dtAsk"><span data-t="cta.share">شاركنا احتياجات منشأتك</span> <span class="arrow">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 04 SCALE & CONTINUOUS SUPPLY -->
+<section class="sc" id="scale" aria-labelledby="sc-t">
+  <div class="wrap sc__head">
+    <h2 class="h2" id="sc-t" data-t="sc.t">من غرفة واحدة، إلى آلاف التفاصيل.</h2>
+    <p class="lead" data-t="sc.lead">احتياجات منشأتك تتغير مع الإشغال والمواسم والتوسع. نعمل معك على تحديد الكميات وتنظيم التوريد بما يتناسب مع حجم أعمالك وطبيعة تشغيلها.</p>
+  </div>
+  <div class="wrap sc__grid">
+    <div class="sc__scene">
+      <div class="sc__vis" id="scVis"></div>
+      <div class="sc__models" id="scModels" role="radiogroup" aria-labelledby="sc-t"></div>
+    </div>
+    <div class="sc__panel">
+      <div class="sc__in" id="scIn"></div>
+      <div class="sc__out" id="scOut" aria-live="polite"></div>
+      <details class="sc__rates" id="scRates"></details>
+      <p class="sc__note" id="scNote"></p>
+      <button type="button" class="btn" id="scAdd"></button>
+    </div>
+  </div>
+</section>
+
+<!-- 05 HOW WE WORK -->
+<section class="pw" id="how" aria-labelledby="pw-t">
+  <div class="wrap pw__head">
+    <h2 class="h2" id="pw-t" data-t="hw.t">احتياجات واضحة، وتعامل أكثر سلاسة.</h2>
+    <p class="lead" data-t="hw.lead">ننسّق معك تفاصيل احتياجات منشأتك، من تحديد المستلزمات والكميات إلى اعتماد العينات والاتفاق والتنفيذ والتوريد.</p>
+  </div>
+  <div class="pw__pin" id="pwPin">
+    <div class="wrap pw__body">
+      <div class="pw__stage" id="pwStage"></div>
+      <div class="pw__card" id="pwCard" aria-live="polite"></div>
+      <ol class="pw__steps" id="pwSteps"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- 06 CONTACT -->
+<section class="qt" id="quote" aria-labelledby="q-t">
+  <div class="wrap qt__grid">
+    <div class="qt__side">
+      <h2 class="h2" id="q-t" data-t="q.t">لنجهّز تجربة ضيوفك القادمة.</h2>
+      <p class="lead" data-t="q.lead">سواء كنت تستعد لافتتاح منشأة جديدة، أو تعمل على تطوير تجربة ضيوفك وتنظيم احتياجاتك التشغيلية، نعمل معك على توفير حلول تواكب أعمالك وتطلعاتك.</p>
+      <div class="qt__direct" id="direct" hidden></div>
+      <div class="qt__art" id="qtArt" aria-hidden="true"></div>
+    </div>
+    <form class="qf" id="qf" novalidate></form>
+  </div>
+</section>
+
+</main>
+
+<footer class="ftr">
+  <div class="wrap ftr__grid">
+    <div class="ftr__about">
+      <a class="brand" href="#top"><span class="brand__mk" aria-hidden="true"></span><span class="brand__nm" data-brand></span></a>
+      <p data-t="f.about">مستلزمات الضيافة والتشغيل للفنادق والشقق الفندقية والمجمعات السكنية وشركات التشغيل.</p>
+    </div>
+    <nav aria-labelledby="f-links"><h3 id="f-links" data-t="f.links">الأقسام</h3><ul id="fLinks"></ul></nav>
+    <div id="fContact"><h3 data-t="f.contact">تواصل معنا</h3><ul id="fContactList"></ul></div>
+  </div>
+  <div class="wrap"><div class="ftr__base">
+    <p>© <span id="yr"></span> <span data-brand></span>. <span data-t="f.rights">جميع الحقوق محفوظة</span></p>
+    <button class="linkbtn" id="privOpen" data-t="f.privacy">سياسة الخصوصية</button>
+  </div></div>
+</footer>
+
+<dialog class="modal" id="priv" aria-labelledby="priv-t">
+  <div class="modal__in">
+    <button class="modal__x" id="privClose" aria-label="إغلاق">×</button>
+    <h2 id="priv-t" data-t="p.t">سياسة الخصوصية</h2>
+    <div id="privBody"></div>
+  </div>
+</dialog>
+
+<script src="../assets/js/config.js"></script>
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="data.js" defer></script>
+<script src="../packaging/journey.js" defer></script>
+<script src="hotel.js" defer></script>
+<script src="details.js" defer></script>
+<script src="scale.js" defer></script>
+<script src="process.js" defer></script>
+<script src="hospitality.js" defer></script>
+</body>
+</html>

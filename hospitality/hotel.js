@@ -142,7 +142,7 @@ window.HOTEL = (function () {
   };
   const icon = (name, x, y, s = 1, extra = '') => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})" ${extra}>${ICON[name] || ''}</g>`;
   const glow = (x, y, r, op = 1) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="url(#hGlow)" opacity="${op}"/>`;
-  const label = (x, y, txt, fs = 26) => { const w = String(txt).length * fs * .5, by = y + fs * .98 + 4; return `<g class="fl"><text x="${f1(x)}" y="${f1(by)}" text-anchor="middle" font-family="${FONT}" font-size="${fs}" font-weight="600" fill="${C.char}" stroke="#fbf8f2" stroke-width="${f1(fs * .42)}" stroke-linejoin="round" paint-order="stroke">${esc(txt)}</text><rect x="${f1(x - Math.min(w, 60) / 2)}" y="${f1(by + fs * .38)}" width="${f1(Math.min(w, 60))}" height="${f1(fs * .13)}" rx="${f1(fs * .065)}" fill="${C.or}"/></g>` };
+  const label = (x, y, txt, fs = 26) => { const w = String(txt).length * fs * .5, by = y + fs * .98 + 4; return `<g class="fl"><text x="${f1(x)}" y="${f1(by)}" text-anchor="middle" font-family="${FONT}" font-size="${fs}" font-weight="600" fill="${C.char}">${esc(txt)}</text><rect x="${f1(x - Math.min(w, 60) / 2)}" y="${f1(by + fs * .38)}" width="${f1(Math.min(w, 60))}" height="${f1(fs * .13)}" rx="${f1(fs * .065)}" fill="${C.or}"/></g>` };
 
   /* ---------- the guest room: shared by the hero (in three depth layers) and the building's first space ---------- */
   function guestRoom(o = {}) {
@@ -454,8 +454,8 @@ window.HOTEL = (function () {
     /* cell tags: visible on the whole building, clickable */
     s += CELLS.map((c, i) => { const tx = AR ? c.x + c.w - 16 : c.x + 16, nm = t(D.SPACES[i].t), w = nm.length * 6.2 + 26, x0 = AR ? tx - w : tx, y = c.y + 30, an = AR ? 'end' : 'start', d = AR ? -1 : 1;
       return `<g class="ctag" data-go="${i}" style="cursor:pointer"><rect x="${f1(x0 - 8)}" y="${c.y + 10}" width="${f1(w + 16)}" height="34" fill="#fff" fill-opacity="0"/>`
-        + `<text x="${tx}" y="${y}" text-anchor="${an}" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="${C.or}" stroke="#fbf8f2" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${pad(i + 1)}</text>`
-        + `<text x="${tx + d * 22}" y="${y}" text-anchor="${an}" font-family="${FONT}" font-size="12" font-weight="600" fill="${C.char}" stroke="#fbf8f2" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${esc(nm)}</text>`
+        + `<text x="${tx}" y="${y}" text-anchor="${an}" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="${C.or}">${pad(i + 1)}</text>`
+        + `<text x="${tx + d * 22}" y="${y}" text-anchor="${an}" font-family="${FONT}" font-size="12" font-weight="600" fill="${C.char}">${esc(nm)}</text>`
         + `<rect class="ctag__u" x="${f1(x0)}" y="${y + 6}" width="${f1(w)}" height="2" rx="1" fill="${C.or}"/></g>` }).join('');
     return s;
   }

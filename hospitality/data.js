@@ -49,67 +49,70 @@ window.HD = (function () {
   ];
   const SPACE_UI = { all: ['كل المنتجات في هذه المساحة', 'Everything in this space'], ask: ['أضف هذه الفئة إلى طلبك', 'Add this category to your request'], view: ['المبنى كاملًا', 'Whole building'] };
 
-  /* SECTION 03: four products, each with its own options. Values only describe choices; nothing is claimed about performance. */
+  /* SECTION 03: the product set of each of the six spaces, in the same order as SPACES. Product names come from SPACES[i].p;
+     here each gets one line on what it is for. Options describe choices only; nothing is claimed about performance. */
+  const IDC = { k: 'idc', t: ['لون الهوية', 'Identity colour'], v: [['#303941', ['فحمي', 'Charcoal']], ['#F45124', ['برتقالي', 'Orange']], ['#76abae', ['أزرق مخضر', 'Teal']], ['#b08a5c', ['رملي', 'Sand']]] };
+  const LOGO = { k: 'logo', t: ['الشعار', 'Logo'], v: [['print', ['طباعة', 'Printed']], ['emb', ['تطريز أو نقش', 'Embroidered or embossed']], ['none', ['بدون', 'None']]] };
+  const PACK = { k: 'pack', t: ['لون التغليف', 'Packaging colour'], v: [['#fbf8f2', ['أبيض', 'White']], ['#e9dfcc', ['كريمي', 'Cream']], ['#c9a27a', ['كرافت', 'Kraft']], ['#3a454e', ['فحمي', 'Charcoal']]] };
   const DETAILS = [
-    { id: 'slip', t: ['النعال الفندقية', 'Hotel slippers'], s: ['الخامة، السماكة، النعل، الخياطة، المقاس والهوية', 'Material, thickness, sole, stitching, size and identity'],
-      parts: [
-        ['الوجه العلوي', 'Upper', 'الجزء الذي يحيط بالقدم، بخامة ولون يتماشيان مع هوية الغرفة', 'The part over the foot, in a fabric and colour that suit the room'],
-        ['البطانة الداخلية', 'Insole fabric', 'السطح الذي تستقر عليه القدم مباشرة', 'The surface the foot rests on'],
-        ['طبقة الإسفنج', 'Foam layer', 'تحدد سماكة النعل وإحساسه عند المشي', 'Sets the slipper’s thickness and feel underfoot'],
-        ['النعل الخارجي', 'Outsole', 'الطبقة السفلية، بنقش يُختار حسب الاستخدام', 'The bottom layer, with a tread chosen for its use'],
-        ['الخياطة المحيطة', 'Edge stitching', 'خياطة تجمع الطبقات على طول الحافة', 'Stitching that joins the layers along the edge'],
-        ['التطريز', 'Embroidery', 'شعار المنشأة على الوجه العلوي، تطريزًا أو طباعة', 'Your logo on the upper, embroidered or printed']],
-      opts: [
-        { k: 'mat', t: ['الخامة', 'Material'], v: [['terry', ['قطن مخملي', 'Terry']], ['waffle', ['وافل', 'Waffle']], ['velour', ['مخمل ناعم', 'Velour']], ['linen', ['كتان', 'Linen']]] },
-        { k: 'col', t: ['اللون', 'Colour'], v: [['#f7f3ea', ['كريمي', 'Cream']], ['#ffffff', ['أبيض', 'White']], ['#d3e5e6', ['أزرق هادئ', 'Calm blue']], ['#3a454e', ['فحمي', 'Charcoal']]] },
-        { k: 'thk', t: ['السماكة', 'Thickness'], v: [['1', ['رفيعة', 'Slim']], ['2', ['متوسطة', 'Medium']], ['3', ['سميكة', 'Thick']]] },
-        { k: 'sole', t: ['النعل', 'Sole'], v: [['dots', ['نقاط مانعة للانزلاق', 'Grip dots']], ['wave', ['نقش موجي', 'Wave tread']], ['flat', ['نعل أملس', 'Smooth']]] },
-        { k: 'id', t: ['الهوية', 'Identity'], v: [['emb', ['تطريز الشعار', 'Embroidered logo']], ['print', ['طباعة', 'Print']], ['none', ['بدون', 'None']]] }
-      ] },
-    { id: 'towel', t: ['المناشف والمنسوجات', 'Towels & textiles'], s: ['نوع النسيج، الكثافة، الملمس، الامتصاص والتطريز', 'Weave, density, hand feel, absorbency and embroidery'],
-      parts: [
-        ['منشفة الحمام', 'Bath towel', 'القطعة الأكبر في الطقم', 'The largest piece in the set'],
-        ['منشفة اليد', 'Hand towel', 'مقاس متوسط للمغسلة', 'A mid size for the basin'],
-        ['منشفة الوجه', 'Face towel', 'مقاس صغير للوجه', 'A small size for the face'],
-        ['الحافة المنسوجة', 'Woven border', 'حافة سادة أو مخططة أو منسوجة بنقش', 'A plain, striped or patterned woven edge'],
-        ['حلقات النسيج', 'Pile loops', 'حلقات القطن التي تحدد الملمس والوزن', 'The loops that set the hand feel and weight'],
-        ['التطريز', 'Embroidery', 'شعار أو حرف أول على طرف المنشفة', 'A logo or monogram on the towel’s edge']],
-      opts: [
-        { k: 'mat', t: ['نوع النسيج', 'Weave'], v: [['terry', ['حلقات قطنية', 'Loop terry']], ['waffle', ['وافل', 'Waffle']], ['jacq', ['جاكار', 'Jacquard']]] },
-        { k: 'den', t: ['الكثافة', 'Density'], v: [['1', ['خفيفة', 'Light']], ['2', ['متوسطة', 'Medium']], ['3', ['عالية', 'Heavy']]] },
-        { k: 'col', t: ['اللون', 'Colour'], v: [['#ffffff', ['أبيض', 'White']], ['#f2ece0', ['كريمي', 'Cream']], ['#d3e5e6', ['أزرق هادئ', 'Calm blue']], ['#c9b8a0', ['رملي', 'Sand']]] },
-        { k: 'bor', t: ['الحافة', 'Border'], v: [['plain', ['سادة', 'Plain']], ['stripe', ['مخططة', 'Striped']], ['dobby', ['منسوجة بنقش', 'Dobby']]] },
-        { k: 'id', t: ['التطريز', 'Embroidery'], v: [['emb', ['الشعار', 'Logo']], ['mono', ['حرف أول', 'Monogram']], ['none', ['بدون', 'None']]] }
-      ] },
-    { id: 'care', t: ['مستحضرات العناية', 'Personal care'], s: ['التركيبة، الرائحة، الحجم، الاستخدام والهوية', 'Formula, scent, size, format and identity'],
-      parts: [
-        ['الغطاء', 'Cap', 'يُغلق العبوة ويكمل مظهرها من الأعلى', 'Closes the bottle and finishes its top'],
-        ['المضخة أو الفوهة', 'Pump or nozzle', 'مضخة للموزّعات، أو فوهة للعبوات الفردية', 'A pump for dispensers, or a nozzle for single-use minis'],
-        ['العبوة', 'Bottle', 'جسم العبوة بالحجم المختار', 'The bottle body, in the chosen size'],
-        ['التركيبة', 'Formula', 'التركيبة وعائلة الرائحة، تُحدَّد مع كل طلب', 'The formula and scent family, specified with each order'],
-        ['ملصق الهوية', 'Identity label', 'ملصق يحمل هوية المنشأة بلونها', 'A label carrying your identity and colour']],
-      note: ['تُحدَّد التركيبات والمكونات وتُوثَّق مع كل طلب وفق المتطلبات المعتمدة', 'Formulas and ingredients are specified and documented with each order to the approved requirements'],
-      opts: [
-        { k: 'scent', t: ['عائلة الرائحة', 'Scent family'], v: [['citrus', ['حمضية', 'Citrus']], ['floral', ['زهرية', 'Floral']], ['wood', ['خشبية', 'Woody']], ['herb', ['عشبية', 'Herbal']]] },
-        { k: 'size', t: ['الحجم', 'Size'], v: [['1', ['صغير', 'Small']], ['2', ['متوسط', 'Medium']], ['3', ['كبير', 'Large']]] },
-        { k: 'fmt', t: ['طريقة الاستخدام', 'Format'], v: [['mini', ['عبوات فردية', 'Single-use minis']], ['pump', ['موزّع بمضخة', 'Pump dispenser']]] },
-        { k: 'lab', t: ['الهوية', 'Identity'], v: [['#303941', ['فحمي', 'Charcoal']], ['#f5f1e7', ['كريمي', 'Cream']], ['#F45124', ['برتقالي', 'Orange']]] }
-      ] },
-    { id: 'kit', t: ['أطقم الضيافة', 'Welcome kits'], s: ['اختيار المكونات، تنسيق المنتجات، مستوى الخدمة والتخصيص', 'Components, arrangement, service level and customisation'],
-      parts: [
-        ['الصينية أو العلبة', 'Tray or box', 'طريقة التقديم: صينية خشبية أو رخام أو علبة هدية', 'The presentation: wooden tray, marble or gift box'],
-        ['القهوة', 'Coffee', 'قهوة بالشكل الذي تختاره منشأتك', 'Coffee in the format your property chooses'],
-        ['الشاي', 'Tea', 'تشكيلة شاي للغرفة', 'A tea selection for the room'],
-        ['الحلويات', 'Sweets', 'حلويات الضيافة في مستوى كبار الشخصيات', 'Welcome sweets, at VIP level'],
-        ['الأكواب', 'Cups', 'أكواب تكمل ركن الضيافة من مستوى الأعمال', 'Cups that complete the corner, from Business level'],
-        ['بطاقة الترحيب', 'Welcome card', 'بطاقة ترحيب باسم المنشأة ولونها', 'A welcome card in your property’s name and colour']],
-      opts: [
-        { k: 'lvl', t: ['مستوى الخدمة', 'Service level'], v: [['1', ['أساسي', 'Essential']], ['2', ['أعمال', 'Business']], ['3', ['كبار الشخصيات', 'VIP']]] },
-        { k: 'tray', t: ['التقديم', 'Presentation'], v: [['wood', ['صينية خشبية', 'Wooden tray']], ['marble', ['رخام', 'Marble']], ['box', ['علبة هدية', 'Gift box']]] },
-        { k: 'type', t: ['نوع المنشأة', 'Property type'], v: [['hotel', ['فندق', 'Hotel']], ['apt', ['شقق فندقية', 'Serviced apartments']], ['resort', ['منتجع', 'Resort']]] }
-      ] }
+    { k: 'rooms', items: [
+        ['نعال للنزيل بخامة ولون يناسبان الغرفة', 'Guest slippers in a fabric and colour that suit the room'],
+        ['علبة مناديل بتصميم يحمل هوية المنشأة', 'A tissue box carrying your identity'],
+        ['كيس لجمع ملابس الغسيل من الغرفة', 'A bag for collecting laundry from the room'],
+        ['طقم صغير للإصلاحات السريعة', 'A small kit for quick repairs'],
+        ['أدوات بسيطة لتلميع الأحذية', 'Simple tools for shining shoes'],
+        ['قلم ودفتر بشعار المنشأة على المكتب', 'A pen and pad with your logo on the desk']],
+      opts: [{ k: 'fab', t: ['لون المنسوجات', 'Textile colour'], v: [['#f7f3ea', ['كريمي', 'Cream']], ['#ffffff', ['أبيض', 'White']], ['#d3e5e6', ['أزرق فاتح', 'Light blue']], ['#3a454e', ['فحمي', 'Charcoal']]] }, PACK, IDC, LOGO] },
+    { k: 'care', items: [
+        ['شامبو بالحجم والرائحة المختارين', 'Shampoo in the chosen size and scent'],
+        ['بلسم من المجموعة نفسها', 'Conditioner from the same line'],
+        ['جل استحمام بعائلة الرائحة نفسها', 'Shower gel in the same scent family'],
+        ['كريم للجسم يكمل المجموعة', 'Body lotion that completes the line'],
+        ['صابون مغلف بهوية المنشأة', 'Soap wrapped in your identity'],
+        ['فرشاة ومعجون في علبة فردية', 'Brush and paste in a single pack'],
+        ['أدوات حلاقة في علبة فردية', 'A shaving set in a single pack'],
+        ['مشط للشعر', 'A hair comb'],
+        ['مستلزمات نظافة شخصية في أكياس فردية', 'Hygiene items in single sachets']],
+      opts: [{ k: 'scent', t: ['عائلة الرائحة', 'Scent family'], v: [['citrus', ['حمضية', 'Citrus']], ['floral', ['زهرية', 'Floral']], ['wood', ['خشبية', 'Woody']], ['herb', ['عشبية', 'Herbal']]] },
+        { k: 'fmt', t: ['طريقة الاستخدام', 'Format'], v: [['mini', ['عبوات فردية', 'Single-use minis']], ['pump', ['موزّعات بمضخة', 'Pump dispensers']]] }, PACK, IDC, LOGO],
+      note: ['تُحدَّد التركيبات والمكونات وتُوثَّق مع كل طلب وفق المتطلبات المعتمدة', 'Formulas and ingredients are specified and documented with each order to the approved requirements'] },
+    { k: 'welcome', items: [
+        ['قهوة بالشكل الذي تختاره منشأتك', 'Coffee in the format your property chooses'],
+        ['تشكيلة شاي للغرفة', 'A tea selection for the room'],
+        ['كبسولات لآلات القهوة في الغرف', 'Capsules for in-room machines'],
+        ['سكر ومحليات في أعواد فردية', 'Sugar and sweeteners in single sticks'],
+        ['أكواب ومستلزمات تقديم المشروبات', 'Cups and serving accessories'],
+        ['طقم ترحيب في علبة باسم المنشأة', 'A welcome kit in a box with your name'],
+        ['مجموعة مختارة لضيوف كبار الشخصيات', 'A curated set for VIP guests']],
+      opts: [{ k: 'lvl', t: ['مستوى الخدمة', 'Service level'], v: [['1', ['أساسي', 'Essential']], ['2', ['أعمال', 'Business']], ['3', ['كبار الشخصيات', 'VIP']]] },
+        { k: 'tray', t: ['التقديم', 'Presentation'], v: [['wood', ['صينية خشبية', 'Wooden tray']], ['marble', ['رخام', 'Marble']], ['box', ['علبة هدية', 'Gift box']]] }, IDC, LOGO] },
+    { k: 'linen', items: [
+        ['طقم مناشف الحمام واليد والوجه', 'Bath, hand and face towels'],
+        ['روب استحمام مطوي', 'A folded bathrobe'],
+        ['شراشف وأغطية لحاف', 'Sheets and duvet covers'],
+        ['وسائد وأغطيتها', 'Pillows and their cases'],
+        ['واقٍ يغطي المرتبة', 'A cover for the mattress'],
+        ['دفعات استبدال دورية للمنسوجات', 'Periodic replacement batches']],
+      opts: [{ k: 'lin', t: ['اللون', 'Colour'], v: [['#ffffff', ['أبيض', 'White']], ['#f2ece0', ['عاجي', 'Ivory']], ['#d3e5e6', ['أزرق فاتح', 'Light blue']], ['#c9b8a0', ['رملي', 'Sand']]] },
+        { k: 'bor', t: ['الحافة', 'Border'], v: [['plain', ['سادة', 'Plain']], ['stripe', ['مخططة', 'Striped']], ['dobby', ['منسوجة بنقش', 'Dobby']]] }, IDC, LOGO] },
+    { k: 'apt', items: [
+        ['أدوات المطبخ الأساسية للوحدة', 'Core kitchen items for the unit'],
+        ['سائل وإسفنج غسل الأطباق', 'Dish liquid and sponges'],
+        ['منظف الغسيل لاستخدام النزيل', 'Laundry detergent for guest use'],
+        ['مناديل مطبخ وأدوات يومية', 'Kitchen rolls and everyday items'],
+        ['طقم يجهّز الوحدة بين إقامة وأخرى', 'A kit that resets the unit between stays']],
+      opts: [PACK, IDC, LOGO] },
+    { k: 'ops', items: [
+        ['منظفات للأسطح والأرضيات', 'Cleaners for surfaces and floors'],
+        ['معقمات للاستخدام اليومي', 'Disinfectants for daily use'],
+        ['قفازات لفريق التدبير', 'Gloves for the housekeeping team'],
+        ['أكياس نفايات بمقاسات مختلفة', 'Waste bags in several sizes'],
+        ['أقمشة تنظيف بألوان تميّز الاستخدام', 'Cleaning cloths, colour-coded by use'],
+        ['معطرات جو للغرف والممرات', 'Air fresheners for rooms and corridors']],
+      opts: [PACK, IDC],
+      note: ['تُحدَّد مواصفات المنتجات ووثائقها مع كل طلب وفق المتطلبات المعتمدة', 'Product specifications and documents are set with each order to the approved requirements'] }
   ];
-  const DETAIL_UI = { explode: ['فتح المنتج', 'Take apart'], assemble: ['تجميع', 'Assemble'], reset: ['إعادة الزاوية', 'Reset view'], parts: ['مكونات المنتج', 'What it is made of'], hint: ['مرّر الماوس فوق المنتج ليتفكك، واسحب لتدويره بأي زاوية', 'Hover the product to take it apart; drag to turn it any way'], hintT: ['المس المنتج واسحب لتدويره', 'Touch and drag the product to turn it'], macro: ['تقريب الخامة', 'Material close-up'], macroOff: ['إغلاق التقريب', 'Close close-up'], ask: ['أريد هذا التخصيص', 'I want this customisation'], scent: ['الرائحة', 'Scent'] };
+  const DETAIL_UI = { explode: ['فرد المجموعة', 'Spread the set'], assemble: ['تجميع', 'Gather'], reset: ['إعادة الزاوية', 'Reset view'], parts: ['منتجات هذه المساحة', 'What this space includes'], count: ['منتجات في مجموعة واحدة، بهوية منشأتك', 'products in one set, carrying your identity'], hint: ['مرّر الماوس فوق المجموعة لتتوزع منتجاتها، واسحب لتدويرها بأي زاوية', 'Hover the set to spread its products; drag to turn it any way'], hintT: ['المس المجموعة واسحب لتدويرها', 'Touch and drag the set to turn it'] };
 
   /* SECTION 04: simulation. Rates are editable starting points, not operating standards. */
   const SCALE = {

@@ -1,4 +1,4 @@
-/* Section 03: four products built in CSS 3D. Hovering takes the product apart and the parts list opens beside it;
+/* Section 03: the product set of each of the six spaces, built in CSS 3D. Hovering spreads the set and its list opens beside it;
    the model follows the pointer, and pressing and dragging turns it to any angle. Options change the model in place.
    Simplified illustrations: options describe choices only, with no claim of performance, ingredient or certification. */
 window.DETAILS = (function () {
@@ -59,125 +59,129 @@ window.DETAILS = (function () {
   /* a part: its assembled place plus where it travels when the product opens */
   const part = (p, inner, ex, pop) => `<div class="g3 dp${pop ? ' dp--pop' : ''}" data-p="${p}" style="--ex:translate3d(${ex[0]}px,${-ex[1]}px,${ex[2] || 0}px)"><div class="g3 dp__in">${inner}</div></div>`;
 
-  /* ---------- slipper ---------- */
-  function slipper(s) {
-    const N = 30, far = [], near = [];
+  /* ---------- the six sets: every object is built at its own origin and placed on the set's base ---------- */
+  const BY = 14;
+  const pl = (x, z, inner, ry = 0, k = 1) => `<div class="g3" style="transform:translate3d(${x}px,0,${z}px) rotateY(${ry}deg) scale3d(${k},${k},${k})">${inner}</div>`;
+  const at = (x, z, inner, ry = 0, k = 1) => `<div class="g3" style="transform:translate3d(${x}px,${-BY}px,${z}px) rotateY(${ry}deg)${k !== 1 ? ` scale3d(${k},${k},${k})` : ''}">${inner}</div>`;
+  const ink = c => /^#(3|F45124|76abae|b08a5c)/i.test(c) ? '#fbf8f2' : '#303941';
+  /* the logo: a printed bar or an embroidered ring, on a top face or on a front face */
+  const topMark = (s, y, w = 18, c = s.idc) => s.logo === 'none' ? '' : s.logo === 'emb' ? lay(0, y + .7, 0, w * .8, w * .8, 'transparent', `border:2px dashed ${c};border-radius:50%`) : lay(0, y + .7, 0, w, w * .38, c, 'border-radius:2px');
+  const frontMark = (s, y, z, w = 16, c = s.idc) => s.logo === 'none' ? '' : s.logo === 'emb' ? stand(0, y, z, w * .8, w * .8, 'transparent', `border:2px dashed ${c};border-radius:50%`) : stand(0, y, z, w, w * .36, c, 'border-radius:2px');
+  /* a packed box with a band in the identity colour and the logo on top */
+  const pack = (s, w, h, d, col = s.pack || '#fbf8f2', band = true) => box(0, 0, 0, w, h, d, col) + (band ? stand(0, h * .3, d / 2 + .7, w - 1, Math.max(3, h * .2), s.idc) : '') + topMark(s, h, Math.min(w, d) * .42, col === s.idc ? ink(col) : s.idc);
+  /* a bottle: body, label in the identity colour, then a cap or a pump */
+  const bottle = (s, r, h, body, o = {}) => {
+    let b = cyl(0, 0, 0, r, h, body, { n: 18 }) + cyl(0, h, 0, r * .42, h * .08, shade(body, -.06), { n: 12 });
+    b += stand(0, h * .28, r + .8, r * 1.25, h * .38, o.lab || s.idc, 'border-radius:2px') + frontMark(s, h * .5, r + 1.2, r * .8, ink(o.lab || s.idc));
+    const top = h * 1.08;
+    if (o.pump) b += cyl(0, top, 0, r * .42, h * .1, '#303941', { n: 12 }) + cyl(0, top + h * .1, 0, 3, h * .16, '#3e4952', { n: 8 }) + box(-r * .3, top + h * .26, 0, r * 1.1, 7, 9, '#303941');
+    else b += cyl(0, top, 0, r * .5, h * .16, o.cap || '#303941', { n: 12 });
+    return b;
+  };
+  const LIQ = { citrus: '#f2d27a', floral: '#e9c3c8', wood: '#c9a27a', herb: '#a9c3a3' };
+
+  function slipperShape(col, s) {
+    const N = 24, far = [], near = [];
     for (let k = 0; k <= N; k++) { const u = k / N, x = -150 + 300 * u, hw = (40 + 18 * u) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(2 * u - 1), 3.2)), .42); far.push([x, -hw]); near.push([x, hw]) }
     const ring = [...far, ...near.slice(1, -1).reverse()];
-    const inset = ring.map(([x, z]) => [x * .9, z * .8]);
-    const thk = s.thk === '1' ? .6 : s.thk === '3' ? 1.55 : 1, fh = 14 * thk, mat = TX[s.mat], col = s.col;
-    const soleTx = s.sole === 'flat' ? '' : TX[s.sole];
-    const y1 = 9, y2 = y1 + fh, y3 = y2 + 4;
-    /* the strap: a tunnel over the toe half, as strips around its arch */
-    const Rz = 50, Ry = 44, X0 = 8, SL = 118, M = 14;
-    let strap = '';
+    let g = prism(ring, 0, 9, '#3f3a35', { top: TX.dots, side: TX.dots }) + prism(ring, 9, 14, '#efe8dc') + prism(ring, 23, 4, col, { top: TX.terry });
+    const Rz = 50, Ry = 42, X0 = 8, SL = 118, M = 10;
     for (let i = 0; i < M; i++) {
-      const p0 = Math.PI * i / M, p1 = Math.PI * (i + 1) / M;
-      const a = [Rz * Math.cos(p0), Ry * Math.sin(p0)], b = [Rz * Math.cos(p1), Ry * Math.sin(p1)];
+      const p0 = Math.PI * i / M, p1 = Math.PI * (i + 1) / M, a = [Rz * Math.cos(p0), Ry * Math.sin(p0)], b = [Rz * Math.cos(p1), Ry * Math.sin(p1)];
       const dY = -(b[1] - a[1]), dZ = b[0] - a[0], c = Math.hypot(dY, dZ), lt = Math.cos(p0 + Math.PI / M / 2 - 1.1);
-      strap += `<i class="f3" style="width:${SL}px;height:${f(c + .8)}px;background:${bg(shade(col, lt > 0 ? lt * .05 : lt * .2), mat)};border-radius:${i === 0 || i === M - 1 ? '0' : '0'};transform:translate3d(${X0}px,${f(-(y3 + a[1]))}px,${f(a[0])}px) rotateX(${Math.atan2(dZ, dY).toFixed(4)}rad)"></i>`;
+      g += `<i class="f3" style="width:${SL}px;height:${f(c + .8)}px;background:${bg(shade(col, lt > 0 ? lt * .05 : lt * .2), TX.terry)};transform:translate3d(${X0}px,${f(-(27 + a[1]))}px,${f(a[0])}px) rotateX(${Math.atan2(dZ, dY).toFixed(4)}rad)"></i>`;
     }
-    /* piping where the strap meets the opening */
-    strap += Array.from({ length: M }, (_, i) => { const p0 = Math.PI * i / M, p1 = Math.PI * (i + 1) / M, a = [Rz * Math.cos(p0), Ry * Math.sin(p0)], b = [Rz * Math.cos(p1), Ry * Math.sin(p1)], dY = -(b[1] - a[1]), dZ = b[0] - a[0], c = Math.hypot(dY, dZ); return `<i class="f3" style="width:5px;height:${f(c + .8)}px;background:${shade(col, -.18)};transform:translate3d(${X0 - 1}px,${f(-(y3 + a[1]))}px,${f(a[0])}px) rotateX(${Math.atan2(dZ, dY).toFixed(4)}rad)"></i>` }).join('');
-    /* stitching: short dashes along the inset outline */
-    let st = '';
-    for (let i = 0; i < inset.length; i += 1) { const a = inset[i], b = inset[(i + 1) % inset.length], ang = Math.atan2(-(b[1] - a[1]), b[0] - a[0]); st += lay((a[0] + b[0]) / 2, y3 + .6, (a[1] + b[1]) / 2, 6, 1.8, '#c9bfae', 'border-radius:1px', ang) }
-    const logo = s.id === 'emb' ? lay(X0 + SL / 2, y3 + Ry + 1, 0, 26, 26, 'transparent', 'border:2.5px dashed #F45124;border-radius:50%') + lay(X0 + SL / 2, y3 + Ry + 1.4, 0, 10, 10, '#F45124', 'border-radius:2px;clip-path:polygon(50% 0,100% 100%,0 100%)')
-      : s.id === 'print' ? lay(X0 + SL / 2, y3 + Ry + 1, 0, 34, 12, '#303941', 'border-radius:2px') : '';
-    return [
-      part(3, prism(ring, 0, y1, '#3f3a35', { side: soleTx, top: soleTx }), [0, -70, 0]),
-      part(2, prism(ring, y1, fh, '#efe8dc'), [0, -14, 0]),
-      part(1, prism(ring, y2, 4, col, { top: mat }), [0, 46, 0]),
-      part(4, st, [0, 84, 0]),
-      part(0, strap, [24, 130, 0]),
-      part(5, logo || lay(X0 + SL / 2, y3 + Ry + 1, 0, 1, 1, 'transparent'), [24, 168, 0])
-    ].join('');
+    return g + `<div class="g3" style="transform:translate3d(${X0 + SL / 2}px,0,0)">${topMark(s, 27 + Ry + .5, 30, col === '#3a454e' ? '#fbf8f2' : s.idc)}</div>`;
   }
 
-  /* ---------- towels: three folded pieces ---------- */
-  function towels(s) {
-    const den = s.den === '1' ? .78 : s.den === '3' ? 1.25 : 1, col = s.col, mat = TX[s.mat];
-    const borTx = s.bor === 'plain' ? '' : TX[s.bor];
-    const piece = (w, d, h, y0, x, z) => box(x, y0, z, w, h, d, col, { side: mat, top: mat }) + stand(x, y0 + h * .18, z + d / 2 + .6, w - 2, h * .22, bg(shade(col, -.07), borTx));
-    const h1 = 34 * den, h2 = 28 * den, h3 = 20 * den;
-    const emb = s.id === 'emb' ? stand(0, 0, 0, 20, 20, 'transparent', 'border:2.4px dashed #F45124;border-radius:50%') : s.id === 'mono' ? stand(0, 0, 0, 20, 22, '#F45124', 'clip-path:polygon(0 100%,0 0,50% 55%,100% 0,100% 100%,82% 100%,82% 38%,50% 78%,18% 38%,18% 100%)') : '';
-    return [
-      part(0, piece(270, 176, h1, 0, 0, 0), [0, -50, 0]),
-      part(1, piece(210, 136, h2, h1, -8, -6), [-10, 34, 0]),
-      part(2, piece(150, 98, h3, h1 + h2, -14, -10), [-20, 110, 0]),
-      part(3, box(0, 0, 0, 200, 12, 5, shade(col, -.06), { side: borTx, top: borTx }), [175, 40, 150], true),
-      part(4, lay(0, 0, 0, 84, 84, bg(col, TX.terry), 'border-radius:6px;box-shadow:inset 0 0 0 1px #0000000d'), [-170, 150, 60], true),
-      part(5, `<div class="g3" style="transform:translate3d(-14px,${f(-(h1 + h2 + h3 * .55))}px,${f(39 + .8)}px)">${emb}</div>`, [0, 110, 90])
-    ].join('');
+  const SETS = [
+    /* 01 rooms and suites */
+    { base: ['#cfae86', TX.wood], items: s => [
+      at(-118, 0, pl(0, -36, slipperShape(s.fab, s), 0, .5) + pl(0, 36, slipperShape(s.fab, s), 0, .5)),
+      at(40, -78, pack(s, 104, 46, 58) + lay(0, 47, 0, 40, 18, '#ffffff', 'border-radius:50%;box-shadow:0 0 0 3px #00000010')),
+      at(160, -62, box(0, 0, 0, 64, 104, 46, s.fab, { side: TX.linen, top: TX.linen }) + box(0, 104, 0, 44, 10, 32, shade(s.fab, -.08)) + stand(0, 50, 23.7, 26, 26, s.idc, 'border-radius:3px') + frontMark(s, 58, 24.2, 14, ink(s.idc))),
+      at(42, 28, pack(s, 76, 12, 48) + cyl(-20, 12, 0, 7, 12, '#F45124', { n: 10 }) + cyl(0, 12, 0, 7, 12, '#76abae', { n: 10 }) + cyl(20, 12, 0, 7, 12, '#303941', { n: 10 })),
+      at(148, 66, pack(s, 64, 22, 42) + box(0, 22, 0, 40, 12, 22, '#5a4636')),
+      at(20, 104, box(0, 0, 0, 92, 7, 62, '#fbf8f2', { top: 'repeating-linear-gradient(0deg,#0000 0 9px,#30394122 9px 10px)' }) + topMark(s, 7, 22) + `<div class="g3" style="transform:translate3d(0,-8px,20px) rotateY(-.3rad)">${box(0, 0, 0, 84, 5, 5, s.idc)}</div>`, -6)
+    ] },
+    /* 02 personal care and bathrooms */
+    { base: ['#ece7df', TX.marble], items: s => {
+      const pump = s.fmt === 'pump', r = pump ? 26 : 19, h = pump ? 92 : 64, liq = LIQ[s.scent];
+      return [
+        at(-170, -70, bottle(s, r, h, liq, { pump })),
+        at(-108, -70, bottle(s, r, h, shade(liq, .35), { pump })),
+        at(-46, -70, bottle(s, r, h * 1.06, shade(liq, -.12), { pump })),
+        at(16, -70, bottle(s, r, h * .9, shade(liq, .6), { pump })),
+        at(108, -70, pack(s, 74, 20, 48)),
+        at(170, 58, pack(s, 92, 16, 30), -8),
+        at(-150, 62, pack(s, 94, 18, 40)),
+        at(-48, 74, lay(0, .8, 0, 84, 22, 'repeating-linear-gradient(90deg,#303941 0 3px,transparent 3px 6px) 0 0/100% 62% no-repeat,#303941', 'border-radius:3px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)'), 12),
+        at(52, 66, box(0, 0, 0, 56, 4, 40, '#fbf8f2') + box(0, 4, 0, 56, 4, 40, shade(s.pack, 0)) + box(0, 8, 0, 56, 4, 40, '#fbf8f2') + topMark(s, 12, 20))
+      ];
+    } },
+    /* 03 hospitality and welcome */
+    { base: null, items: s => [
+      at(-150, -54, box(0, 0, 0, 62, 44, 44, '#4a3a2e') + stand(0, 14, 22.7, 42, 12, s.idc, 'border-radius:2px') + topMark(s, 44, 22, '#f5f1e7')),
+      at(-60, -62, box(0, 0, 0, 76, 30, 50, '#e3d3b6') + stand(0, 9, 25.7, 52, 10, s.idc, 'border-radius:2px') + topMark(s, 30, 22)),
+      at(36, -72, [-27, -9, 9, 27].map(x => cyl(x, 0, 0, 8, 14, ['#303941', '#F45124', '#76abae', '#b08a5c'][(x + 27) / 18], { n: 10 }) + cyl(x, 14, 0, 8, 1, '#d8d2c6', { n: 10, bottom: false })).join('')),
+      at(126, -60, cyl(0, 0, 0, 20, 30, '#fbf8f2', { n: 16 }) + [-8, 0, 8].map((x, i) => `<div class="g3" style="transform:translate3d(${x}px,-30px,0) rotateZ(${(i - 1) * 8}deg)">${box(0, 0, 0, 5, 24, 5, i === 1 ? s.idc : '#f5f1e7')}</div>`).join('')),
+      at(150, 46, cyl(-22, 0, 0, 22, 36, '#fbf8f2', { n: 16 }) + cyl(-22, 36, 0, 18, .6, '#e9e1d2', { n: 16, bottom: false }) + cyl(30, 0, 8, 22, 36, '#fbf8f2', { n: 16 }) + cyl(30, 36, 8, 18, .6, '#e9e1d2', { n: 16, bottom: false })),
+      at(-122, 62, box(0, 0, 0, 96, 42, 64, '#fbf8f2') + stand(0, 0, 32.7, 12, 42, s.idc) + lay(0, 42.6, 0, 12, 64, s.idc) + topMark(s, 43, 20)),
+      at(10, 58, box(0, 0, 0, 108, 50, 74, '#303941') + box(0, 50, 0, 112, 10, 78, '#3a454e') + stand(0, 0, 39.7, 14, 60, '#F45124') + lay(0, 60.6, 0, 14, 78, '#F45124') + topMark(s, 61, 24, '#f5f1e7'))
+    ] },
+    /* 04 textiles and linen */
+    { base: ['#e9e1d2', TX.linen], items: s => {
+      const c = s.lin, bt = s.bor === 'plain' ? '' : TX[s.bor];
+      const fold = (w, h, d, y0) => box(0, y0, 0, w, h, d, c, { side: TX.terry, top: TX.terry }) + stand(0, y0 + h * .2, d / 2 + .6, w - 2, h * .24, bg(shade(c, -.07), bt));
+      return [
+        at(-130, -32, fold(150, 22, 100, 0) + fold(120, 18, 80, 22) + fold(90, 14, 60, 40) + `<div class="g3" style="transform:translate3d(0,0,30.7px)">${frontMark(s, 44, 0, 14)}</div>`),
+        at(36, -52, box(0, 0, 0, 120, 34, 88, c, { side: TX.waffle, top: TX.waffle }) + lay(0, 34.6, -24, 60, 40, shade(c, -.06), 'clip-path:polygon(0 0,50% 100%,100% 0,80% 0,50% 60%,20% 0)') + topMark(s, 34, 22)),
+        at(-128, 86, box(0, 0, 0, 128, 12, 68, c, { side: TX.linen, top: TX.linen }) + box(0, 12, 0, 128, 12, 68, shade(c, -.04), { side: TX.linen, top: TX.linen }) + stand(0, 4, 34.7, 126, 4, s.idc)),
+        at(162, -48, box(0, 0, 0, 96, 30, 66, c, { side: TX.linen, top: TX.linen }) + lay(0, 30.6, 0, 80, 50, shade(c, .3), 'border-radius:40%') + topMark(s, 31, 18)),
+        at(36, 72, box(0, 0, 0, 116, 18, 84, '#fbf8f2', { top: TX.jacq, side: TX.jacq })),
+        at(164, 76, [0, 10, 20].map((y, i) => box(0, y, 0, 72, 10, 60, i === 1 ? shade(c, -.05) : c, { side: TX.linen })).join('') + stand(0, 0, 30.7, 10, 30, s.idc) + lay(0, 30.6, 0, 10, 60, s.idc))
+      ];
+    } },
+    /* 05 apartments and residential units */
+    { base: ['#dcd3c4', TX.marble], items: s => [
+      at(-140, -40, cyl(0, 0, 0, 42, 38, '#8a949b', { n: 22 }) + cyl(0, 38, 0, 44, 4, '#6f7a82', { n: 22 }) + cyl(0, 42, 0, 6, 6, '#303941', { n: 10 }) + box(-50, 26, 0, 14, 6, 10, '#303941') + box(50, 26, 0, 14, 6, 10, '#303941')),
+      at(-48, -58, bottle(s, 15, 72, '#a9c3a3', { cap: '#76abae' }) + pl(42, 18, box(0, 0, 0, 40, 16, 26, '#f2d27a') + box(0, 16, 0, 40, 6, 26, '#4e8a5b'))),
+      at(70, -56, pack(s, 62, 82, 42) + `<div class="g3" style="transform:translate3d(14px,-82px,0)">${box(0, 0, 0, 22, 14, 10, s.pack === '#3a454e' ? '#56616a' : shade(s.pack, -.15))}</div>`),
+      at(166, -52, cyl(0, 0, 0, 26, 72, '#fbf8f2', { n: 18 }) + cyl(0, 72, 0, 9, .6, '#c9a27a', { n: 10, bottom: false }) + stand(0, 30, 26.8, 30, 10, s.idc, 'border-radius:2px')),
+      at(10, 70, pack(s, 150, 44, 84) + box(0, 44, 0, 154, 8, 88, shade(s.pack, -.05)) + topMark(s, 52, 30))
+    ] },
+    /* 06 housekeeping and operations */
+    { base: ['#c9cdd0', ''], items: s => [
+      at(-168, -56, box(0, 0, 0, 40, 70, 28, s.pack === '#fbf8f2' ? '#e9eef0' : s.pack) + stand(0, 20, 14.7, 30, 26, s.idc, 'border-radius:2px') + box(0, 70, 0, 14, 12, 14, '#303941') + box(-10, 82, 0, 36, 12, 14, '#303941')),
+      at(-98, -60, bottle(s, 17, 80, '#e9eef0', { cap: '#76abae' })),
+      at(-34, -64, cyl(0, 0, 0, 14, 60, '#d3e5e6', { n: 14 }) + cyl(0, 60, 0, 12, 10, '#303941', { n: 12 }) + stand(0, 20, 14.8, 18, 20, s.idc, 'border-radius:2px')),
+      at(58, -54, cyl(0, 0, 0, 28, 52, '#303941', { n: 18 }) + cyl(0, 52, 0, 10, .6, '#1d2328', { n: 10, bottom: false }) + stand(0, 18, 28.6, 26, 8, s.idc, 'border-radius:2px')),
+      at(150, -40, ['#76abae', '#a9c3a3', '#f2d27a', '#e9c3c8'].map((c, i) => box(0, i * 7, 0, 72, 7, 72, c, { top: TX.waffle })).join('')),
+      at(-90, 70, lay(-34, .8, 0, 52, 72, '#f2d27a', 'clip-path:polygon(18% 100%,18% 40%,4% 22%,12% 16%,26% 30%,26% 6%,36% 6%,38% 26%,44% 0,54% 0,54% 26%,62% 4%,72% 6%,70% 30%,80% 12%,90% 16%,82% 46%,82% 100%)', -.3) + lay(34, .8, 6, 52, 72, '#f2d27a', 'clip-path:polygon(18% 100%,18% 40%,4% 22%,12% 16%,26% 30%,26% 6%,36% 6%,38% 26%,44% 0,54% 0,54% 26%,62% 4%,72% 6%,70% 30%,80% 12%,90% 16%,82% 46%,82% 100%)', .25))
+    ] }
+  ];
+  const TRAY = { wood: ['#b98a5f', TX.wood], marble: ['#ece7df', TX.marble], box: ['#303941', ''] };
+  function build3d(i, s) {
+    const S = SETS[i], B = S.base || TRAY[s.tray], items = S.items(s);
+    let base = box(0, 0, 0, 470, BY, 300, B[0], { side: B[1], top: B[1] });
+    if (!S.base) base += s.tray === 'box' ? stand(0, 0, 150.7, 26, BY, '#F45124') : box(0, BY, -148, 470, 10, 4, shade(B[0], -.08)) + box(0, BY, 148, 470, 10, 4, shade(B[0], -.04));
+    /* each product lifts off and moves outward from where it stands */
+    const pos = items.map(h => { const m = /translate3d\((-?[\d.]+)px,-?[\d.]+px,(-?[\d.]+)px\)/.exec(h); return m ? [+m[1], +m[2]] : [0, 0] });
+    return part('base', base, [0, -86, 0]) + shown(i, s).map((k, n) => part(k, items[k], [Math.round(pos[k][0] * .42), 26 + (n % 3) * 22, Math.round(pos[k][1] * .55)])).join('');
   }
-
-  /* ---------- personal care: one bottle that comes apart ---------- */
-  function care(s) {
-    const LIQ = { citrus: '#f2d27a', floral: '#e9c3c8', wood: '#c9a27a', herb: '#a9c3a3' };
-    const k = s.size === '1' ? .82 : s.size === '3' ? 1.14 : 1, pump = s.fmt === 'pump';
-    const r = (pump ? 50 : 36) * k, h = (pump ? 196 : 138) * k, lab = s.lab, liq = LIQ[s.scent];
-    const body = cyl(0, 0, 0, r, h, '#f3efe7', { n: 30 }) + cyl(0, h, 0, r * .42, 16 * k, '#ebe5da', { n: 22 });
-    const formula = cyl(0, 6, 0, r * .86, h * .74, liq, { n: 26 });
-    /* the label: a band round the front half */
-    const n = 14, lr = r + .8, lh = h * .38, ly = h * .3;
-    let label = '';
-    for (let i = 0; i < n; i++) {
-      const a0 = Math.PI * (.05 + .9 * i / n), a1 = Math.PI * (.05 + .9 * (i + 1) / n), A = [Math.cos(a0) * lr, Math.sin(a0) * lr], B = [Math.cos(a1) * lr, Math.sin(a1) * lr], dx = B[0] - A[0], dz = B[1] - A[1];
-      label += `<i class="f3" style="width:${f(Math.hypot(dx, dz) + .8)}px;height:${f(lh)}px;background:${shade(lab, i < n / 2 ? .04 : -.08)};transform:translate3d(${f(A[0])}px,${f(-(ly + lh))}px,${f(A[1])}px) rotateY(${Math.atan2(-dz, dx).toFixed(4)}rad)"></i>`;
-    }
-    const mark = lab === '#303941' ? '#F5F1E7' : lab === '#F45124' ? '#fff' : '#303941';
-    label += stand(0, ly + lh * .55, lr + 1, 30, 4, mark, 'border-radius:2px') + stand(0, ly + lh * .3, lr + 1, 18, 3, mark, 'border-radius:2px;opacity:.6');
-    const top = h + 16 * k;
-    const cap = pump ? cyl(0, top, 0, r * .5, 22 * k, '#303941', { n: 22 }) : cyl(0, top, 0, r * .55, 30 * k, '#303941', { n: 22 });
-    const head = pump ? cyl(0, top + 22 * k, 0, 6, 34 * k, '#3e4952', { n: 12 }) + box(-14 * k, top + 56 * k, 0, 46 * k, 12 * k, 18 * k, '#303941')
-      : cyl(0, top + 30 * k, 0, 7, 14 * k, '#3e4952', { n: 12 });
-    return [
-      part(2, body, [0, 0, 0]),
-      part(3, formula, [AR ? 170 : -170, 30, 40]),
-      part(4, label, [AR ? -150 : 150, 20, 60]),
-      part(0, cap, [0, 90, 0]),
-      part(1, head, [0, 170, 0])
-    ].join('');
-  }
-
-  /* ---------- welcome kit: a tray that fills with the service level ---------- */
-  function kit(s) {
-    const lvl = +s.lvl, tray = s.tray;
-    const T = { wood: ['#b98a5f', TX.wood], marble: ['#ece7df', TX.marble], box: ['#303941', ''] }[tray];
-    const th = tray === 'box' ? 54 : 20;
-    let base = box(0, 0, 0, 340, th, 220, T[0], { side: T[1], top: T[1] });
-    if (tray === 'box') base += stand(0, 0, 110.6, 24, th, '#F45124') + lay(0, th + .5, 0, 24, 220, '#F45124');
-    else base += box(0, th, -108, 340, 10, 4, shade(T[0], -.08)) + box(0, th, 108, 340, 10, 4, shade(T[0], -.04));
-    const Y = th;
-    const cardC = { hotel: '#303941', apt: '#76abae', resort: '#c9a27a' }[s.type];
-    const coffee = box(-100, Y, -40, 62, 40, 44, '#4a3a2e') + stand(-100, Y + 12, -40 + 22.6, 40, 12, '#F45124', 'border-radius:2px');
-    const tea = box(-20, Y, -46, 74, 28, 50, '#e3d3b6') + stand(-20, Y + 8, -46 + 25.6, 50, 10, '#76abae', 'border-radius:2px');
-    const cups = cyl(70, Y, -40, 22, 36, '#fbf8f2') + cyl(122, Y, -30, 22, 36, '#fbf8f2') + cyl(70, Y + 36, -40, 18, .5, '#e9e1d2', { bottom: false }) + cyl(122, Y + 36, -30, 18, .5, '#e9e1d2', { bottom: false });
-    const sweets = cyl(-70, Y, 52, 30, 24, '#d9c3a3', { n: 28 }) + cyl(-70, Y + 24, 52, 30, 4, '#F45124', { n: 28 });
-    const card = `<div class="g3" style="transform:translate3d(108px,${f(-Y)}px,62px) rotateY(-.25rad) rotateX(-.2rad)">${box(0, 0, 0, 96, 66, 3, '#fbf8f2')}${stand(-20, 44, 1.8, 40, 6, cardC, 'border-radius:2px')}${stand(-10, 32, 1.8, 60, 3, '#30394155', 'border-radius:2px')}${stand(-16, 24, 1.8, 48, 3, '#30394133', 'border-radius:2px')}</div>`;
-    return [
-      part(0, base, [0, -50, 0]),
-      part(1, coffee, [-50, 120, -20]),
-      part(2, tea, [0, 150, -40]),
-      lvl >= 2 ? part(4, cups, [50, 130, -20]) : '',
-      lvl >= 3 ? part(3, sweets, [-60, 100, 60]) : '',
-      part(5, card, [40, 110, 80])
-    ].join('');
-  }
-
-  const BUILD = { slip: slipper, towel: towels, care, kit };
-  /* which parts a product shows at its current options (the kit grows with the service level) */
-  const shown = (P, s) => P.id !== 'kit' ? P.parts.map((_, i) => i) : [0, 1, 2, 5].concat(+s.lvl >= 2 ? [4] : [], +s.lvl >= 3 ? [3] : []).sort((a, b) => a - b);
+  /* which products a set shows at its current options (the welcome set grows with the service level) */
+  const shown = (i, s) => D.DETAILS[i].k !== 'welcome' ? D.DETAILS[i].items.map((_, k) => k) : [0, 1, 3, 5].concat(+s.lvl >= 2 ? [2, 4] : [], +s.lvl >= 3 ? [6] : []).sort((a, b) => a - b);
   const STATE = D.DETAILS.map(p => Object.fromEntries(p.opts.map(o => [o.k, o.v[0][0]])));
   const REST = { x: -22, y: -32 };
   let cur = 0, open = false, stage, world, view = { x: REST.x, y: REST.y }, aim = { x: REST.x, y: REST.y }, base = { x: REST.x, y: REST.y }, drag = null, raf = 0, onScreen = true, swayT = 0, leaveT = 0;
 
   function render() {
     const P = D.DETAILS[cur], s = STATE[cur];
-    world.innerHTML = `<div class="g3 dt__shadow"></div>${BUILD[P.id](s)}`;
-    const list = shown(P, s);
+    world.innerHTML = `<div class="g3 dt__shadow"></div>${build3d(cur, s)}`;
+    const list = shown(cur, s), SP = D.SPACES[cur];
+    $('#dtSub').textContent = `${list.length} ${t(D.DETAIL_UI.count)}`;
     $$('.dp', world).forEach((d, n) => d.style.setProperty('--d', n * 70));
-    $('#dtParts').innerHTML = `<p class="dt__pt">${esc(t(D.DETAIL_UI.parts))}</p><ol>${list.map((i, n) => `<li data-p="${i}" style="--i:${n}"><b dir="ltr">${String(n + 1).padStart(2, '0')}</b><div><strong>${esc(t([P.parts[i][0], P.parts[i][1]]))}</strong><span>${esc(t([P.parts[i][2], P.parts[i][3]]))}</span></div></li>`).join('')}</ol>`;
+    $('#dtParts').innerHTML = `<p class="dt__pt">${esc(t(D.DETAIL_UI.parts))}</p><ol>${list.map((i, n) => `<li data-p="${i}" style="--i:${n}"><b dir="ltr">${String(n + 1).padStart(2, '0')}</b><div><strong>${esc(t([SP.p[i][0], SP.p[i][1]]))}</strong><span>${esc(t(P.items[i]))}</span></div></li>`).join('')}</ol>`;
     $$('#dtOpts [data-k]').forEach(b => b.setAttribute('aria-checked', String(s[b.dataset.k] === b.dataset.v)));
   }
   function setOpen(o) {
@@ -198,7 +202,7 @@ window.DETAILS = (function () {
   function show(i) {
     cur = i; const P = D.DETAILS[i];
     $$('#dtTabs [role=tab]').forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1 });
-    $('#dtName').textContent = t(P.t); $('#dtSub').textContent = t(P.s);
+    $('#dtName').textContent = t(D.SPACES[i].t); $('#dtSub').textContent = `${shown(i, STATE[i]).length} ${t(D.DETAIL_UI.count)}`;
     $('#dtOpts').innerHTML = P.opts.map(o => `<div class="dt__opt"><span class="dt__ol" id="dto-${o.k}">${esc(t(o.t))}</span><div class="dt__ov" role="radiogroup" aria-labelledby="dto-${o.k}">${o.v.map(([v, l]) => {
       const sw = /^#/.test(v); return `<button type="button" role="radio" class="${sw ? 'sw' : 'ch'}" data-k="${o.k}" data-v="${esc(v)}" aria-checked="false"${sw ? ` style="--sw:${v}" aria-label="${esc(t(l))}" title="${esc(t(l))}"` : ''}>${sw ? '' : esc(t(l))}</button>` }).join('')}</div></div>`).join('') + (P.note ? `<p class="dt__note">${esc(t(P.note))}</p>` : '');
     $('#dtAsk').dataset.cust = i;
@@ -213,7 +217,7 @@ window.DETAILS = (function () {
     world = $('.dt__world', stage);
     new ResizeObserver(() => stage.style.setProperty('--s', Math.min(1.45, stage.clientWidth / 580).toFixed(3))).observe(stage);
     new IntersectionObserver(es => { onScreen = es[0].isIntersecting; if (onScreen) loop() }).observe(stage);
-    $('#dtTabs').innerHTML = D.DETAILS.map((p, i) => `<button type="button" role="tab" id="dtt-${i}" aria-controls="dtStage" aria-selected="false">${window.HUI.ic(window.HUI.PRODUCT[i])}<span><b>${esc(t(p.t))}</b></span></button>`).join('');
+    $('#dtTabs').innerHTML = D.DETAILS.map((p, i) => `<button type="button" role="tab" id="dtt-${i}" aria-controls="dtStage" aria-selected="false">${window.HUI.ic(window.HUI.SPACE[i])}<span><b>${esc(t(D.SPACES[i].t))}</b></span></button>`).join('');
     $('#dtTabs').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) show(+b.id.slice(4)) });
     $('#dtTabs').addEventListener('keydown', e => {
       const n = D.DETAILS.length; let j = null;
@@ -256,5 +260,5 @@ window.DETAILS = (function () {
     show(0); setOpen(reduce); loop();
   }
   function motion() {}
-  return { build, motion, state: () => ({ product: t(D.DETAILS[cur].t), opts: D.DETAILS[cur].opts.map(o => { const v = o.v.find(x => x[0] === STATE[cur][o.k]); return t(o.t) + ': ' + (v ? t(v[1]) : '') }).join('، ') }) };
+  return { build, motion, state: () => ({ product: t(D.SPACES[cur].t), opts: D.DETAILS[cur].opts.map(o => { const v = o.v.find(x => x[0] === STATE[cur][o.k]); return t(o.t) + ': ' + (v ? t(v[1]) : '') }).join('، ') }) };
 })();

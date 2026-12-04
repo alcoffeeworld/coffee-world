@@ -196,7 +196,7 @@ html[dir=ltr] .ctag__u{--o:left}
 .dt{padding-block:clamp(64px,8vw,120px) clamp(60px,8vw,110px)}
 .dt__head{display:grid;gap:14px;margin-bottom:clamp(28px,4vw,52px)}
 .dt__studio{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:18px clamp(20px,3vw,44px)}
-.dt__tabs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.dt__tabs{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .dt__tabs button{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:#fffdf8;text-align:start;transition:border-color .3s,background .3s,box-shadow .3s}
 .dt__tabs svg{width:44px;height:44px;flex:none;border-radius:12px;background:var(--cream2)}
 .dt__tabs b{font-weight:600;font-size:.94rem;line-height:1.35}
@@ -589,7 +589,7 @@ html[dir=ltr] :is(.btn,.tlink,.dt__tool,.lang,.dt__tabs button,.sc__models butto
 .dt__stage.grab{cursor:grabbing}
 .dt__3d{position:absolute;inset:0;perspective:1500px;perspective-origin:50% 40%;display:grid;place-items:center}
 .dt__fit{transform-style:preserve-3d;transform:translateY(8%) scale(var(--s,1));transition:transform 1s var(--ease)}
-.dt__studio.open .dt__fit{transform:translateY(19%) scale(calc(var(--s,1) * .8))}
+.dt__studio.open .dt__fit{transform:translateY(12%) scale(calc(var(--s,1) * .84))}
 .g3{position:absolute;left:0;top:0;transform-style:preserve-3d}
 .f3{position:absolute;left:0;top:0;display:block;transform-origin:0 0;backface-visibility:visible}
 .dt__world{will-change:transform}

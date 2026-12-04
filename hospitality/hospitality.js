@@ -118,7 +118,7 @@ $('#qf').innerHTML = `
     const a = e.target.closest('[data-cat],[data-cust]'); if (!a) return;
     const tick = i => { const c = $$('[name=cat]', f)[i]; if (c) c.checked = true };
     if (a.dataset.cat != null) tick(+a.dataset.cat);
-    if (a.dataset.cust != null && window.DETAILS) { const s = window.DETAILS.state(); tick([0, 3, 1, 2][+a.dataset.cust]); const c = $('#f-custom'); c.value = `${s.product} — ${s.opts}`.slice(0, 600) }
+    if (a.dataset.cust != null && window.DETAILS) { const s = window.DETAILS.state(); tick(+a.dataset.cust); const c = $('#f-custom'); c.value = `${s.product} — ${s.opts}`.slice(0, 600) }
   });
 
   f.addEventListener('submit', e => {

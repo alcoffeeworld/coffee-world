@@ -500,7 +500,7 @@ window.HOTEL = (function () {
       if (i < 0) { card.classList.remove('show'); }
       else {
         const s = D.SPACES[i];
-        card.innerHTML = `<span class="sc__k" dir="ltr">${esc(s.k)}</span><h3>${esc(t(s.t))}</h3><p>${esc(t(s.d))}</p><ul class="sc__list">${s.p.map(p => `<li>${window.HUI.ic('check')}<span>${esc(t([p[0], p[1]]))}</span></li>`).join('')}</ul><a class="tlink" href="#quote" data-cat="${i}">${window.HUI.ic('plus')}${esc(t(D.SPACE_UI.ask))}</a>`;
+        card.innerHTML = `<span class="sc__k" dir="ltr">${AR ? pad(i + 1) : esc(s.k)}</span><h3>${esc(t(s.t))}</h3><p>${esc(t(s.d))}</p><ul class="sc__list">${s.p.map((p, k) => `<li>${window.HUI.ic(window.HUI.ITEM[i][k] || 'check')}<span>${esc(t([p[0], p[1]]))}</span></li>`).join('')}</ul><a class="tlink" href="#quote" data-cat="${i}">${window.HUI.ic('plus')}${esc(t(D.SPACE_UI.ask))}</a>`;
         card.classList.add('show');
         if (!reduce) card.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.22,1,.36,1)' });
       }

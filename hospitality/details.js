@@ -52,7 +52,7 @@ window.DETAILS = (function () {
   const rect = (x, z, w, d) => [[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x - w / 2, z + d / 2]];
   const circle = (x, z, r, n = 26, rz = r) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return [x + Math.cos(a) * r, z + Math.sin(a) * rz] });
   const box = (x, y0, z, w, h, d, col, o) => prism(rect(x, z, w, d), y0, h, col, o);
-  const cyl = (x, y0, z, r, h, col, o = {}) => prism(circle(x, z, r, o.n || 26), y0, h, col, o);
+  const cyl = (x, y0, z, r, h, col, o = {}) => prism(circle(x, z, r, Math.min(o.n || 14, 14)), y0, h, col, { bottom: false, ...o });
   /* a flat plate standing up, facing the viewer (front decals), or lying flat (top decals) */
   const stand = (x, y, z, w, h, b, extra = '') => `<i class="f3" style="width:${f(w)}px;height:${f(h)}px;background:${b};${extra};transform:translate3d(${f(x - w / 2)}px,${f(-(y + h))}px,${f(z)}px)"></i>`;
   const lay = (x, y, z, w, d, b, extra = '', rot = 0) => `<i class="f3" style="width:${f(w)}px;height:${f(d)}px;background:${b};${extra};transform:translate3d(${f(x)}px,${f(-y)}px,${f(z)}px) rotateY(${rot}rad) rotateX(90deg) translate(${f(-w / 2)}px,${f(-d / 2)}px)"></i>`;
@@ -63,46 +63,52 @@ window.DETAILS = (function () {
   const BY = 14;
   const pl = (x, z, inner, ry = 0, k = 1) => `<div class="g3" style="transform:translate3d(${x}px,0,${z}px) rotateY(${ry}deg) scale3d(${k},${k},${k})">${inner}</div>`;
   const at = (x, z, inner, ry = 0, k = 1) => `<div class="g3" style="transform:translate3d(${x}px,${-BY}px,${z}px) rotateY(${ry}deg)${k !== 1 ? ` scale3d(${k},${k},${k})` : ''}">${inner}</div>`;
+  /* a piece of a product: it moves by (x, y up, z) when the product comes apart */
+  const sp = (inner, y, x = 0, z = 0) => `<div class="g3 sp" style="--x:${x};--y:${y};--z:${z}">${inner}</div>`;
   const ink = c => /^#(3|F45124|76abae|b08a5c)/i.test(c) ? '#fbf8f2' : '#303941';
   /* the logo: a printed bar or an embroidered ring, on a top face or on a front face */
   const topMark = (s, y, w = 18, c = s.idc) => s.logo === 'none' ? '' : s.logo === 'emb' ? lay(0, y + .7, 0, w * .8, w * .8, 'transparent', `border:2px dashed ${c};border-radius:50%`) : lay(0, y + .7, 0, w, w * .38, c, 'border-radius:2px');
   const frontMark = (s, y, z, w = 16, c = s.idc) => s.logo === 'none' ? '' : s.logo === 'emb' ? stand(0, y, z, w * .8, w * .8, 'transparent', `border:2px dashed ${c};border-radius:50%`) : stand(0, y, z, w, w * .36, c, 'border-radius:2px');
-  /* a packed box with a band in the identity colour and the logo on top */
-  const pack = (s, w, h, d, col = s.pack || '#fbf8f2', band = true) => box(0, 0, 0, w, h, d, col) + (band ? stand(0, h * .3, d / 2 + .7, w - 1, Math.max(3, h * .2), s.idc) : '') + topMark(s, h, Math.min(w, d) * .42, col === s.idc ? ink(col) : s.idc);
-  /* a bottle: body, label in the identity colour, then a cap or a pump */
+  /* a packed box: body, a band in the identity colour that slides forward, and the logo that lifts off the top */
+  const pack = (s, w, h, d, col = s.pack || '#fbf8f2', band = true) => sp(box(0, 0, 0, w, h, d, col), 0) + (band ? sp(stand(0, h * .3, d / 2 + .7, w - 1, Math.max(3, h * .2), s.idc), 4, 0, 22) : '') + sp(topMark(s, h, Math.min(w, d) * .42, col === s.idc ? ink(col) : s.idc), 26);
+  /* a box with a lid that lifts */
+  const lidBox = (s, w, h, d, col, lidCol, extra = '') => sp(box(0, 0, 0, w, h, d, col), 0) + sp(box(0, h, 0, w + 4, 8, d + 4, lidCol) + topMark(s, h + 8, Math.min(w, d) * .4) + extra, 46);
+  /* a bottle: body, label that steps forward, then a cap or a pump that lifts */
   const bottle = (s, r, h, body, o = {}) => {
-    let b = cyl(0, 0, 0, r, h, body, { n: 18 }) + cyl(0, h, 0, r * .42, h * .08, shade(body, -.06), { n: 12 });
-    b += stand(0, h * .28, r + .8, r * 1.25, h * .38, o.lab || s.idc, 'border-radius:2px') + frontMark(s, h * .5, r + 1.2, r * .8, ink(o.lab || s.idc));
-    const top = h * 1.08;
-    if (o.pump) b += cyl(0, top, 0, r * .42, h * .1, '#303941', { n: 12 }) + cyl(0, top + h * .1, 0, 3, h * .16, '#3e4952', { n: 8 }) + box(-r * .3, top + h * .26, 0, r * 1.1, 7, 9, '#303941');
-    else b += cyl(0, top, 0, r * .5, h * .16, o.cap || '#303941', { n: 12 });
+    const lab = o.lab || s.idc, top = h * 1.08;
+    let b = sp(cyl(0, 0, 0, r, h, body, { n: 8 }) + cyl(0, h, 0, r * .42, h * .08, shade(body, -.06), { n: 8, noTop: true }), 0);
+    b += sp(stand(0, h * .28, r + .8, r * 1.25, h * .38, lab, 'border-radius:2px') + frontMark(s, h * .5, r + 1.2, r * .8, ink(lab)), 0, 0, 26);
+    if (o.pump) b += sp(cyl(0, top, 0, r * .42, h * .1, '#303941', { n: 8 }), 24) + sp(cyl(0, top + h * .1, 0, 3, h * .16, '#3e4952', { n: 8 }) + box(-r * .3, top + h * .26, 0, r * 1.1, 7, 9, '#303941'), 44);
+    else b += sp(cyl(0, top, 0, r * .5, h * .16, o.cap || '#303941', { n: 8 }), 30);
     return b;
   };
   const LIQ = { citrus: '#f2d27a', floral: '#e9c3c8', wood: '#c9a27a', herb: '#a9c3a3' };
 
+  /* a slipper in its layers: outsole, foam, insole, upper and logo */
   function slipperShape(col, s) {
-    const N = 24, far = [], near = [];
+    const N = 9, far = [], near = []; /* a coarse outline: every edge is a face, so fewer edges keep it smooth to turn */
     for (let k = 0; k <= N; k++) { const u = k / N, x = -150 + 300 * u, hw = (40 + 18 * u) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(2 * u - 1), 3.2)), .42); far.push([x, -hw]); near.push([x, hw]) }
     const ring = [...far, ...near.slice(1, -1).reverse()];
-    let g = prism(ring, 0, 9, '#3f3a35', { top: TX.dots, side: TX.dots }) + prism(ring, 9, 14, '#efe8dc') + prism(ring, 23, 4, col, { top: TX.terry });
-    const Rz = 50, Ry = 42, X0 = 8, SL = 118, M = 10;
+    let g = sp(prism(ring, 0, 9, '#3f3a35', { top: TX.dots, side: TX.dots }), -24) + sp(prism(ring, 9, 14, '#efe8dc', { bottom: false }), 0) + sp(prism(ring, 23, 4, col, { top: TX.terry, bottom: false }), 30);
+    const Rz = 50, Ry = 42, X0 = 8, SL = 118, M = 7;
+    let strap = '';
     for (let i = 0; i < M; i++) {
       const p0 = Math.PI * i / M, p1 = Math.PI * (i + 1) / M, a = [Rz * Math.cos(p0), Ry * Math.sin(p0)], b = [Rz * Math.cos(p1), Ry * Math.sin(p1)];
       const dY = -(b[1] - a[1]), dZ = b[0] - a[0], c = Math.hypot(dY, dZ), lt = Math.cos(p0 + Math.PI / M / 2 - 1.1);
-      g += `<i class="f3" style="width:${SL}px;height:${f(c + .8)}px;background:${bg(shade(col, lt > 0 ? lt * .05 : lt * .2), TX.terry)};transform:translate3d(${X0}px,${f(-(27 + a[1]))}px,${f(a[0])}px) rotateX(${Math.atan2(dZ, dY).toFixed(4)}rad)"></i>`;
+      strap += `<i class="f3" style="width:${SL}px;height:${f(c + .8)}px;background:${bg(shade(col, lt > 0 ? lt * .05 : lt * .2), TX.terry)};transform:translate3d(${X0}px,${f(-(27 + a[1]))}px,${f(a[0])}px) rotateX(${Math.atan2(dZ, dY).toFixed(4)}rad)"></i>`;
     }
-    return g + `<div class="g3" style="transform:translate3d(${X0 + SL / 2}px,0,0)">${topMark(s, 27 + Ry + .5, 30, col === '#3a454e' ? '#fbf8f2' : s.idc)}</div>`;
+    return g + sp(strap, 74) + sp(`<div class="g3" style="transform:translate3d(${X0 + SL / 2}px,0,0)">${topMark(s, 27 + Ry + .5, 30, col === '#3a454e' ? '#fbf8f2' : s.idc)}</div>`, 120);
   }
 
   const SETS = [
     /* 01 rooms and suites */
     { base: ['#cfae86', TX.wood], items: s => [
       at(-118, 0, pl(0, -36, slipperShape(s.fab, s), 0, .5) + pl(0, 36, slipperShape(s.fab, s), 0, .5)),
-      at(40, -78, pack(s, 104, 46, 58) + lay(0, 47, 0, 40, 18, '#ffffff', 'border-radius:50%;box-shadow:0 0 0 3px #00000010')),
-      at(160, -62, box(0, 0, 0, 64, 104, 46, s.fab, { side: TX.linen, top: TX.linen }) + box(0, 104, 0, 44, 10, 32, shade(s.fab, -.08)) + stand(0, 50, 23.7, 26, 26, s.idc, 'border-radius:3px') + frontMark(s, 58, 24.2, 14, ink(s.idc))),
-      at(42, 28, pack(s, 76, 12, 48) + cyl(-20, 12, 0, 7, 12, '#F45124', { n: 10 }) + cyl(0, 12, 0, 7, 12, '#76abae', { n: 10 }) + cyl(20, 12, 0, 7, 12, '#303941', { n: 10 })),
-      at(148, 66, pack(s, 64, 22, 42) + box(0, 22, 0, 40, 12, 22, '#5a4636')),
-      at(20, 104, box(0, 0, 0, 92, 7, 62, '#fbf8f2', { top: 'repeating-linear-gradient(0deg,#0000 0 9px,#30394122 9px 10px)' }) + topMark(s, 7, 22) + `<div class="g3" style="transform:translate3d(0,-8px,20px) rotateY(-.3rad)">${box(0, 0, 0, 84, 5, 5, s.idc)}</div>`, -6)
+      at(40, -78, pack(s, 104, 46, 58) + sp(lay(0, 47, 0, 40, 18, '#ffffff', 'border-radius:50%;box-shadow:0 0 0 3px #00000010'), 40)),
+      at(160, -62, sp(box(0, 0, 0, 64, 104, 46, s.fab, { side: TX.linen, top: TX.linen }), 0) + sp(box(0, 104, 0, 44, 10, 32, shade(s.fab, -.08)), 30) + sp(stand(0, 50, 23.7, 26, 26, s.idc, 'border-radius:3px') + frontMark(s, 58, 24.2, 14, ink(s.idc)), 0, 0, 26)),
+      at(42, 28, pack(s, 76, 12, 48) + sp(cyl(-20, 12, 0, 7, 12, '#F45124', { n: 8 }), 34, -14) + sp(cyl(0, 12, 0, 7, 12, '#76abae', { n: 8 }), 46) + sp(cyl(20, 12, 0, 7, 12, '#303941', { n: 8 }), 34, 14)),
+      at(148, 66, pack(s, 64, 22, 42) + sp(box(0, 22, 0, 40, 12, 22, '#5a4636'), 40)),
+      at(20, 104, sp(box(0, 0, 0, 92, 7, 62, '#fbf8f2', { top: 'repeating-linear-gradient(0deg,#0000 0 9px,#30394122 9px 10px)' }) + topMark(s, 7, 22), 0) + sp(`<div class="g3" style="transform:translate3d(0,-8px,20px) rotateY(-.3rad)">${box(0, 0, 0, 84, 5, 5, s.idc)}</div>`, 34, 0, 14), -6)
     ] },
     /* 02 personal care and bathrooms */
     { base: ['#ece7df', TX.marble], items: s => {
@@ -112,52 +118,52 @@ window.DETAILS = (function () {
         at(-108, -70, bottle(s, r, h, shade(liq, .35), { pump })),
         at(-46, -70, bottle(s, r, h * 1.06, shade(liq, -.12), { pump })),
         at(16, -70, bottle(s, r, h * .9, shade(liq, .6), { pump })),
-        at(108, -70, pack(s, 74, 20, 48)),
-        at(170, 58, pack(s, 92, 16, 30), -8),
-        at(-150, 62, pack(s, 94, 18, 40)),
-        at(-48, 74, lay(0, .8, 0, 84, 22, 'repeating-linear-gradient(90deg,#303941 0 3px,transparent 3px 6px) 0 0/100% 62% no-repeat,#303941', 'border-radius:3px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)'), 12),
-        at(52, 66, box(0, 0, 0, 56, 4, 40, '#fbf8f2') + box(0, 4, 0, 56, 4, 40, shade(s.pack, 0)) + box(0, 8, 0, 56, 4, 40, '#fbf8f2') + topMark(s, 12, 20))
+        at(108, -70, pack(s, 74, 20, 48) + sp(box(0, 4, 0, 56, 14, 34, '#f5efe4', { top: TX.marble }), 44)),
+        at(170, 58, lidBox(s, 92, 12, 30, s.pack, shade(s.pack, -.05), '') + sp(box(-14, 12, 0, 50, 4, 6, '#76abae') + box(26, 12, 0, 20, 6, 10, '#fbf8f2'), 22), -8),
+        at(-150, 62, lidBox(s, 94, 12, 40, s.pack, shade(s.pack, -.05)) + sp(box(-10, 12, 0, 60, 5, 10, '#303941') + box(30, 12, 0, 14, 10, 14, '#d3e5e6'), 22)),
+        at(-48, 74, sp(lay(0, .8, 0, 84, 22, 'repeating-linear-gradient(90deg,#303941 0 3px,transparent 3px 6px) 0 0/100% 62% no-repeat,#303941', 'border-radius:3px'), 30), 12),
+        at(52, 66, sp(box(0, 0, 0, 56, 4, 40, '#fbf8f2'), 0) + sp(box(0, 4, 0, 56, 4, 40, shade(s.pack, 0)), 22) + sp(box(0, 8, 0, 56, 4, 40, '#fbf8f2') + topMark(s, 12, 20), 44))
       ];
     } },
     /* 03 hospitality and welcome */
     { base: null, items: s => [
-      at(-150, -54, box(0, 0, 0, 62, 44, 44, '#4a3a2e') + stand(0, 14, 22.7, 42, 12, s.idc, 'border-radius:2px') + topMark(s, 44, 22, '#f5f1e7')),
-      at(-60, -62, box(0, 0, 0, 76, 30, 50, '#e3d3b6') + stand(0, 9, 25.7, 52, 10, s.idc, 'border-radius:2px') + topMark(s, 30, 22)),
-      at(36, -72, [-27, -9, 9, 27].map(x => cyl(x, 0, 0, 8, 14, ['#303941', '#F45124', '#76abae', '#b08a5c'][(x + 27) / 18], { n: 10 }) + cyl(x, 14, 0, 8, 1, '#d8d2c6', { n: 10, bottom: false })).join('')),
-      at(126, -60, cyl(0, 0, 0, 20, 30, '#fbf8f2', { n: 16 }) + [-8, 0, 8].map((x, i) => `<div class="g3" style="transform:translate3d(${x}px,-30px,0) rotateZ(${(i - 1) * 8}deg)">${box(0, 0, 0, 5, 24, 5, i === 1 ? s.idc : '#f5f1e7')}</div>`).join('')),
-      at(150, 46, cyl(-22, 0, 0, 22, 36, '#fbf8f2', { n: 16 }) + cyl(-22, 36, 0, 18, .6, '#e9e1d2', { n: 16, bottom: false }) + cyl(30, 0, 8, 22, 36, '#fbf8f2', { n: 16 }) + cyl(30, 36, 8, 18, .6, '#e9e1d2', { n: 16, bottom: false })),
-      at(-122, 62, box(0, 0, 0, 96, 42, 64, '#fbf8f2') + stand(0, 0, 32.7, 12, 42, s.idc) + lay(0, 42.6, 0, 12, 64, s.idc) + topMark(s, 43, 20)),
-      at(10, 58, box(0, 0, 0, 108, 50, 74, '#303941') + box(0, 50, 0, 112, 10, 78, '#3a454e') + stand(0, 0, 39.7, 14, 60, '#F45124') + lay(0, 60.6, 0, 14, 78, '#F45124') + topMark(s, 61, 24, '#f5f1e7'))
+      at(-150, -54, lidBox(s, 62, 34, 44, '#4a3a2e', '#3c2f25') + sp(stand(0, 10, 22.7, 42, 12, s.idc, 'border-radius:2px'), 0, 0, 22) + sp([-14, 0, 14].map(x => box(x, 4, 0, 10, 26, 30, '#c9a27a')).join(''), 22)),
+      at(-60, -62, lidBox(s, 76, 22, 50, '#e3d3b6', '#d8c6a5') + sp(stand(0, 6, 25.7, 52, 10, s.idc, 'border-radius:2px'), 0, 0, 22) + sp([-24, -8, 8, 24].map(x => box(x, 4, 0, 12, 16, 36, '#fbf8f2')).join(''), 22)),
+      at(36, -72, [-27, -9, 9, 27].map((x, k) => sp(cyl(x, 0, 0, 8, 14, ['#303941', '#F45124', '#76abae', '#b08a5c'][k], { n: 8 }) + cyl(x, 14, 0, 8, 1, '#d8d2c6', { n: 8 }), 20 + k * 12, (k - 1.5) * 8)).join('')),
+      at(126, -60, sp(cyl(0, 0, 0, 20, 30, '#fbf8f2', { n: 16 }), 0) + [-8, 0, 8].map((x, i) => sp(`<div class="g3" style="transform:translate3d(${x}px,-30px,0) rotateZ(${(i - 1) * 8}deg)">${box(0, 0, 0, 5, 24, 5, i === 1 ? s.idc : '#f5f1e7')}</div>`, 36 + i * 8, (i - 1) * 12)).join('')),
+      at(150, 46, sp(cyl(-22, 0, 0, 22, 36, '#fbf8f2', { n: 16 }) + cyl(-22, 36, 0, 18, .6, '#e9e1d2', { n: 16, bottom: false }), 10, -22) + sp(cyl(30, 0, 8, 22, 36, '#fbf8f2', { n: 16 }) + cyl(30, 36, 8, 18, .6, '#e9e1d2', { n: 16, bottom: false }), 10, 22)),
+      at(-122, 62, sp(box(0, 0, 0, 96, 42, 64, '#fbf8f2'), 0) + sp(stand(0, 0, 32.7, 12, 42, s.idc) + lay(0, 42.6, 0, 12, 64, s.idc) + topMark(s, 43, 20), 36)),
+      at(10, 58, sp(box(0, 0, 0, 108, 50, 74, '#303941'), 0) + sp([-30, 0, 30].map((x, k) => box(x, 20, 0, 22, 34, 50, ['#c9a27a', '#F45124', '#f5f1e7'][k])).join(''), 30) + sp(box(0, 50, 0, 112, 10, 78, '#3a454e') + stand(0, 50, 39.7, 14, 10, '#F45124') + lay(0, 60.6, 0, 14, 78, '#F45124') + topMark(s, 61, 24, '#f5f1e7'), 76))
     ] },
     /* 04 textiles and linen */
     { base: ['#e9e1d2', TX.linen], items: s => {
       const c = s.lin, bt = s.bor === 'plain' ? '' : TX[s.bor];
       const fold = (w, h, d, y0) => box(0, y0, 0, w, h, d, c, { side: TX.terry, top: TX.terry }) + stand(0, y0 + h * .2, d / 2 + .6, w - 2, h * .24, bg(shade(c, -.07), bt));
       return [
-        at(-130, -32, fold(150, 22, 100, 0) + fold(120, 18, 80, 22) + fold(90, 14, 60, 40) + `<div class="g3" style="transform:translate3d(0,0,30.7px)">${frontMark(s, 44, 0, 14)}</div>`),
-        at(36, -52, box(0, 0, 0, 120, 34, 88, c, { side: TX.waffle, top: TX.waffle }) + lay(0, 34.6, -24, 60, 40, shade(c, -.06), 'clip-path:polygon(0 0,50% 100%,100% 0,80% 0,50% 60%,20% 0)') + topMark(s, 34, 22)),
-        at(-128, 86, box(0, 0, 0, 128, 12, 68, c, { side: TX.linen, top: TX.linen }) + box(0, 12, 0, 128, 12, 68, shade(c, -.04), { side: TX.linen, top: TX.linen }) + stand(0, 4, 34.7, 126, 4, s.idc)),
-        at(162, -48, box(0, 0, 0, 96, 30, 66, c, { side: TX.linen, top: TX.linen }) + lay(0, 30.6, 0, 80, 50, shade(c, .3), 'border-radius:40%') + topMark(s, 31, 18)),
-        at(36, 72, box(0, 0, 0, 116, 18, 84, '#fbf8f2', { top: TX.jacq, side: TX.jacq })),
-        at(164, 76, [0, 10, 20].map((y, i) => box(0, y, 0, 72, 10, 60, i === 1 ? shade(c, -.05) : c, { side: TX.linen })).join('') + stand(0, 0, 30.7, 10, 30, s.idc) + lay(0, 30.6, 0, 10, 60, s.idc))
+        at(-130, -32, sp(fold(150, 22, 100, 0), 0) + sp(fold(120, 18, 80, 22), 30) + sp(fold(90, 14, 60, 40) + `<div class="g3" style="transform:translate3d(0,0,30.7px)">${frontMark(s, 44, 0, 14)}</div>`, 60)),
+        at(36, -52, sp(box(0, 0, 0, 120, 34, 88, c, { side: TX.waffle, top: TX.waffle }), 0) + sp(lay(0, 34.6, -24, 60, 40, shade(c, -.06), 'clip-path:polygon(0 0,50% 100%,100% 0,80% 0,50% 60%,20% 0)'), 28, 0, -10) + sp(box(0, 34, 26, 120, 5, 12, shade(c, -.05)), 18, 0, 18) + sp(topMark(s, 34, 22), 46)),
+        at(-128, 86, sp(box(0, 0, 0, 128, 12, 68, c, { side: TX.linen, top: TX.linen }), 0) + sp(box(0, 12, 0, 128, 12, 68, shade(c, -.04), { side: TX.linen, top: TX.linen }), 28) + sp(stand(0, 4, 34.7, 126, 4, s.idc), 0, 0, 22)),
+        at(162, -48, sp(box(0, 0, 0, 96, 30, 66, c, { side: TX.linen, top: TX.linen }) + lay(0, 30.6, 0, 80, 50, shade(c, .3), 'border-radius:40%'), 0) + sp(box(0, 30, 0, 100, 4, 70, shade(c, -.06), { top: TX.linen }) + topMark(s, 34, 18), 38)),
+        at(36, 72, sp(box(0, 0, 0, 116, 9, 84, '#f2ede3'), 0) + sp(box(0, 9, 0, 116, 9, 84, '#fbf8f2', { top: TX.jacq, side: TX.jacq }), 30)),
+        at(164, 76, [0, 10, 20].map((y, i) => sp(box(0, y, 0, 72, 10, 60, i === 1 ? shade(c, -.05) : c, { side: TX.linen }), i * 22)).join('') + sp(stand(0, 0, 30.7, 10, 30, s.idc) + lay(0, 30.6, 0, 10, 60, s.idc), 12, 0, 30))
       ];
     } },
     /* 05 apartments and residential units */
     { base: ['#dcd3c4', TX.marble], items: s => [
-      at(-140, -40, cyl(0, 0, 0, 42, 38, '#8a949b', { n: 22 }) + cyl(0, 38, 0, 44, 4, '#6f7a82', { n: 22 }) + cyl(0, 42, 0, 6, 6, '#303941', { n: 10 }) + box(-50, 26, 0, 14, 6, 10, '#303941') + box(50, 26, 0, 14, 6, 10, '#303941')),
-      at(-48, -58, bottle(s, 15, 72, '#a9c3a3', { cap: '#76abae' }) + pl(42, 18, box(0, 0, 0, 40, 16, 26, '#f2d27a') + box(0, 16, 0, 40, 6, 26, '#4e8a5b'))),
-      at(70, -56, pack(s, 62, 82, 42) + `<div class="g3" style="transform:translate3d(14px,-82px,0)">${box(0, 0, 0, 22, 14, 10, s.pack === '#3a454e' ? '#56616a' : shade(s.pack, -.15))}</div>`),
-      at(166, -52, cyl(0, 0, 0, 26, 72, '#fbf8f2', { n: 18 }) + cyl(0, 72, 0, 9, .6, '#c9a27a', { n: 10, bottom: false }) + stand(0, 30, 26.8, 30, 10, s.idc, 'border-radius:2px')),
-      at(10, 70, pack(s, 150, 44, 84) + box(0, 44, 0, 154, 8, 88, shade(s.pack, -.05)) + topMark(s, 52, 30))
+      at(-140, -40, sp(cyl(0, 0, 0, 42, 38, '#8a949b', { n: 22 }) + box(-50, 26, 0, 14, 6, 10, '#303941') + box(50, 26, 0, 14, 6, 10, '#303941'), 0) + sp(cyl(0, 38, 0, 44, 4, '#6f7a82', { n: 22 }) + cyl(0, 42, 0, 6, 6, '#303941', { n: 8 }), 44) + sp(box(0, 6, 0, 10, 4, 70, '#b98a5f') + box(0, 10, 0, 22, 4, 14, '#b98a5f'), 70, 0, 40)),
+      at(-48, -58, bottle(s, 15, 72, '#a9c3a3', { cap: '#76abae' }) + pl(42, 18, sp(box(0, 0, 0, 40, 16, 26, '#f2d27a'), 0, 18) + sp(box(0, 16, 0, 40, 6, 26, '#4e8a5b'), 26, 18))),
+      at(70, -56, pack(s, 62, 82, 42) + sp(`<div class="g3" style="transform:translate3d(14px,-82px,0)">${box(0, 0, 0, 22, 14, 10, s.pack === '#3a454e' ? '#56616a' : shade(s.pack, -.15))}</div>`, 40)),
+      at(166, -52, sp(cyl(0, 0, 0, 26, 72, '#fbf8f2', { n: 18 }) + cyl(0, 72, 0, 9, .6, '#c9a27a', { n: 8 }), 0) + sp(stand(0, 30, 26.8, 30, 10, s.idc, 'border-radius:2px'), 0, 0, 24) + sp(cyl(0, 0, 0, 8, 80, '#c9a27a', { n: 8 }), 60)),
+      at(10, 70, lidBox(s, 150, 40, 84, s.pack, shade(s.pack, -.05)) + sp([-50, -16, 18, 52].map((x, k) => box(x, 6, 0, 26, 30, 56, ['#d3e5e6', '#f2d27a', '#fbf8f2', '#a9c3a3'][k])).join(''), 30))
     ] },
     /* 06 housekeeping and operations */
     { base: ['#c9cdd0', ''], items: s => [
-      at(-168, -56, box(0, 0, 0, 40, 70, 28, s.pack === '#fbf8f2' ? '#e9eef0' : s.pack) + stand(0, 20, 14.7, 30, 26, s.idc, 'border-radius:2px') + box(0, 70, 0, 14, 12, 14, '#303941') + box(-10, 82, 0, 36, 12, 14, '#303941')),
+      at(-168, -56, sp(box(0, 0, 0, 40, 70, 28, s.pack === '#fbf8f2' ? '#e9eef0' : s.pack), 0) + sp(stand(0, 20, 14.7, 30, 26, s.idc, 'border-radius:2px'), 0, 0, 24) + sp(box(0, 70, 0, 14, 12, 14, '#303941') + box(-10, 82, 0, 36, 12, 14, '#303941'), 40)),
       at(-98, -60, bottle(s, 17, 80, '#e9eef0', { cap: '#76abae' })),
-      at(-34, -64, cyl(0, 0, 0, 14, 60, '#d3e5e6', { n: 14 }) + cyl(0, 60, 0, 12, 10, '#303941', { n: 12 }) + stand(0, 20, 14.8, 18, 20, s.idc, 'border-radius:2px')),
-      at(58, -54, cyl(0, 0, 0, 28, 52, '#303941', { n: 18 }) + cyl(0, 52, 0, 10, .6, '#1d2328', { n: 10, bottom: false }) + stand(0, 18, 28.6, 26, 8, s.idc, 'border-radius:2px')),
-      at(150, -40, ['#76abae', '#a9c3a3', '#f2d27a', '#e9c3c8'].map((c, i) => box(0, i * 7, 0, 72, 7, 72, c, { top: TX.waffle })).join('')),
-      at(-90, 70, lay(-34, .8, 0, 52, 72, '#f2d27a', 'clip-path:polygon(18% 100%,18% 40%,4% 22%,12% 16%,26% 30%,26% 6%,36% 6%,38% 26%,44% 0,54% 0,54% 26%,62% 4%,72% 6%,70% 30%,80% 12%,90% 16%,82% 46%,82% 100%)', -.3) + lay(34, .8, 6, 52, 72, '#f2d27a', 'clip-path:polygon(18% 100%,18% 40%,4% 22%,12% 16%,26% 30%,26% 6%,36% 6%,38% 26%,44% 0,54% 0,54% 26%,62% 4%,72% 6%,70% 30%,80% 12%,90% 16%,82% 46%,82% 100%)', .25))
+      at(-34, -64, sp(cyl(0, 0, 0, 14, 60, '#d3e5e6', { n: 14 }), 0) + sp(cyl(0, 60, 0, 12, 10, '#303941', { n: 8 }), 30) + sp(stand(0, 20, 14.8, 18, 20, s.idc, 'border-radius:2px'), 0, 0, 22)),
+      at(58, -54, sp(cyl(0, 0, 0, 28, 52, '#303941', { n: 18 }) + cyl(0, 52, 0, 10, .6, '#1d2328', { n: 8 }), 0) + sp(stand(0, 18, 28.6, 26, 8, s.idc, 'border-radius:2px'), 0, 0, 22) + sp(lay(0, 1, 40, 56, 50, '#303941', 'border-radius:4px'), 6, 0, 30)),
+      at(150, -40, ['#76abae', '#a9c3a3', '#f2d27a', '#e9c3c8'].map((c, i) => sp(box(0, i * 7, 0, 72, 7, 72, c, { top: TX.waffle }), i * 20)).join('')),
+      at(-90, 70, sp(lay(-34, .8, 0, 52, 72, '#f2d27a', 'clip-path:polygon(18% 100%,18% 40%,4% 22%,12% 16%,26% 30%,26% 6%,36% 6%,38% 26%,44% 0,54% 0,54% 26%,62% 4%,72% 6%,70% 30%,80% 12%,90% 16%,82% 46%,82% 100%)', -.3), 20, -20) + sp(lay(34, .8, 6, 52, 72, '#f2d27a', 'clip-path:polygon(18% 100%,18% 40%,4% 22%,12% 16%,26% 30%,26% 6%,36% 6%,38% 26%,44% 0,54% 0,54% 26%,62% 4%,72% 6%,70% 30%,80% 12%,90% 16%,82% 46%,82% 100%)', .25), 20, 20))
     ] }
   ];
   const TRAY = { wood: ['#b98a5f', TX.wood], marble: ['#ece7df', TX.marble], box: ['#303941', ''] };

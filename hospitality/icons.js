@@ -25,7 +25,36 @@ window.HUI = (() => {
     cup: '<path d="M5 9h11v4.5A5.5 5.5 0 0 1 10.5 19h0A5.5 5.5 0 0 1 5 13.5zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5v2.5M12 3.5v2.5M4 21h13"/>',
     apt: '<rect x="5" y="3" width="14" height="18" rx="1.2"/><path d="M9 7h1.5M13.5 7H15M9 11h1.5M13.5 11H15M10 21v-4h4v4"/>',
     cart: '<path d="M3.5 4H6l2 11h10l2-7.5H7"/><circle cx="9.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/>',
-    back: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+    back: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    tissue: '<path d="M4 11h16v8H4z"/><path d="M9 11c0-3 1.5-5 3-6 1.5 1 3 3 3 6"/>',
+    lbag: '<path d="M6 8h12l-1 13H7z"/><path d="M8 8c0-2 2-4 4-4s4 2 4 4M10 5.5 12 8l2-2.5"/>',
+    sew: '<path d="M5 19 18 6M15.5 5.5l3 3"/><path d="M5 19c3 0 3-4 6-4s3 4 6 4"/>',
+    shine: '<path d="M4 15h13a3 3 0 0 1 0 6H4z"/><path d="M6 15v-3M9 15v-3M12 15v-3M15 15v-3M8 6l2 2M12 4v3M16 6l-2 2"/>',
+    pen: '<rect x="4" y="3" width="11" height="18" rx="1.5"/><path d="M7 8h5M7 12h5M19 4v13l-1 3-1-3V4z"/>',
+    soap: '<rect x="4" y="9" width="16" height="10" rx="4"/><circle cx="9" cy="5" r="1.6"/><circle cx="14" cy="4" r="1"/>',
+    tooth: '<path d="M7 4c2 0 3 1 5 1s3-1 5-1c2 0 3 2 3 4 0 3-2 4-2 7s-1 5-2 5-1.5-4-4-4-3 4-4 4-2-2-2-5-2-4-2-7c0-2 1-4 3-4z"/>',
+    razor: '<path d="M5 5h14v4H5zM12 9v12M9 5V3h6v2"/>',
+    comb: '<path d="M3 8h18v4H3zM5 12v6M8 12v6M11 12v6M14 12v6M17 12v6M20 12v4"/>',
+    drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/>',
+    bean: '<ellipse cx="12" cy="12" rx="6" ry="8.5" transform="rotate(30 12 12)"/><path d="M9 6c4 3 2 9 6 12"/>',
+    leaf: '<path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15z"/><path d="M5 19c4-5 7-8 11-11"/>',
+    capsule: '<path d="M6 9h12l-2 10H8z"/><path d="M5 9h14M9 9V6h6v3"/>',
+    sugar: '<rect x="5" y="9" width="7" height="7" rx="1"/><rect x="12" y="12" width="7" height="7" rx="1"/><path d="M8 4v3M13 5l-1 3"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    robe: '<path d="M8 3 4 7l2 4 2-1v11h8V10l2 1 2-4-4-4"/><path d="m8 3 4 7 4-7M12 10v11"/>',
+    sheet: '<path d="M3 7h18v10H3z"/><path d="M3 11h18M7 7v4"/>',
+    pillow: '<path d="M4 8c3-2 13-2 16 0 1 3 1 5 0 8-3 2-13 2-16 0-1-3-1-5 0-8z"/>',
+    mattress: '<rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 8v9M12 8v9M17 8v9"/>',
+    pot: '<path d="M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM3 10h2M19 10h2M9 7h6M12 5v2"/>',
+    sponge: '<rect x="4" y="9" width="16" height="9" rx="2"/><path d="M4 13h16M14 5c1 0 2 1 2 2M18 4c.6 0 1 .4 1 1"/>',
+    washer: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><path d="M8 6.5h.01M11 6.5h5"/>',
+    roll: '<ellipse cx="8" cy="12" rx="3" ry="7"/><path d="M8 5h9c1.7 0 3 3 3 7s-1.3 7-3 7H8"/><ellipse cx="8" cy="12" rx="1" ry="2.4"/>',
+    spray: '<path d="M7 10h7v11H7zM8 10V6h5v4M13 6h4l2 2M17 3l1.5 1M19 5.5h2"/>',
+    shield: '<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+    glove: '<path d="M7 21v-8L5 9.5a1.4 1.4 0 0 1 2.3-1.6L9 10V4.5a1.3 1.3 0 0 1 2.6 0V9m0-5.5a1.3 1.3 0 0 1 2.6 0V9m0-3.5a1.3 1.3 0 0 1 2.6 0V13l-1 8"/>',
+    wbag: '<path d="M6 9h12l-1.5 12h-9z"/><path d="M9 9 8 4l4 3 4-3-1 5"/>',
+    cloth: '<path d="M4 6h13l3 3v9H7l-3-3z"/><path d="M17 6v3h3M4 15h13v3"/>',
+    air: '<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/>'
   };
   const ic = (n, cls = 'bi') => P[n] ? `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${P[n]}</svg>` : '';
   /* icon of each space, product, supply model and supply type */
@@ -33,5 +62,7 @@ window.HUI = (() => {
   const MODEL = { opening: 'key', periodic: 'repeat', seasonal: 'sun', expansion: 'expand' }, SUPPLY = ['key', 'box', 'repeat', 'sun', 'expand'];
   /* the same icon drawn inside an SVG scene, centred on x, y */
   const draw = (n, x, y, size = 24, color = '#F45124') => P[n] ? `<g transform="translate(${x - size / 2} ${y - size / 2}) scale(${size / 24})" fill="none" stroke="${color}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${P[n]}</g>` : '';
-  return { ic, draw, SPACE, PRODUCT, MODEL, SUPPLY };
+  /* icon of each product, in the same order as HD.SPACES[i].p */
+  const ITEM = [['slipper', 'tissue', 'lbag', 'sew', 'shine', 'pen'], ['bottle', 'bottle', 'drop', 'drop', 'soap', 'tooth', 'razor', 'comb', 'shield'], ['bean', 'leaf', 'capsule', 'sugar', 'cup', 'gift', 'star'], ['towel', 'robe', 'sheet', 'pillow', 'mattress', 'repeat'], ['pot', 'sponge', 'washer', 'roll', 'box'], ['spray', 'shield', 'glove', 'wbag', 'cloth', 'air']];
+  return { ic, draw, SPACE, PRODUCT, MODEL, SUPPLY, ITEM };
 })();

@@ -581,7 +581,7 @@ html[dir=ltr] :is(.btn,.tlink,.dt__tool,.lang,.dt__tabs button,.sc__models butto
 /* the space card's products: a quiet two-column list, check icon, hairlines */
 .sc__list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
 .sc__list li,.sc__list li:hover{display:flex;align-items:center;gap:8px;padding:7px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-size:.86rem;line-height:1.45;color:var(--char)}
-.sc__list .bi{width:1em;height:1em}
+.sc__list .bi{width:1.3em;height:1.3em;flex:none;color:var(--or)}
 @media (max-width:420px){.sc__list{grid-template-columns:1fr}}
 
 /* details studio in CSS 3D: hover takes the product apart, drag turns it */
@@ -596,11 +596,12 @@ html[dir=ltr] :is(.btn,.tlink,.dt__tool,.lang,.dt__tabs button,.sc__models butto
 .dt__shadow{width:420px;height:300px;transform:translate3d(-210px,8px,-150px) rotateX(90deg);background:radial-gradient(closest-side,#0007,transparent);transition:opacity .8s}
 .dt__studio.open .dt__shadow{opacity:.45}
 .dp{transition:transform 1s var(--ease),opacity .6s}
-.dp__in{transition:transform .5s var(--ease),filter .4s}
+.dp__in{transition:transform .5s var(--ease)}
 .dt__studio.open .dp{transform:var(--ex);transition-delay:calc(var(--d,0) * 1ms)}
 .dp--pop{opacity:0}
 .dt__studio.open .dp--pop{opacity:1}
-.dt__stage.focus .dp:not(.hl) .dp__in{filter:brightness(.55) saturate(.6)}
+.dt__stage.focus .dp:not(.hl) .f3{filter:brightness(.5) saturate(.6)}
+.f3{transition:filter .4s}
 .dt__stage.focus .dp.hl .dp__in{transform:translate3d(0,-14px,0)}
 .dt__stage.swap .dt__world{opacity:0}
 .dt__world{transition:opacity .4s}
@@ -618,3 +619,8 @@ html[dir=ltr] :is(.btn,.tlink,.dt__tool,.lang,.dt__tabs button,.sc__models butto
 .dt__parts li.hl strong{color:var(--or)}
 @media (prefers-reduced-motion:reduce){.dp,.dp__in,.dt__parts,.dt__parts li{transition:none!important}}
 @media (min-width:1001px){.dt__stage{position:sticky;top:96px;align-self:start}}
+/* each product comes apart into its pieces when the set opens, and further under the pointer */
+.sp{--k:0;transform:translate3d(calc(var(--x) * var(--k) * 1px),calc(var(--y) * var(--k) * -1px),calc(var(--z) * var(--k) * 1px));transition:transform .9s var(--ease)}
+.dt__studio.open .sp{--k:1;transition-delay:calc(250ms + var(--d,0) * 1ms)}
+.dt__studio.open .dp:hover .sp,.dt__studio.open .dp.hl .sp{--k:1.75;transition-delay:0s}
+.dt__studio.open .dp:hover .dp__in{transform:translate3d(0,-18px,0)}

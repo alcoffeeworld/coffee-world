@@ -56,6 +56,8 @@ window.DETAILS = (function () {
   /* a flat plate standing up, facing the viewer (front decals), or lying flat (top decals) */
   const stand = (x, y, z, w, h, b, extra = '') => `<i class="f3" style="width:${f(w)}px;height:${f(h)}px;background:${b};${extra};transform:translate3d(${f(x - w / 2)}px,${f(-(y + h))}px,${f(z)}px)"></i>`;
   const lay = (x, y, z, w, d, b, extra = '', rot = 0) => `<i class="f3" style="width:${f(w)}px;height:${f(d)}px;background:${b};${extra};transform:translate3d(${f(x)}px,${f(-y)}px,${f(z)}px) rotateY(${rot}rad) rotateX(90deg) translate(${f(-w / 2)}px,${f(-d / 2)}px)"></i>`;
+  /* the same primitives, shared with the Beyond Supply world */
+  window.H3D = { f, shade, bg, TX, prism, box, cyl, stand, lay, rect, circle };
   /* a part: its assembled place plus where it travels when the product opens */
   const part = (p, inner, ex, pop) => `<div class="g3 dp${pop ? ' dp--pop' : ''}" data-p="${p}" style="--ex:translate3d(${ex[0]}px,${-ex[1]}px,${ex[2] || 0}px)"><div class="g3 dp__in">${inner}</div></div>`;
 

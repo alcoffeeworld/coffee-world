@@ -7,7 +7,7 @@ window.HD = (function () {
   /* static texts referenced from index.html through data-t */
   const EN = {
     skip: 'Skip to content',
-    'nav.home': 'Home', 'nav.spaces': 'Spaces', 'nav.details': 'Details', 'nav.scale': 'Supply', 'nav.how': 'How we work',
+    'nav.home': 'Home', 'nav.spaces': 'Spaces', 'nav.details': 'Details', 'nav.scale': 'Supply', 'nav.how': 'How we work', 'nav.beyond': 'Beyond supply',
     'cta.share': 'Share your property’s needs', 'cta.explore': 'Explore our solutions', menu: 'Menu',
     'hero.t': 'Hospitality, made of details.',
     'hero.lead': 'From the first welcome to the last detail of the stay, we supply the hospitality and operating essentials that keep pace with your property, reflect its identity and raise the experience of its guests.',
@@ -115,6 +115,36 @@ window.HD = (function () {
   const DETAIL_UI = { explode: ['فرد المجموعة', 'Spread the set'], assemble: ['تجميع', 'Gather'], reset: ['إعادة الزاوية', 'Reset view'], parts: ['منتجات هذه المساحة', 'What this space includes'], count: ['العديد من المنتجات بهوية منشأتك', 'Many products, carrying your identity'], hint: ['مرّر الماوس فوق المجموعة لتتوزع منتجاتها، واسحب لتدويرها بأي زاوية', 'Hover the set to spread its products; drag to turn it any way'], hintT: ['المس المجموعة واسحب لتدويرها', 'Touch and drag the set to turn it'] };
 
   /* SECTION 04: simulation. Rates are editable starting points, not operating standards. */
+  /* BEYOND SUPPLY: how working with us develops the client's business. Wording describes what we look at and organise;
+     it promises no financial result, saving or guarantee, and names no supplier or factory. */
+  const BEYOND = {
+    k: ['ما بعد التوريد', 'Beyond supply'],
+    t: ['نرتقي بتفاصيل أعمالك، لنوسّع إمكاناتها.', 'We raise the details of your business, to widen what it can do.'],
+    lead: ['ننظر إلى احتياجاتك من منظور أوسع؛ نبحث عن خيارات أفضل، ونطوّر المنتجات، وننظّم التوريد، ونبتكر حلولًا تواكب متطلبات التشغيل والنمو، لنمنح أعمالك قيمة تتجاوز حدود المنتج.', 'We look at your needs from a wider angle: we search for better options, develop products, organise supply and shape solutions that keep pace with operations and growth, so your business gains value beyond the product itself.'],
+    intro: { k: ['نقطة البداية', 'Where we start'], s: ['الإمكانات غير المكتملة', 'Raw potential'], t: ['العناصر موجودة، لكنها غير مترابطة.', 'Everything is there, but nothing is connected.'], d: ['منتجات متفرقة، وعينات خامات، ومستندات شراء، ومنشأة تنتظر أن تعمل كل هذه التفاصيل معًا.', 'Scattered products, material samples, purchase documents, and a property waiting for all of it to work together.'] },
+    steps: [
+      { k: ['تميّز المنتج', 'Product excellence'], s: ['تطوير المنتجات', 'Product evolution'], t: ['من منتج مناسب، إلى منتج أفضل.', 'From a suitable product, to a better one.'], d: ['دراسة المنتجات الحالية، وتحسين المواصفات والخامات، واستكشاف البدائل والابتكارات التي تمنح أعمالك قيمة أكبر.', 'We study your current products, refine specifications and materials, and explore alternatives and innovations that give your business more value.'] },
+      { k: ['القيمة التجارية', 'Commercial value'], s: ['التوازن بين الجودة والميزانية', 'Quality and budget in balance'], t: ['من تكلفة الشراء، إلى قيمة الاستثمار.', 'From purchase cost, to investment value.'], d: ['دراسة الكميات والتكاليف والمواصفات ومعدلات الاستخدام، للوصول إلى خيارات تحقق توازنًا أفضل بين الجودة والميزانية.', 'We study quantities, costs, specifications and usage rates to reach options with a better balance between quality and budget.'] },
+      { k: ['بساطة التشغيل', 'Operational simplicity'], s: ['تنظيم المشتريات', 'Organised purchasing'], t: ['من احتياجات متفرقة، إلى تشغيل متكامل.', 'From scattered needs, to integrated operations.'], d: ['تنظيم المشتريات، وتوحيد المواصفات، وتجميع الاحتياجات، وتنسيق الطلبات بما يخفف التعقيدات التشغيلية.', 'We organise purchasing, unify specifications, group needs and coordinate orders to ease operational complexity.'] },
+      { k: ['ابتكار المنتج', 'Product innovation'], s: ['من فكرة إلى منتج', 'From idea to product'], t: ['من فكرة في ذهنك، إلى منتج يحمل رؤيتك.', 'From an idea in your mind, to a product that carries your vision.'], d: ['تطوير المنتجات المخصصة، واستكشاف الخامات والتقنيات الجديدة، وتحويل متطلباتك إلى مواصفات قابلة للتنفيذ.', 'We develop custom products, explore new materials and techniques, and turn your requirements into specifications that can be made.'] },
+      { k: ['مرونة التوريد', 'Supply resilience'], s: ['دورة التشغيل', 'The operating cycle'], t: ['من تلبية احتياجات اليوم، إلى الاستعداد للغد.', 'From meeting today’s needs, to being ready for tomorrow.'], d: ['التخطيط للاحتياجات المتجددة، ودراسة البدائل، وتنظيم التوريد بما يتناسب مع تغير الطلب والمواسم.', 'We plan recurring needs, study alternatives and organise supply around changing demand and seasons.'] },
+      { k: ['تمكين الأعمال', 'Business enablement'], s: ['تطوير الفرص', 'New opportunities'], t: ['من إمكاناتك الحالية، إلى فرصك القادمة.', 'From your current potential, to your next opportunities.'], d: ['مواكبة توسع المنشآت والعلامات التجارية، وتطوير احتياجات المشاريع الجديدة، واستكشاف فرص المنتجات والأسواق.', 'We keep pace with expanding properties and brands, develop the needs of new projects, and explore product and market opportunities.'] }
+    ],
+    final: { s: ['اكتمال المنظومة', 'The complete system'], t: ['لأن تطوير أعمالك يبدأ من تطوير تفاصيلها.', 'Because developing your business starts with developing its details.'] },
+    goal: {
+      k: ['خطوتك القادمة', 'Your next move'], t: ['ما الخطوة القادمة لأعمالك؟', 'What is your business’s next move?'],
+      hint: ['اختر هدفًا، وسنريك كيف نعمل عليه.', 'Pick a goal and we’ll show you how we work on it.'],
+      cta: ['لنعمل على تطويرها معًا', 'Let’s develop it together'],
+      items: [
+        [['تحسين جودة منتجاتي', 'Improve my product quality'], ['دراسة المنتجات الحالية والمواصفات والخامات والبدائل المناسبة.', 'A study of current products, specifications, materials and suitable alternatives.'], 0, 'star'],
+        [['تحسين كفاءة مشترياتي', 'Make my purchasing more efficient'], ['دراسة الكميات والتكاليف ومعدلات الاستخدام، للوصول إلى توازن أفضل بين الجودة والميزانية.', 'A study of quantities, costs and usage rates for a better balance between quality and budget.'], 1, 'calc'],
+        [['تبسيط عمليات التوريد', 'Simplify my supply'], ['تجميع الاحتياجات وتوحيد المواصفات وتنسيق الطلبات في مسار واحد أوضح.', 'Grouping needs, unifying specifications and coordinating orders in one clearer path.'], 2, 'layers'],
+        [['تطوير منتجات جديدة', 'Develop new products'], ['تحويل فكرتك إلى مواصفات قابلة للتنفيذ، مع استكشاف الخامات والتقنيات المناسبة.', 'Turning your idea into specifications that can be made, exploring suitable materials and techniques.'], 3, 'box'],
+        [['تنظيم احتياجات التشغيل', 'Organise my operating needs'], ['التخطيط للاحتياجات المتجددة والموسمية، وتنظيم التوريد بما يناسب دورة التشغيل.', 'Planning recurring and seasonal needs, and organising supply around your operating cycle.'], 4, 'repeat'],
+        [['التوسع في أعمالي', 'Expand my business'], ['مواكبة افتتاح منشآت أو فروع جديدة، وتطوير احتياجات المشاريع القادمة.', 'Keeping pace with new properties or branches, and developing the needs of upcoming projects.'], 5, 'expand']
+      ]
+    }
+  };
   const SCALE = {
     inputs: [
       { k: 'rooms', t: ['عدد الغرف أو الوحدات', 'Rooms or units'], min: 1, max: 1200, step: 1, v: 100 },
@@ -187,5 +217,5 @@ window.HD = (function () {
     [['حقوقك', 'Your rights'], ['يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو حذفها بالرد على أي رسالة منا', 'You can ask to see, correct or delete your data by replying to any message from us']]
   ];
 
-  return { EN, SPACES, SPACE_UI, DETAILS, DETAIL_UI, SCALE, STEPS, FORM, PRIVACY };
+  return { EN, SPACES, SPACE_UI, DETAILS, DETAIL_UI, BEYOND, SCALE, STEPS, FORM, PRIVACY };
 })();

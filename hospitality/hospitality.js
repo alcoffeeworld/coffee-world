@@ -43,6 +43,7 @@ $('#yr').textContent = new Date().getFullYear();
 /* ---------- sections ---------- */
 window.HOTEL && window.HOTEL.build();
 window.DETAILS && window.DETAILS.build();
+window.BEYOND && window.BEYOND.build();
 window.SCALE && window.SCALE.build();
 window.PROCESS && window.PROCESS.build();
 /* "explore" and the spaces link: on desktop they move the pinned camera instead of jumping */
@@ -63,6 +64,7 @@ $('#qf').innerHTML = `
   </fieldset>
   <fieldset class="qf__step" data-s="1"><legend class="vh">${fT('s2')}</legend>
     <fieldset class="fld fld--w" id="f-cats"><legend>${fT('cats')} <em>*</em></legend><div class="chips">${CATS.map((c, i) => `<label class="chip"><input type="checkbox" name="cat" value="${i}"><span>${window.HUI.ic(window.HUI.SPACE[i])}${esc(c)}</span></label>`).join('')}</div></fieldset>
+    <div class="calc fld--w" id="f-goal" hidden><div><b>${esc(t(['هدف التطوير', 'Development goal']))}</b><pre id="f-goal-t"></pre></div><button type="button" class="linkbtn" id="f-goal-x">${fT('calcX')}</button></div>
     <div class="calc fld--w" id="f-calc" hidden><div><b>${fT('calc')}</b><pre id="f-calc-t"></pre></div><button type="button" class="linkbtn" id="f-calc-x">${fT('calcX')}</button></div>
     <div class="fld fld--w"><label for="f-qty">${fT('qty')}</label><input class="inp" id="f-qty" placeholder="${fT('qtyPh')}" maxlength="300"></div>
     <fieldset class="fld fld--w"><legend>${fT('supply')}</legend><div class="seg">${F.supplyV.map((x, i) => `<label><input type="radio" name="supply" value="${i}"${i === 3 ? '' : ''}><span>${window.HUI.ic(window.HUI.SUPPLY[i])}${esc(t(x))}</span></label>`).join('')}</div></fieldset>
@@ -113,6 +115,11 @@ $('#qf').innerHTML = `
   const setCalc = c => { calc = c; $('#f-calc').hidden = !c; $('#f-calc-t').textContent = c ? c.text : ''; if (c && c.rooms && !$('#f-rooms').value) $('#f-rooms').value = c.rooms; if (c) { const idx = { opening: 0, periodic: 2, seasonal: 3, expansion: 4 }[c.modelKey]; const r = $$('[name=supply]', f)[idx]; if (r) r.checked = true } };
   document.addEventListener('hosp:calc', e => setCalc(e.detail));
   $('#f-calc-x').addEventListener('click', () => setCalc(null));
+  /* the goal picked in Beyond Supply */
+  let goal = '';
+  const setGoal = g => { goal = g || ''; $('#f-goal').hidden = !goal; $('#f-goal-t').textContent = goal };
+  $('#f-goal-x').addEventListener('click', () => setGoal(''));
+  document.addEventListener('click', e => { const a = e.target.closest('[data-goal]'); if (a && window.BEYOND) setGoal(window.BEYOND.goal(+a.dataset.goal)) });
   /* links that prefill: a space's category, or the customisation chosen in the studio */
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-cat],[data-cust]'); if (!a) return;
@@ -133,17 +140,17 @@ $('#qf').innerHTML = `
     if (!hasDb && !hasMail) { st.innerHTML = `<p class="warn">${fT('off')}</p>`; st.focus(); return }
     const btn = $('#qSend'), old = btn.innerHTML; btn.disabled = true; btn.innerHTML = window.HUI.ic('send') + esc(t(F.sending));
     /* the admin inbox shows the notes in full, so the key facts lead them (labels in Arabic, like the inbox) */
-    const head = [['المنشأة', d.facility], ['النوع', d.ftype], ['الغرف', d.rooms], ['نوع التوريد', d.supply], ['الهاتف', d.phone], ['الموعد المستهدف', d.date], ['الملفات', d.files && `${d.files} (أُرفقت أسماؤها فقط، اطلبها من العميل)`]].filter(x => x[1]).map(([k, x]) => `${k}: ${x}`).join('\n');
+    const head = [['هدف التطوير', goal], ['المنشأة', d.facility], ['النوع', d.ftype], ['الغرف', d.rooms], ['نوع التوريد', d.supply], ['الهاتف', d.phone], ['الموعد المستهدف', d.date], ['الملفات', d.files && `${d.files} (أُرفقت أسماؤها فقط، اطلبها من العميل)`]].filter(x => x[1]).map(([k, x]) => `${k}: ${x}`).join('\n');
     const notes = [head, d.custom && `التخصيص: ${d.custom}`, d.notes && `ملاحظات العميل:\n${d.notes}`, calc && `${t(F.calc)}:\n${calc.text}`].filter(Boolean).join('\n\n').slice(0, 3900);
     const jobs = [];
     if (hasDb) {
       /* the same inbox as the rest of the site (admin > messages) */
       const row = { purpose: 'supply', name: d.name, contact: d.email, via: 'email', notes: notes || null,
-        details: { kind: 'hospitality', source: 'hospitality-landing', lang: L, item: d.cats, qty: d.qty, dest: [d.city, d.country].filter(Boolean).join('، '), company: d.facility, facility_type: d.ftype, rooms: d.rooms, supply_type: d.supply, customization: d.custom, target_date: d.date, phone: d.phone, files: d.files, simulation: calc ? calc.text : '' } };
+        details: { kind: 'hospitality', source: 'hospitality-landing', lang: L, goal: goal || undefined, item: d.cats, qty: d.qty, dest: [d.city, d.country].filter(Boolean).join('، '), company: d.facility, facility_type: d.ftype, rooms: d.rooms, supply_type: d.supply, customization: d.custom, target_date: d.date, phone: d.phone, files: d.files, simulation: calc ? calc.text : '' } };
       jobs.push(fetch(SITE.supabaseUrl.replace(/\/$/, '') + '/rest/v1/messages', { method: 'POST', headers: { apikey: SITE.supabaseAnonKey, Authorization: 'Bearer ' + SITE.supabaseAnonKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) }).then(r => { if (!r.ok) throw new Error('db ' + r.status) }));
     }
     if (hasMail) {
-      const lines = [['المنشأة', d.facility], ['نوع المنشأة', d.ftype], ['عدد الغرف', d.rooms], ['الموقع', [d.city, d.country].filter(Boolean).join('، ')], ['الفئات', d.cats], ['الكميات', d.qty], ['نوع التوريد', d.supply], ['التخصيص', d.custom], ['الموعد المستهدف', d.date], ['الملفات', d.files], ['الاسم', d.name], ['البريد', d.email], ['الهاتف', d.phone], ['ملاحظات', d.notes], ['المحاكاة', calc ? calc.text : '']];
+      const lines = [['هدف التطوير', goal], ['المنشأة', d.facility], ['نوع المنشأة', d.ftype], ['عدد الغرف', d.rooms], ['الموقع', [d.city, d.country].filter(Boolean).join('، ')], ['الفئات', d.cats], ['الكميات', d.qty], ['نوع التوريد', d.supply], ['التخصيص', d.custom], ['الموعد المستهدف', d.date], ['الملفات', d.files], ['الاسم', d.name], ['البريد', d.email], ['الهاتف', d.phone], ['ملاحظات', d.notes], ['المحاكاة', calc ? calc.text : '']];
       const body = { access_key: SITE.web3formsKey, subject: `طلب ضيافة جديد من ${d.facility}`, from_name: BRAND || 'Hospitality', replyto: d.email };
       lines.forEach(([k, x]) => { if (x) body[k] = x });
       jobs.push(fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }).then(r => r.json()).then(j => { if (!j.success) throw new Error(j.message || 'mail') }));
@@ -151,7 +158,7 @@ $('#qf').innerHTML = `
     /* the confirmation only appears once a delivery has actually succeeded */
     Promise.allSettled(jobs).then(rs => {
       btn.disabled = false; btn.innerHTML = old;
-      if (rs.some(r => r.status === 'fulfilled')) { f.reset(); $('#fileList').innerHTML = ''; setCalc(null); goStep(0); st.innerHTML = `<p class="ok">${fT('ok')}</p>` }
+      if (rs.some(r => r.status === 'fulfilled')) { f.reset(); $('#fileList').innerHTML = ''; setCalc(null); setGoal(''); goStep(0); st.innerHTML = `<p class="ok">${fT('ok')}</p>` }
       else st.innerHTML = `<p class="bad">${fT('bad')}</p>`;
       st.focus();
     });
@@ -167,7 +174,7 @@ $('#qf').innerHTML = `
   if (btns.length) { d.innerHTML = `<span>${fT('direct')}</span>` + btns.join(''); d.hidden = false }
   const H = window.HOTEL;
   if (H) $('#qtArt').innerHTML = `<svg viewBox="-260 -150 520 170" aria-hidden="true"><ellipse cx="0" cy="6" rx="240" ry="16" fill="url(#hPlinth)"/>${[['towels', -170, 1.1], ['robe', -70, 1.25], ['kit', 40, 1], ['shampoo', 120, 1.1], ['slippers', 190, .9]].map(([n, x, s], i) => `<g class="qa" style="--i:${i}">${H.icon(n, x, 0, s)}</g>`).join('')}</svg>`;
-  const FL = [['#spaces', D.EN['nav.spaces'], 'المساحات'], ['#details', D.EN['nav.details'], 'التفاصيل والتخصيص'], ['#scale', D.EN['nav.scale'], 'الكميات والتوريد'], ['#how', D.EN['nav.how'], 'آلية التعامل'], ['#quote', 'Quote request', 'طلب عرض سعر']];
+  const FL = [['#spaces', D.EN['nav.spaces'], 'المساحات'], ['#details', D.EN['nav.details'], 'التفاصيل والتخصيص'], ['#beyond', D.EN['nav.beyond'], 'ما بعد التوريد'], ['#scale', D.EN['nav.scale'], 'الكميات والتوريد'], ['#how', D.EN['nav.how'], 'آلية التعامل'], ['#quote', 'Quote request', 'طلب عرض سعر']];
   $('#fLinks').innerHTML = FL.map(([h, en, ar]) => `<li><a href="${h}">${esc(AR ? ar : en)}</a></li>`).join('');
   const cl = [];
   if (em) cl.push(`<li><a href="mailto:${esc(em)}" dir="ltr">${esc(em)}</a></li>`);
@@ -195,6 +202,7 @@ function motion() {
   if (reduce) root.classList.add('no-motion');
   window.HOTEL && window.HOTEL.motion(G, ST);
   window.DETAILS && window.DETAILS.motion(G, ST);
+  window.BEYOND && window.BEYOND.motion(G, ST);
   window.SCALE && window.SCALE.motion(G, ST);
   window.PROCESS && window.PROCESS.motion(G, ST);
   if (!reduce) {

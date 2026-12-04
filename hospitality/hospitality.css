@@ -82,8 +82,8 @@ html[dir=rtl] a:hover .arrow,html[dir=rtl] button:hover .arrow{transform:scaleX(
 .hero__scrim{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to left,#f5f1e7f2 0%,#f5f1e7c4 34%,#f5f1e700 66%),linear-gradient(to top,#f5f1e7cc,#f5f1e700 30%)}
 html[dir=ltr] .hero__scrim{background:linear-gradient(to right,#f5f1e7f2 0%,#f5f1e7c4 34%,#f5f1e700 66%),linear-gradient(to top,#f5f1e7cc,#f5f1e700 30%)}
 .hero__copy{position:relative;padding-block:calc(var(--hdr) + 40px) 90px}
-.hero__txt{display:grid;justify-items:start;gap:clamp(16px,2.2vh,26px);max-width:min(620px,100%)}
-.hero h1{font-size:clamp(2.5rem,1.1rem + 4.6vw,5.2rem);line-height:1.2;font-weight:600;letter-spacing:-.015em}
+.hero__txt{display:grid;justify-items:start;gap:clamp(16px,2.2vh,26px);max-width:min(700px,100%)}
+.hero h1{font-size:clamp(2.4rem,1rem + 3.7vw,4.4rem);text-wrap:balance;line-height:1.2;font-weight:600;letter-spacing:-.015em}
 html[lang=en] .hero h1{line-height:1.02;letter-spacing:-.04em}
 .hero h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
 .hero h1 .w>span{display:inline-block}

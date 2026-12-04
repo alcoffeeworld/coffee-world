@@ -76,7 +76,8 @@ window.SCALE = (function () {
     s += `<g transform="translate(${left} 0)">${crates(total, 0, GY)}</g>`;
     if (model === 'periodic') s += `<g class="mdl"><path d="M${left + 60} ${GY - 150}a54 26 0 1 1 -1 0" fill="none" stroke="#F45124" stroke-width="3" stroke-dasharray="4 7"/><circle r="6" fill="#F45124"><animateMotion dur="5s" repeatCount="indefinite" path="M${left + 60} ${GY - 150}a54 26 0 1 1 -1 0"/></circle></g>`;
     const lvT = { one: S.ui.one, floor: S.ui.floor, hotel: S.ui.hotel, group: S.ui.group }[lv];
-    s += `<g class="sc__lvl"><rect x="${AR ? 1000 - 24 - 190 : 24}" y="24" width="190" height="40" rx="20" fill="#fff" fill-opacity=".9"/><circle cx="${AR ? 1000 - 46 : 46}" cy="44" r="7" fill="#F45124"/><text x="${AR ? 1000 - 62 : 62}" y="50" text-anchor="${AR ? 'end' : 'start'}" font-family="${FONT}" font-size="16" font-weight="600" fill="#303941">${esc(t(lvT))}</text></g>`;
+    const lvI = { one: 'bed', floor: 'layers', hotel: 'explore', group: 'expand' }[lv], lx = AR ? 1000 - 34 : 34, lw = String(t(lvT)).length * 12 + 46, d = AR ? -1 : 1;
+    s += `<g class="sc__lvl">${window.HUI.draw(lvI, lx + d * 15, 46, 30)}<text x="${lx + d * 42}" y="55" text-anchor="${AR ? 'end' : 'start'}" font-family="${FONT}" font-size="24" font-weight="600" fill="#303941" stroke="#eef5f5" stroke-width="6" stroke-linejoin="round" paint-order="stroke">${esc(t(lvT))}</text><rect x="${AR ? lx - lw : lx}" y="70" width="${lw.toFixed(1)}" height="3" rx="1.25" fill="#F45124"/></g>`;
     return { s, lv };
   }
 

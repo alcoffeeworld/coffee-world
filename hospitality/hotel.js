@@ -142,7 +142,7 @@ window.HOTEL = (function () {
   };
   const icon = (name, x, y, s = 1, extra = '') => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})" ${extra}>${ICON[name] || ''}</g>`;
   const glow = (x, y, r, op = 1) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="url(#hGlow)" opacity="${op}"/>`;
-  const label = (x, y, txt, fs = 26) => { const w = String(txt).length * fs * .56 + 30; return `<g class="fl"><rect x="${f1(x - w / 2)}" y="${f1(y)}" width="${f1(w)}" height="${fs + 18}" rx="${(fs + 18) / 2}" fill="#fff" fill-opacity=".94" stroke="#303941" stroke-opacity=".08"/><text x="${f1(x)}" y="${f1(y + fs * .98 + 4)}" text-anchor="middle" font-family="${FONT}" font-size="${fs}" font-weight="600" fill="${C.char}">${esc(txt)}</text></g>` };
+  const label = (x, y, txt, fs = 26) => { const w = String(txt).length * fs * .5, by = y + fs * .98 + 4; return `<g class="fl"><text x="${f1(x)}" y="${f1(by)}" text-anchor="middle" font-family="${FONT}" font-size="${fs}" font-weight="600" fill="${C.char}" stroke="#fbf8f2" stroke-width="${f1(fs * .42)}" stroke-linejoin="round" paint-order="stroke">${esc(txt)}</text><rect x="${f1(x - Math.min(w, 60) / 2)}" y="${f1(by + fs * .38)}" width="${f1(Math.min(w, 60))}" height="${f1(fs * .13)}" rx="${f1(fs * .065)}" fill="${C.or}"/></g>` };
 
   /* ---------- the guest room: shared by the hero (in three depth layers) and the building's first space ---------- */
   function guestRoom(o = {}) {
@@ -452,7 +452,11 @@ window.HOTEL = (function () {
     s += palm(B.x - 120, GY + 40, 1.3) + palm(B.x - 260, GY + 60, 1.05, -1) + palm(B.x + B.w + 120, GY + 40, 1.3, -1) + palm(B.x + B.w + 270, GY + 70, 1, 1);
     s += `<g fill="${C.leaf2}">${[B.x - 360, B.x - 60, B.x + B.w + 30, B.x + B.w + 330].map(x => `<rect x="${x}" y="${GY + 10}" width="160" height="30" rx="15"/>`).join('')}</g>`;
     /* cell tags: visible on the whole building, clickable */
-    s += CELLS.map((c, i) => { const tx = AR ? c.x + c.w - 14 : c.x + 14, nm = t(D.SPACES[i].t); const w = nm.length * 6.4 + 46; return `<g class="ctag" data-go="${i}" style="cursor:pointer"><rect x="${f1(AR ? tx - w : tx)}" y="${c.y + 12}" width="${f1(w)}" height="26" rx="13" fill="#fff" fill-opacity=".92"/><circle cx="${f1(AR ? tx - 15 : tx + 15)}" cy="${c.y + 25}" r="9" fill="${C.or}"/><text x="${f1(AR ? tx - 15 : tx + 15)}" y="${c.y + 29}" text-anchor="middle" font-family="${FONT}" font-size="10" font-weight="700" fill="#fff">${i + 1}</text><text x="${f1(AR ? tx - 30 : tx + 30)}" y="${c.y + 30}" text-anchor="${AR ? 'end' : 'start'}" font-family="${FONT}" font-size="12" font-weight="600" fill="${C.char}">${esc(nm)}</text></g>` }).join('');
+    s += CELLS.map((c, i) => { const tx = AR ? c.x + c.w - 16 : c.x + 16, nm = t(D.SPACES[i].t), w = nm.length * 6.2 + 26, x0 = AR ? tx - w : tx, y = c.y + 30, an = AR ? 'end' : 'start', d = AR ? -1 : 1;
+      return `<g class="ctag" data-go="${i}" style="cursor:pointer"><rect x="${f1(x0 - 8)}" y="${c.y + 10}" width="${f1(w + 16)}" height="34" fill="#fff" fill-opacity="0"/>`
+        + `<text x="${tx}" y="${y}" text-anchor="${an}" font-family="Inter,sans-serif" font-size="11" font-weight="700" fill="${C.or}" stroke="#fbf8f2" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${pad(i + 1)}</text>`
+        + `<text x="${tx + d * 22}" y="${y}" text-anchor="${an}" font-family="${FONT}" font-size="12" font-weight="600" fill="${C.char}" stroke="#fbf8f2" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${esc(nm)}</text>`
+        + `<rect class="ctag__u" x="${f1(x0)}" y="${y + 6}" width="${f1(w)}" height="2" rx="1" fill="${C.or}"/></g>` }).join('');
     return s;
   }
 
@@ -496,7 +500,7 @@ window.HOTEL = (function () {
       if (i < 0) { card.classList.remove('show'); }
       else {
         const s = D.SPACES[i];
-        card.innerHTML = `<span class="sc__k" dir="ltr">${esc(s.k)}</span><h3>${esc(t(s.t))}</h3><p>${esc(t(s.d))}</p><ul class="sc__list">${s.p.map(p => `<li>${esc(t([p[0], p[1]]))}</li>`).join('')}</ul><a class="tlink" href="#quote" data-cat="${i}">${window.HUI.ic('plus')}${esc(t(D.SPACE_UI.ask))}</a>`;
+        card.innerHTML = `<span class="sc__k" dir="ltr">${esc(s.k)}</span><h3>${esc(t(s.t))}</h3><p>${esc(t(s.d))}</p><ul class="sc__list">${s.p.map(p => `<li>${window.HUI.ic('check')}<span>${esc(t([p[0], p[1]]))}</span></li>`).join('')}</ul><a class="tlink" href="#quote" data-cat="${i}">${window.HUI.ic('plus')}${esc(t(D.SPACE_UI.ask))}</a>`;
         card.classList.add('show');
         if (!reduce) card.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.22,1,.36,1)' });
       }

@@ -31,5 +31,7 @@ window.HUI = (() => {
   /* icon of each space, product, supply model and supply type */
   const SPACE = ['bed', 'bottle', 'cup', 'towel', 'apt', 'cart'], PRODUCT = ['slipper', 'towel', 'bottle', 'gift'];
   const MODEL = { opening: 'key', periodic: 'repeat', seasonal: 'sun', expansion: 'expand' }, SUPPLY = ['key', 'box', 'repeat', 'sun', 'expand'];
-  return { ic, SPACE, PRODUCT, MODEL, SUPPLY };
+  /* the same icon drawn inside an SVG scene, centred on x, y */
+  const draw = (n, x, y, size = 24, color = '#F45124') => P[n] ? `<g transform="translate(${x - size / 2} ${y - size / 2}) scale(${size / 24})" fill="none" stroke="${color}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${P[n]}</g>` : '';
+  return { ic, draw, SPACE, PRODUCT, MODEL, SUPPLY };
 })();

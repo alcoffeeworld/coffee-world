@@ -120,7 +120,9 @@ html[dir=ltr] .hr__sun{background:radial-gradient(60% 70% at 28% 12%,#fff3d6aa,#
 .spaces__world{position:relative;margin-top:24px;height:min(66svh,560px);overflow:hidden;background:var(--blue)}
 #hbSvg{width:100%;height:100%;display:block}
 .ctag{transition:opacity .5s}
-.ctag:hover rect{fill:#fff;fill-opacity:1}
+.ctag__u{transform-box:fill-box;transform-origin:var(--o,right);transition:transform .45s var(--ease)}
+.ctag:hover .ctag__u{transform:scaleX(1.12)}
+html[dir=ltr] .ctag__u{--o:left}
 #hbSvg.zoomed .ctag{opacity:0;pointer-events:none}
 .fc{transform-box:fill-box;transform-origin:50% 100%}
 .lobbyglass{transition:opacity .4s}
@@ -604,3 +606,8 @@ html[dir=ltr] :is(.btn,.tlink,.dt__tool,.lang,.dt__tabs button,.sc__models butto
 .sc__models{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 22px}
 .fld>label.drop{padding:14px 16px;font-size:inherit;color:var(--char)}
 @media (max-width:600px){.sc__models{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* the space card's products: a quiet two-column list, check icon, hairlines */
+.sc__list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.sc__list li,.sc__list li:hover{display:flex;align-items:center;gap:8px;padding:7px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-size:.86rem;line-height:1.45;color:var(--char)}
+.sc__list .bi{width:1em;height:1em}
+@media (max-width:420px){.sc__list{grid-template-columns:1fr}}

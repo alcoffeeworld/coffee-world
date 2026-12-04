@@ -1,4 +1,4 @@
-/* BEYOND SUPPLY: one physical world on a sticky stage that develops as the story scrolls past it.
+/* BEYOND SUPPLY: one physical world beside a rail of six steps; it plays through once, then the visitor picks.
    0 raw potential, 1-6 the six transformations, 7 the complete system; the goal picker sends the camera to a scene.
    Built from the same CSS 3D primitives as section 03 (window.H3D). Illustrative only: no figures, no promised results. */
 window.BEYOND = (function () {
@@ -66,7 +66,7 @@ window.BEYOND = (function () {
 
   /* ---------- camera: where it looks, how close, from which angle ---------- */
   const CAM = [
-    [0, 0, .66, -38, -24], [-290, -110, 1.25, -30, -16], [-140, 125, 1.3, -22, -30], [40, 150, 1.08, -42, -20],
+    [0, 0, .66, -38, -24], [-290, -110, 1.25, -30, -16], [-140, 125, 1.3, -22, -30], [-10, 130, .94, -44, -20],
     [-210, -115, 1.22, -26, -34], [190, 110, .86, -46, -26], [0, 0, .46, -40, -22], [0, 0, .47, -58, -30]
   ];
   const ICONS = ['box', 'star', 'calc', 'layers', 'sew', 'repeat', 'expand', 'explore'];
@@ -104,38 +104,47 @@ window.BEYOND = (function () {
   function build() {
     root = $('#beyond'); if (!root) return;
     $('#bsK').textContent = t(B.k); $('#bs-t').textContent = t(B.t); $('#bsLead').textContent = t(B.lead);
-    const step = (s, k, h, d, n) => `<li class="bs__step" data-s="${s}"><span class="bs__k">${n ? `<b dir="ltr">${n}</b>` : ''}${esc(t(k))}</span><h3>${esc(t(h))}</h3>${d ? `<p>${esc(t(d))}</p>` : ''}</li>`;
     const G = B.goal;
-    $('#bsSteps').innerHTML = step(0, B.intro.k, B.intro.t, B.intro.d)
-      + B.steps.map((x, i) => step(i + 1, x.k, x.t, x.d, pad(i + 1))).join('')
-      + `<li class="bs__step bs__final" data-s="7"><h3>${esc(t(B.final.t))}</h3></li>`
-      + `<li class="bs__step bs__goal" data-s="g"><span class="bs__k">${esc(t(G.k))}</span><h3>${esc(t(G.t))}</h3><div class="bs__chips" role="radiogroup" aria-label="${esc(t(G.t))}">${G.items.map((g, i) => `<button type="button" role="radio" aria-checked="false" data-g="${i}">${ic(g[3])}<span>${esc(t(g[0]))}</span></button>`).join('')}</div><div class="bs__res" id="bsRes" aria-live="polite"><p class="bs__hint">${esc(t(G.hint))}</p></div></li>`;
+    /* side rail: six steps, the active one opens in place */
+    $('#bsSteps').innerHTML = B.steps.map((x, i) => `<li class="bs__step" data-s="${i + 1}"><button type="button" class="bs__btn" aria-expanded="false"><b dir="ltr">${pad(i + 1)}</b>${ic(ICONS[i + 1])}<span>${esc(t(x.k))}</span></button><div class="bs__body"><div><h3>${esc(t(x.t))}</h3><p>${esc(t(x.d))}</p></div></div><i class="bs__bar"></i></li>`).join('');
+    $('#bsFinal').textContent = t(B.final.t);
+    $('#bsGoal').innerHTML = `<div class="bs__gh"><span class="bs__k">${esc(t(G.k))}</span><h3>${esc(t(G.t))}</h3></div><div class="bs__chips" role="radiogroup" aria-label="${esc(t(G.t))}">${G.items.map((g, i) => `<button type="button" role="radio" aria-checked="false" data-g="${i}">${ic(g[3])}<span>${esc(t(g[0]))}</span></button>`).join('')}</div><div class="bs__res" id="bsRes" aria-live="polite"><p class="bs__hint">${esc(t(G.hint))}</p></div>`;
     cam = $('.bs__cam', root); world = $('.bs__world', root); tag = $('#bsTag');
     world.innerHTML = O.map((o, i) => `<div class="g3 bo ${o.cls}" style="--i:${i}">${o.html}</div>`).join('');
     els = $$('.bo', world);
-    const view = $('.bs__view', root);
-    new ResizeObserver(() => view.style.setProperty('--fs', Math.max(.42, Math.min(1.25, view.clientWidth / 720)).toFixed(3))).observe(view);
-    new IntersectionObserver(es => { onScreen = es[0].isIntersecting; loop() }).observe(view);
-    /* the step crossing the middle of the screen sets the scene */
-    let goalPick = -1;
-    const steps = $$('.bs__step', root);
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      if (!e.isIntersecting) return;
-      steps.forEach(x => x.classList.toggle('on', x === e.target));
-      const s = e.target.dataset.s;
-      setStage(s === 'g' ? (goalPick < 0 ? 7 : G.items[goalPick][2] + 1) : +s);
-    }), { rootMargin: matchMedia('(max-width: 900px)').matches ? '-62% 0px -30% 0px' : '-48% 0px -48% 0px' });
-    steps.forEach(x => io.observe(x));
+    const view = $('.bs__view', root), steps = $$('.bs__step', root);
+    new ResizeObserver(() => view.style.setProperty('--fs', Math.max(.36, Math.min(1.25, view.clientWidth / 720, view.clientHeight / 600)).toFixed(3))).observe(view);
+
+    const show = s => {
+      steps.forEach(x => { const on = +x.dataset.s === s; x.classList.toggle('on', on); $('.bs__btn', x).setAttribute('aria-expanded', String(on)) });
+      root.classList.toggle('done', s === 7);
+      setStage(s);
+    };
+    /* plays through once by itself when it comes into view; any click hands control to the visitor */
+    const STEP = 5200; let timer = 0, auto = !reduce, played = false;
+    const stop = () => { auto = false; clearTimeout(timer); root.classList.remove('auto') };
+    const next = () => {
+      if (!auto) return;
+      const s = stage + 1; show(Math.min(s, 7));
+      if (s < 7) timer = setTimeout(next, STEP); else stop();
+    };
+    new IntersectionObserver(es => {
+      onScreen = es[0].isIntersecting; loop();
+      if (onScreen && auto && !played) { played = true; root.classList.add('auto'); root.style.setProperty('--dur', STEP + 'ms'); timer = setTimeout(next, 1600) }
+    }, { threshold: .45 }).observe(view);
+    $('#bsSteps').addEventListener('click', e => {
+      const li = e.target.closest('.bs__step'); if (!li) return;
+      stop(); const s = +li.dataset.s; show(stage === s ? 7 : s);
+    });
     /* goal picker: the camera goes to that scene, and the button carries the goal to the form */
     $('.bs__chips', root).addEventListener('click', e => {
       const b = e.target.closest('[data-g]'); if (!b) return;
-      goalPick = +b.dataset.g; const g = G.items[goalPick];
+      stop(); const i = +b.dataset.g, g = G.items[i];
       $$('.bs__chips [data-g]', root).forEach(x => x.setAttribute('aria-checked', String(x === b)));
-      $('#bsRes').innerHTML = `<h4>${esc(t(g[0]))}</h4><p>${esc(t(g[1]))}</p><a class="btn" href="#quote" data-goal="${goalPick}">${ic('share')}${esc(t(G.cta))}</a>`;
-      steps.forEach(x => x.classList.toggle('on', x.dataset.s === 'g'));
-      setStage(g[2] + 1);
+      $('#bsRes').innerHTML = `<p><b>${esc(t(g[0]))}:</b> ${esc(t(g[1]))}</p><a class="btn" href="#quote" data-goal="${i}">${ic('share')}${esc(t(G.cta))}</a>`;
+      show(g[2] + 1);
     });
-    setStage(reduce ? 7 : 0);
+    show(reduce ? 7 : 0);
   }
   return { build, motion() {}, goal: i => B.goal.items[i] ? t(B.goal.items[i][0]) : '' };
 })();

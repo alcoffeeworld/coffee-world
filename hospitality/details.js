@@ -187,7 +187,7 @@ window.DETAILS = (function () {
     const list = shown(cur, s), SP = D.SPACES[cur];
     $('#dtSub').textContent = `${list.length} ${t(D.DETAIL_UI.count)}`;
     $$('.dp', world).forEach((d, n) => d.style.setProperty('--d', n * 70));
-    $('#dtParts').innerHTML = `<p class="dt__pt">${esc(t(D.DETAIL_UI.parts))}</p><ol>${list.map((i, n) => `<li data-p="${i}" style="--i:${n}"><b dir="ltr">${String(n + 1).padStart(2, '0')}</b><div><strong>${esc(t([SP.p[i][0], SP.p[i][1]]))}</strong><span>${esc(t(P.items[i]))}</span></div></li>`).join('')}</ol>`;
+    $('#dtParts').innerHTML = `<p class="dt__pt">${esc(t(D.DETAIL_UI.parts))}</p><ul>${list.map((i, n) => `<li data-p="${i}" style="--i:${n}" title="${esc(t(P.items[i]))}">${window.HUI.ic(window.HUI.ITEM[cur][i] || 'check')}<span>${esc(t([SP.p[i][0], SP.p[i][1]]))}</span></li>`).join('')}</ul>`;
     $$('#dtOpts [data-k]').forEach(b => b.setAttribute('aria-checked', String(s[b.dataset.k] === b.dataset.v)));
   }
   function setOpen(o) {

@@ -613,10 +613,7 @@ html[dir=ltr] :is(.btn,.tlink,.dt__tool,.lang,.dt__tabs button,.sc__models butto
 .dt__parts ol{list-style:none;margin:0;padding:0;display:grid}
 .dt__parts li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);opacity:0;transform:translateY(8px);transition:opacity .45s,transform .6s var(--ease);cursor:default}
 .dt__studio.open .dt__parts li{opacity:1;transform:none;transition-delay:calc(200ms + var(--i) * 70ms)}
-.dt__parts li b{font:700 .74rem Inter,sans-serif;color:var(--or)}
-.dt__parts li strong{display:block;font-weight:600;font-size:.92rem}
-.dt__parts li span{display:block;font-size:.8rem;color:var(--muted);line-height:1.6}
-.dt__parts li.hl strong{color:var(--or)}
+.dt__parts li span{color:var(--char)}
 @media (prefers-reduced-motion:reduce){.dp,.dp__in,.dt__parts,.dt__parts li{transition:none!important}}
 @media (min-width:1001px){.dt__stage{position:sticky;top:96px;align-self:start}}
 /* each product comes apart into its pieces when the set opens, and further under the pointer */
@@ -624,3 +621,17 @@ html[dir=ltr] :is(.btn,.tlink,.dt__tool,.lang,.dt__tabs button,.sc__models butto
 .dt__studio.open .sp{--k:1;transition-delay:calc(250ms + var(--d,0) * 1ms)}
 .dt__studio.open .dp:hover .sp,.dt__studio.open .dp.hl .sp{--k:1.75;transition-delay:0s}
 .dt__studio.open .dp:hover .dp__in{transform:translate3d(0,-18px,0)}
+/* a short, tidy panel: product names in two columns, one row per option */
+.dt__parts ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.dt__parts li{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:.86rem;line-height:1.4;grid-template-columns:none}
+.dt__parts li .bi{width:1.25em;height:1.25em;flex:none;color:var(--or)}
+.dt__parts li.hl span{color:var(--or)}
+.dt__studio.open .dt__parts{max-height:320px}
+.dt__opts{gap:10px;padding-block:2px}
+.dt__opt{grid-template-columns:7.5em 1fr;align-items:center;gap:12px}
+.dt__opt .sw{width:24px;height:24px}
+.dt__opt .sw[aria-checked=true]::after{inset:-4px}
+.dt__opt .dt__ov{gap:6px 14px}
+.dt__opt .ch{font-size:.86rem}
+@media (max-width:620px){.dt__opt{grid-template-columns:6.4em 1fr;gap:8px}.dt__opt .dt__ov{gap:6px 10px}
+  .dt__tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.dt__tabs::-webkit-scrollbar{display:none}.dt__tabs button{flex:none;white-space:nowrap}}

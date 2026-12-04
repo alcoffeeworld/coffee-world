@@ -185,7 +185,6 @@ window.DETAILS = (function () {
     const P = D.DETAILS[cur], s = STATE[cur];
     world.innerHTML = `<div class="g3 dt__shadow"></div>${build3d(cur, s)}`;
     const list = shown(cur, s), SP = D.SPACES[cur];
-    $('#dtSub').textContent = `${list.length} ${t(D.DETAIL_UI.count)}`;
     $$('.dp', world).forEach((d, n) => d.style.setProperty('--d', n * 70));
     $('#dtParts').innerHTML = `<p class="dt__pt">${esc(t(D.DETAIL_UI.parts))}</p><ul>${list.map((i, n) => `<li data-p="${i}" style="--i:${n}" title="${esc(t(P.items[i]))}">${window.HUI.ic(window.HUI.ITEM[cur][i] || 'check')}<span>${esc(t([SP.p[i][0], SP.p[i][1]]))}</span></li>`).join('')}</ul>`;
     $$('#dtOpts [data-k]').forEach(b => b.setAttribute('aria-checked', String(s[b.dataset.k] === b.dataset.v)));
@@ -208,7 +207,7 @@ window.DETAILS = (function () {
   function show(i) {
     cur = i; const P = D.DETAILS[i];
     $$('#dtTabs [role=tab]').forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1 });
-    $('#dtName').textContent = t(D.SPACES[i].t); $('#dtSub').textContent = `${shown(i, STATE[i]).length} ${t(D.DETAIL_UI.count)}`;
+    $('#dtName').textContent = t(D.SPACES[i].t); $('#dtSub').textContent = t(D.DETAIL_UI.count);
     $('#dtOpts').innerHTML = P.opts.map(o => `<div class="dt__opt"><span class="dt__ol" id="dto-${o.k}">${esc(t(o.t))}</span><div class="dt__ov" role="radiogroup" aria-labelledby="dto-${o.k}">${o.v.map(([v, l]) => {
       const sw = /^#/.test(v); return `<button type="button" role="radio" class="${sw ? 'sw' : 'ch'}" data-k="${o.k}" data-v="${esc(v)}" aria-checked="false"${sw ? ` style="--sw:${v}" aria-label="${esc(t(l))}" title="${esc(t(l))}"` : ''}>${sw ? '' : esc(t(l))}</button>` }).join('')}</div></div>`).join('') + (P.note ? `<p class="dt__note">${esc(t(P.note))}</p>` : '');
     $('#dtAsk').dataset.cust = i;

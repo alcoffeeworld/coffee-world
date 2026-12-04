@@ -112,7 +112,7 @@ window.HD = (function () {
       opts: [PACK, IDC],
       note: ['تُحدَّد مواصفات المنتجات ووثائقها مع كل طلب وفق المتطلبات المعتمدة', 'Product specifications and documents are set with each order to the approved requirements'] }
   ];
-  const DETAIL_UI = { explode: ['فرد المجموعة', 'Spread the set'], assemble: ['تجميع', 'Gather'], reset: ['إعادة الزاوية', 'Reset view'], parts: ['منتجات هذه المساحة', 'What this space includes'], count: ['منتجات في مجموعة واحدة، بهوية منشأتك', 'products in one set, carrying your identity'], hint: ['مرّر الماوس فوق المجموعة لتتوزع منتجاتها، واسحب لتدويرها بأي زاوية', 'Hover the set to spread its products; drag to turn it any way'], hintT: ['المس المجموعة واسحب لتدويرها', 'Touch and drag the set to turn it'] };
+  const DETAIL_UI = { explode: ['فرد المجموعة', 'Spread the set'], assemble: ['تجميع', 'Gather'], reset: ['إعادة الزاوية', 'Reset view'], parts: ['منتجات هذه المساحة', 'What this space includes'], count: ['العديد من المنتجات بهوية منشأتك', 'Many products, carrying your identity'], hint: ['مرّر الماوس فوق المجموعة لتتوزع منتجاتها، واسحب لتدويرها بأي زاوية', 'Hover the set to spread its products; drag to turn it any way'], hintT: ['المس المجموعة واسحب لتدويرها', 'Touch and drag the set to turn it'] };
 
   /* SECTION 04: simulation. Rates are editable starting points, not operating standards. */
   const SCALE = {

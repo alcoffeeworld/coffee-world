@@ -52,7 +52,13 @@ window.HD = (function () {
   /* SECTION 03: four products, each with its own options. Values only describe choices; nothing is claimed about performance. */
   const DETAILS = [
     { id: 'slip', t: ['النعال الفندقية', 'Hotel slippers'], s: ['الخامة، السماكة، النعل، الخياطة، المقاس والهوية', 'Material, thickness, sole, stitching, size and identity'],
-      parts: [['الوجه العلوي', 'Upper'], ['البطانة الداخلية', 'Insole fabric'], ['طبقة الإسفنج', 'Foam layer'], ['النعل الخارجي', 'Outsole'], ['الخياطة المحيطة', 'Edge stitching'], ['التطريز', 'Embroidery']],
+      parts: [
+        ['الوجه العلوي', 'Upper', 'الجزء الذي يحيط بالقدم، بخامة ولون يتماشيان مع هوية الغرفة', 'The part over the foot, in a fabric and colour that suit the room'],
+        ['البطانة الداخلية', 'Insole fabric', 'السطح الذي تستقر عليه القدم مباشرة', 'The surface the foot rests on'],
+        ['طبقة الإسفنج', 'Foam layer', 'تحدد سماكة النعل وإحساسه عند المشي', 'Sets the slipper’s thickness and feel underfoot'],
+        ['النعل الخارجي', 'Outsole', 'الطبقة السفلية، بنقش يُختار حسب الاستخدام', 'The bottom layer, with a tread chosen for its use'],
+        ['الخياطة المحيطة', 'Edge stitching', 'خياطة تجمع الطبقات على طول الحافة', 'Stitching that joins the layers along the edge'],
+        ['التطريز', 'Embroidery', 'شعار المنشأة على الوجه العلوي، تطريزًا أو طباعة', 'Your logo on the upper, embroidered or printed']],
       opts: [
         { k: 'mat', t: ['الخامة', 'Material'], v: [['terry', ['قطن مخملي', 'Terry']], ['waffle', ['وافل', 'Waffle']], ['velour', ['مخمل ناعم', 'Velour']], ['linen', ['كتان', 'Linen']]] },
         { k: 'col', t: ['اللون', 'Colour'], v: [['#f7f3ea', ['كريمي', 'Cream']], ['#ffffff', ['أبيض', 'White']], ['#d3e5e6', ['أزرق هادئ', 'Calm blue']], ['#3a454e', ['فحمي', 'Charcoal']]] },
@@ -61,7 +67,13 @@ window.HD = (function () {
         { k: 'id', t: ['الهوية', 'Identity'], v: [['emb', ['تطريز الشعار', 'Embroidered logo']], ['print', ['طباعة', 'Print']], ['none', ['بدون', 'None']]] }
       ] },
     { id: 'towel', t: ['المناشف والمنسوجات', 'Towels & textiles'], s: ['نوع النسيج، الكثافة، الملمس، الامتصاص والتطريز', 'Weave, density, hand feel, absorbency and embroidery'],
-      parts: [['منشفة الحمام', 'Bath towel'], ['منشفة اليد', 'Hand towel'], ['منشفة الوجه', 'Face towel'], ['الحافة المنسوجة', 'Woven border'], ['حلقات النسيج', 'Pile loops'], ['التطريز', 'Embroidery']],
+      parts: [
+        ['منشفة الحمام', 'Bath towel', 'القطعة الأكبر في الطقم', 'The largest piece in the set'],
+        ['منشفة اليد', 'Hand towel', 'مقاس متوسط للمغسلة', 'A mid size for the basin'],
+        ['منشفة الوجه', 'Face towel', 'مقاس صغير للوجه', 'A small size for the face'],
+        ['الحافة المنسوجة', 'Woven border', 'حافة سادة أو مخططة أو منسوجة بنقش', 'A plain, striped or patterned woven edge'],
+        ['حلقات النسيج', 'Pile loops', 'حلقات القطن التي تحدد الملمس والوزن', 'The loops that set the hand feel and weight'],
+        ['التطريز', 'Embroidery', 'شعار أو حرف أول على طرف المنشفة', 'A logo or monogram on the towel’s edge']],
       opts: [
         { k: 'mat', t: ['نوع النسيج', 'Weave'], v: [['terry', ['حلقات قطنية', 'Loop terry']], ['waffle', ['وافل', 'Waffle']], ['jacq', ['جاكار', 'Jacquard']]] },
         { k: 'den', t: ['الكثافة', 'Density'], v: [['1', ['خفيفة', 'Light']], ['2', ['متوسطة', 'Medium']], ['3', ['عالية', 'Heavy']]] },
@@ -70,7 +82,12 @@ window.HD = (function () {
         { k: 'id', t: ['التطريز', 'Embroidery'], v: [['emb', ['الشعار', 'Logo']], ['mono', ['حرف أول', 'Monogram']], ['none', ['بدون', 'None']]] }
       ] },
     { id: 'care', t: ['مستحضرات العناية', 'Personal care'], s: ['التركيبة، الرائحة، الحجم، الاستخدام والهوية', 'Formula, scent, size, format and identity'],
-      parts: [['الغطاء', 'Cap'], ['المضخة أو الفوهة', 'Pump or nozzle'], ['العبوة', 'Bottle'], ['التركيبة', 'Formula'], ['ملصق الهوية', 'Identity label']],
+      parts: [
+        ['الغطاء', 'Cap', 'يُغلق العبوة ويكمل مظهرها من الأعلى', 'Closes the bottle and finishes its top'],
+        ['المضخة أو الفوهة', 'Pump or nozzle', 'مضخة للموزّعات، أو فوهة للعبوات الفردية', 'A pump for dispensers, or a nozzle for single-use minis'],
+        ['العبوة', 'Bottle', 'جسم العبوة بالحجم المختار', 'The bottle body, in the chosen size'],
+        ['التركيبة', 'Formula', 'التركيبة وعائلة الرائحة، تُحدَّد مع كل طلب', 'The formula and scent family, specified with each order'],
+        ['ملصق الهوية', 'Identity label', 'ملصق يحمل هوية المنشأة بلونها', 'A label carrying your identity and colour']],
       note: ['تُحدَّد التركيبات والمكونات وتُوثَّق مع كل طلب وفق المتطلبات المعتمدة', 'Formulas and ingredients are specified and documented with each order to the approved requirements'],
       opts: [
         { k: 'scent', t: ['عائلة الرائحة', 'Scent family'], v: [['citrus', ['حمضية', 'Citrus']], ['floral', ['زهرية', 'Floral']], ['wood', ['خشبية', 'Woody']], ['herb', ['عشبية', 'Herbal']]] },
@@ -79,14 +96,20 @@ window.HD = (function () {
         { k: 'lab', t: ['الهوية', 'Identity'], v: [['#303941', ['فحمي', 'Charcoal']], ['#f5f1e7', ['كريمي', 'Cream']], ['#F45124', ['برتقالي', 'Orange']]] }
       ] },
     { id: 'kit', t: ['أطقم الضيافة', 'Welcome kits'], s: ['اختيار المكونات، تنسيق المنتجات، مستوى الخدمة والتخصيص', 'Components, arrangement, service level and customisation'],
-      parts: [['الصينية أو العلبة', 'Tray or box'], ['القهوة', 'Coffee'], ['الشاي', 'Tea'], ['الحلويات', 'Sweets'], ['الأكواب', 'Cups'], ['بطاقة الترحيب', 'Welcome card']],
+      parts: [
+        ['الصينية أو العلبة', 'Tray or box', 'طريقة التقديم: صينية خشبية أو رخام أو علبة هدية', 'The presentation: wooden tray, marble or gift box'],
+        ['القهوة', 'Coffee', 'قهوة بالشكل الذي تختاره منشأتك', 'Coffee in the format your property chooses'],
+        ['الشاي', 'Tea', 'تشكيلة شاي للغرفة', 'A tea selection for the room'],
+        ['الحلويات', 'Sweets', 'حلويات الضيافة في مستوى كبار الشخصيات', 'Welcome sweets, at VIP level'],
+        ['الأكواب', 'Cups', 'أكواب تكمل ركن الضيافة من مستوى الأعمال', 'Cups that complete the corner, from Business level'],
+        ['بطاقة الترحيب', 'Welcome card', 'بطاقة ترحيب باسم المنشأة ولونها', 'A welcome card in your property’s name and colour']],
       opts: [
         { k: 'lvl', t: ['مستوى الخدمة', 'Service level'], v: [['1', ['أساسي', 'Essential']], ['2', ['أعمال', 'Business']], ['3', ['كبار الشخصيات', 'VIP']]] },
         { k: 'tray', t: ['التقديم', 'Presentation'], v: [['wood', ['صينية خشبية', 'Wooden tray']], ['marble', ['رخام', 'Marble']], ['box', ['علبة هدية', 'Gift box']]] },
         { k: 'type', t: ['نوع المنشأة', 'Property type'], v: [['hotel', ['فندق', 'Hotel']], ['apt', ['شقق فندقية', 'Serviced apartments']], ['resort', ['منتجع', 'Resort']]] }
       ] }
   ];
-  const DETAIL_UI = { explode: ['عرض الطبقات', 'Exploded view'], assemble: ['تجميع', 'Assemble'], macro: ['تقريب الخامة', 'Material close-up'], macroOff: ['إغلاق التقريب', 'Close close-up'], ask: ['أريد هذا التخصيص', 'I want this customisation'], scent: ['الرائحة', 'Scent'] };
+  const DETAIL_UI = { explode: ['فتح المنتج', 'Take apart'], assemble: ['تجميع', 'Assemble'], reset: ['إعادة الزاوية', 'Reset view'], parts: ['مكونات المنتج', 'What it is made of'], hint: ['مرّر الماوس فوق المنتج ليتفكك، واسحب لتدويره بأي زاوية', 'Hover the product to take it apart; drag to turn it any way'], hintT: ['المس المنتج واسحب لتدويره', 'Touch and drag the product to turn it'], macro: ['تقريب الخامة', 'Material close-up'], macroOff: ['إغلاق التقريب', 'Close close-up'], ask: ['أريد هذا التخصيص', 'I want this customisation'], scent: ['الرائحة', 'Scent'] };
 
   /* SECTION 04: simulation. Rates are editable starting points, not operating standards. */
   const SCALE = {

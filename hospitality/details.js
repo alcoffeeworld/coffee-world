@@ -1,6 +1,6 @@
-/* Section 03: four products in a studio. Each one is drawn large, separates into its layers (exploded view),
-   opens a material close-up, and changes colour, material and identity in place when an option is picked.
-   Options describe choices only; nothing here claims a performance, an ingredient or a certification. */
+/* Section 03: four products built in CSS 3D. Hovering takes the product apart and the parts list opens beside it;
+   the model follows the pointer, and pressing and dragging turns it to any angle. Options change the model in place.
+   Simplified illustrations: options describe choices only, with no claim of performance, ingredient or certification. */
 window.DETAILS = (function () {
   'use strict';
   const D = window.HD, AR = window.LANG !== 'en';
@@ -8,195 +8,253 @@ window.DETAILS = (function () {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const FONT = "'IBM Plex Sans Arabic',Inter,sans-serif";
-  const f1 = n => (+n).toFixed(1);
-  const poly = pts => 'M' + pts.map(p => f1(p[0]) + ' ' + f1(p[1])).join('L') + 'Z';
-  const line = pts => 'M' + pts.map(p => f1(p[0]) + ' ' + f1(p[1])).join('L');
-  const VW = 900, VH = 600;
+  const f = n => (+n).toFixed(1);
+  const hex6 = c => c.length === 4 ? '#' + [...c.slice(1)].map(x => x + x).join('') : c;
+  const shade = (c, k) => { const n = parseInt(hex6(c).slice(1), 16), to = k < 0 ? 0 : 255, a = Math.abs(k); const ch = s => Math.round(((n >> s) & 255) * (1 - a) + to * a); return '#' + ((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, '0') };
 
-  /* textures, shared by products and the close-up lens */
-  const TEX = `<pattern id="xTerry" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.6" fill="#000" opacity=".09"/><circle cx="11" cy="11" r="2.6" fill="#000" opacity=".09"/><circle cx="4" cy="3" r="1" fill="#fff" opacity=".5"/><circle cx="11" cy="10" r="1" fill="#fff" opacity=".5"/></pattern>
-    <pattern id="xWaffle" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="12" height="12" rx="2" fill="#000" opacity=".08"/><rect x="2" y="2" width="12" height="3" fill="#fff" opacity=".35"/></pattern>
-    <pattern id="xLinen" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 2H8M0 6H8" stroke="#000" stroke-opacity=".07"/><path d="M2 0V8M6 0V8" stroke="#000" stroke-opacity=".05"/></pattern>
-    <pattern id="xJacq" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M20 4L36 20L20 36L4 20Z" fill="none" stroke="#000" stroke-opacity=".09" stroke-width="3"/><circle cx="20" cy="20" r="3" fill="#000" opacity=".08"/></pattern>
-    <pattern id="xDots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="3" fill="#000" opacity=".22"/></pattern>
-    <pattern id="xWave" width="24" height="10" patternUnits="userSpaceOnUse"><path d="M0 5Q6 0 12 5T24 5" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2.4"/></pattern>
-    <pattern id="xStripe" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="10" fill="#000" opacity=".12"/></pattern>
-    <pattern id="xDobby" width="14" height="10" patternUnits="userSpaceOnUse"><path d="M0 5L7 0L14 5L7 10Z" fill="#000" opacity=".1"/></pattern>
-    <linearGradient id="xSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
-    <linearGradient id="xRound" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
-    <linearGradient id="xLiquid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <radialGradient id="xFloor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`;
-  const MATS = { terry: 'xTerry', waffle: 'xWaffle', velour: 'xSheen', linen: 'xLinen', jacq: 'xJacq' };
-  const SOLES = { dots: 'xDots', wave: 'xWave', flat: '' };
-  /* material overlays stacked, one visible at a time, so a change crossfades */
-  const texStack = (d, keys, attr = 'mat') => keys.map(k => `<path class="tx" data-${attr}="${k}" d="${d}" fill="url(#${MATS[k] || SOLES[k]})"/>`).join('');
-  const callout = (ax, ay, lx, ly, txt, i) => { const w = String(txt).length * 13 * .58 + 26, x0 = lx - (AR ? w : 0); return `<g class="co" style="--i:${i}"><path d="M${f1(ax)} ${f1(ay)}L${f1(lx)} ${f1(ly)}" stroke="#F5F1E7" stroke-opacity=".5" stroke-width="1.4"/><circle cx="${f1(ax)}" cy="${f1(ay)}" r="4" fill="#F45124"/><rect x="${f1(x0)}" y="${f1(ly - 15)}" width="${f1(w)}" height="30" rx="15" fill="#F5F1E7" fill-opacity=".1" stroke="#F5F1E7" stroke-opacity=".3"/><text x="${f1(x0 + w / 2)}" y="${f1(ly + 5)}" text-anchor="middle" font-family="${FONT}" font-size="13" font-weight="500" fill="#F5F1E7">${esc(txt)}</text></g>` };
-  const LX = AR ? 140 : 760; /* callout labels on the reading side */
+  /* ---------- surface textures as CSS background layers (drawn over the face colour) ---------- */
+  const TX = {
+    terry: 'radial-gradient(circle at 50% 50%,#0000001c 1.4px,transparent 1.9px) 0 0/6px 6px,radial-gradient(circle at 50% 50%,#ffffff55 .8px,transparent 1.2px) 3px 3px/6px 6px',
+    waffle: 'linear-gradient(#0000 0 72%,#00000017 72%) 0 0/9px 9px,linear-gradient(90deg,#0000 0 72%,#00000017 72%) 0 0/9px 9px',
+    velour: 'linear-gradient(135deg,#ffffff4d,#fff0 45%,#0000001c)',
+    linen: 'repeating-linear-gradient(0deg,#00000012 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,#0000000d 0 1px,transparent 1px 5px)',
+    jacq: 'repeating-linear-gradient(45deg,#00000014 0 2px,transparent 2px 13px),repeating-linear-gradient(-45deg,#00000014 0 2px,transparent 2px 13px)',
+    dots: 'radial-gradient(circle,#00000045 2px,transparent 2.6px) 0 0/9px 9px',
+    wave: 'repeating-linear-gradient(60deg,#0000 0 4px,#00000038 4px 6px,#0000 6px 10px)',
+    stripe: 'repeating-linear-gradient(90deg,#00000024 0 3px,transparent 3px 8px)',
+    dobby: 'repeating-linear-gradient(45deg,#0000001f 0 2px,transparent 2px 6px),repeating-linear-gradient(-45deg,#0000001f 0 2px,transparent 2px 6px)',
+    wood: 'repeating-linear-gradient(90deg,#0000000f 0 2px,transparent 2px 9px,#ffffff14 9px 11px,transparent 11px 17px)',
+    marble: 'linear-gradient(115deg,transparent 30%,#00000012 31%,transparent 33%,transparent 60%,#0000000d 61%,transparent 63%)'
+  };
+  const bg = (col, tex) => (tex ? tex + ',' : '') + col;
 
-  /* ---------- slipper: a sampled outline in a tilted plane, extruded layer by layer ---------- */
-  function slipper(o) {
-    const cx = 450, cy = 330, a = -.17, ca = Math.cos(a), sa = Math.sin(a);
-    const PR = (x, y, z) => [cx + x * ca - y * .46 * sa, cy + x * sa + y * .46 * ca - z];
-    const N = 36, far = [], near = [];
-    for (let k = 0; k <= N; k++) { const u = k / N, x = -210 + 420 * u, hw = (56 + 22 * u) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(2 * u - 1), 3.2)), .42); far.push([x, -hw]); near.push([x, hw]) }
-    const ring = [...far, ...near.slice().reverse()];
-    const top = z => poly(ring.map(([x, y]) => PR(x, y, z)));
-    const band = (z0, z1) => poly([...near.map(([x, y]) => PR(x, y, z1)), ...near.slice().reverse().map(([x, y]) => PR(x, y, z0))]);
-    const S = {
-      sole: `<g class="ly" style="--ey:70px"><g class="sole-move"><path d="${band(0, 16)}" fill="#3a3530"/>${texStack(band(0, 16), ['dots', 'wave'], 'sole')}<path d="${top(16)}" fill="#4a443e"/></g></g>`,
-      foam: `<g class="ly" style="--ey:24px"><path class="foam" d="${band(16, 36)}" fill="#efe8dc"/><path d="${top(36)}" fill="#f6f1e8"/></g>`,
-      insole: `<g class="ly" style="--ey:-26px"><path d="${band(36, 41)}" style="fill:var(--col)" class="cf"/><path d="${band(36, 41)}" fill="#000" opacity=".1"/><path d="${top(41)}" style="fill:var(--col)" class="cf"/>${texStack(top(41), ['terry', 'waffle', 'velour', 'linen'])}<path d="${line(ring.map(([x, y]) => PR(x * .93, y * .86, 41)))}Z" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="1.6" stroke-dasharray="5 5"/></g>`
-    };
-    /* the strap over the toe: its opening edge arches up towards the heel */
-    const fr = ring.filter(([x]) => x >= 10), farP = far.filter(([x]) => x >= 10), nearP = near.filter(([x]) => x >= 10).reverse();
-    const F = PR(10, farP[0][1], 41), Nn = PR(10, nearP[nearP.length - 1][1], 41), C2 = PR(-30, 0, 128);
-    const strap = `M${f1(F[0])} ${f1(F[1])}L${[...farP.slice(1), ...nearP].map(([x, y]) => PR(x * 1.01, y * 1.06, 44 + 40 * Math.max(0, Math.cos((x - 120) / 190 * 1.4)) * (1 - Math.abs(y) / 90))).map(p => f1(p[0]) + ' ' + f1(p[1])).join('L')}Q${f1(C2[0])} ${f1(C2[1])} ${f1(F[0])} ${f1(F[1])}Z`;
-    const lg = PR(110, 0, 104);
-    S.upper = `<g class="ly" style="--ey:-104px"><path d="${strap}" style="fill:var(--col)" class="cf"/>${texStack(strap, ['terry', 'waffle', 'velour', 'linen'])}<path d="${strap}" fill="url(#xSheen)"/><path d="M${f1(Nn[0])} ${f1(Nn[1])}Q${f1(C2[0])} ${f1(C2[1])} ${f1(F[0])} ${f1(F[1])}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2" stroke-dasharray="6 5"/>
-      <g class="idm" data-id="emb"><circle cx="${f1(lg[0])}" cy="${f1(lg[1])}" r="17" fill="none" stroke="#F45124" stroke-width="3" stroke-dasharray="3 2"/><path d="M${f1(lg[0] - 8)} ${f1(lg[1] + 6)}L${f1(lg[0])} ${f1(lg[1] - 8)}L${f1(lg[0] + 8)} ${f1(lg[1] + 6)}" fill="none" stroke="#F45124" stroke-width="3" stroke-linecap="round"/></g>
-      <g class="idm" data-id="print"><rect x="${f1(lg[0] - 22)}" y="${f1(lg[1] - 7)}" width="44" height="14" rx="3" fill="#303941"/></g></g>`;
-    /* the mate, behind, only while assembled */
-    const mate = `<g class="mate" transform="translate(-60 -70) scale(.92)"><path d="${band(0, 36)}" fill="#3a3530" opacity=".9"/><path d="${top(41)}" style="fill:var(--col)" class="cf"/><path d="${top(41)}" fill="#000" opacity=".12"/><path d="${strap}" style="fill:var(--col)" class="cf"/><path d="${strap}" fill="#000" opacity=".1"/></g>`;
-    const p = D.DETAILS[0].parts.map(t);
-    const an = [PR(60, -40, 108), PR(-120, 0, 41), PR(-160, 50, 26), PR(-140, 60, 6), PR(150, 62, 41), lg];
-    const ey = [-104, -26, 24, 70, -26, -104];
-    const co = an.map((q, i) => callout(q[0], q[1] + ey[i], LX, 120 + i * 62, p[i], i)).join('');
-    return `<ellipse cx="450" cy="${cy + 70}" rx="300" ry="44" fill="url(#xFloor)" class="flr"/><g class="prod">${mate}${S.sole}${S.foam}${S.insole}${S.upper}</g>${co}`;
+  /* ---------- 3D primitives: world x right, y up, z towards the viewer ---------- */
+  const LIGHT = [-.45, .89];
+  /* an outline [[x, z], ...] extruded from y0 up to y0 + h; faces take their own shading */
+  function prism(pts, y0, h, col, o = {}) {
+    const xs = pts.map(p => p[0]), zs = pts.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+    const cx = xs.reduce((a, b) => a + b, 0) / pts.length, cz = zs.reduce((a, b) => a + b, 0) / pts.length;
+    const clip = `polygon(${pts.map(([x, z]) => `${f(x - x0)}px ${f(z - z0)}px`).join(',')})`;
+    const flat = (y, c) => `<i class="f3" style="width:${f(x1 - x0)}px;height:${f(z1 - z0)}px;clip-path:${clip};background:${c};transform:translate3d(${f(x0)}px,${f(-y)}px,${f(z0)}px) rotateX(90deg)"></i>`;
+    let s = '';
+    if (h > 0) for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+      if (L < .01) continue;
+      let nx = dz / L, nz = -dx / L; const mx = (a[0] + b[0]) / 2 - cx, mz = (a[1] + b[1]) / 2 - cz; if (nx * mx + nz * mz < 0) { nx = -nx; nz = -nz }
+      const lt = nx * LIGHT[0] + nz * LIGHT[1];
+      s += `<i class="f3" style="width:${f(L + .9)}px;height:${f(h)}px;background:${bg(shade(col, lt > 0 ? lt * .06 : lt * .26), o.side)};transform:translate3d(${f(a[0])}px,${f(-(y0 + h))}px,${f(a[1])}px) rotateY(${Math.atan2(-dz, dx).toFixed(4)}rad)"></i>`;
+    }
+    if (!o.noTop) s += flat(y0 + h, bg(shade(col, .05), o.top));
+    if (o.bottom !== false) s += flat(y0, shade(col, -.3));
+    return s;
+  }
+  const rect = (x, z, w, d) => [[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x - w / 2, z + d / 2]];
+  const circle = (x, z, r, n = 26, rz = r) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return [x + Math.cos(a) * r, z + Math.sin(a) * rz] });
+  const box = (x, y0, z, w, h, d, col, o) => prism(rect(x, z, w, d), y0, h, col, o);
+  const cyl = (x, y0, z, r, h, col, o = {}) => prism(circle(x, z, r, o.n || 26), y0, h, col, o);
+  /* a flat plate standing up, facing the viewer (front decals), or lying flat (top decals) */
+  const stand = (x, y, z, w, h, b, extra = '') => `<i class="f3" style="width:${f(w)}px;height:${f(h)}px;background:${b};${extra};transform:translate3d(${f(x - w / 2)}px,${f(-(y + h))}px,${f(z)}px)"></i>`;
+  const lay = (x, y, z, w, d, b, extra = '', rot = 0) => `<i class="f3" style="width:${f(w)}px;height:${f(d)}px;background:${b};${extra};transform:translate3d(${f(x)}px,${f(-y)}px,${f(z)}px) rotateY(${rot}rad) rotateX(90deg) translate(${f(-w / 2)}px,${f(-d / 2)}px)"></i>`;
+  /* a part: its assembled place plus where it travels when the product opens */
+  const part = (p, inner, ex, pop) => `<div class="g3 dp${pop ? ' dp--pop' : ''}" data-p="${p}" style="--ex:translate3d(${ex[0]}px,${-ex[1]}px,${ex[2] || 0}px)"><div class="g3 dp__in">${inner}</div></div>`;
+
+  /* ---------- slipper ---------- */
+  function slipper(s) {
+    const N = 30, far = [], near = [];
+    for (let k = 0; k <= N; k++) { const u = k / N, x = -150 + 300 * u, hw = (40 + 18 * u) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(2 * u - 1), 3.2)), .42); far.push([x, -hw]); near.push([x, hw]) }
+    const ring = [...far, ...near.slice(1, -1).reverse()];
+    const inset = ring.map(([x, z]) => [x * .9, z * .8]);
+    const thk = s.thk === '1' ? .6 : s.thk === '3' ? 1.55 : 1, fh = 14 * thk, mat = TX[s.mat], col = s.col;
+    const soleTx = s.sole === 'flat' ? '' : TX[s.sole];
+    const y1 = 9, y2 = y1 + fh, y3 = y2 + 4;
+    /* the strap: a tunnel over the toe half, as strips around its arch */
+    const Rz = 50, Ry = 44, X0 = 8, SL = 118, M = 14;
+    let strap = '';
+    for (let i = 0; i < M; i++) {
+      const p0 = Math.PI * i / M, p1 = Math.PI * (i + 1) / M;
+      const a = [Rz * Math.cos(p0), Ry * Math.sin(p0)], b = [Rz * Math.cos(p1), Ry * Math.sin(p1)];
+      const dY = -(b[1] - a[1]), dZ = b[0] - a[0], c = Math.hypot(dY, dZ), lt = Math.cos(p0 + Math.PI / M / 2 - 1.1);
+      strap += `<i class="f3" style="width:${SL}px;height:${f(c + .8)}px;background:${bg(shade(col, lt > 0 ? lt * .05 : lt * .2), mat)};border-radius:${i === 0 || i === M - 1 ? '0' : '0'};transform:translate3d(${X0}px,${f(-(y3 + a[1]))}px,${f(a[0])}px) rotateX(${Math.atan2(dZ, dY).toFixed(4)}rad)"></i>`;
+    }
+    /* piping where the strap meets the opening */
+    strap += Array.from({ length: M }, (_, i) => { const p0 = Math.PI * i / M, p1 = Math.PI * (i + 1) / M, a = [Rz * Math.cos(p0), Ry * Math.sin(p0)], b = [Rz * Math.cos(p1), Ry * Math.sin(p1)], dY = -(b[1] - a[1]), dZ = b[0] - a[0], c = Math.hypot(dY, dZ); return `<i class="f3" style="width:5px;height:${f(c + .8)}px;background:${shade(col, -.18)};transform:translate3d(${X0 - 1}px,${f(-(y3 + a[1]))}px,${f(a[0])}px) rotateX(${Math.atan2(dZ, dY).toFixed(4)}rad)"></i>` }).join('');
+    /* stitching: short dashes along the inset outline */
+    let st = '';
+    for (let i = 0; i < inset.length; i += 1) { const a = inset[i], b = inset[(i + 1) % inset.length], ang = Math.atan2(-(b[1] - a[1]), b[0] - a[0]); st += lay((a[0] + b[0]) / 2, y3 + .6, (a[1] + b[1]) / 2, 6, 1.8, '#c9bfae', 'border-radius:1px', ang) }
+    const logo = s.id === 'emb' ? lay(X0 + SL / 2, y3 + Ry + 1, 0, 26, 26, 'transparent', 'border:2.5px dashed #F45124;border-radius:50%') + lay(X0 + SL / 2, y3 + Ry + 1.4, 0, 10, 10, '#F45124', 'border-radius:2px;clip-path:polygon(50% 0,100% 100%,0 100%)')
+      : s.id === 'print' ? lay(X0 + SL / 2, y3 + Ry + 1, 0, 34, 12, '#303941', 'border-radius:2px') : '';
+    return [
+      part(3, prism(ring, 0, y1, '#3f3a35', { side: soleTx, top: soleTx }), [0, -70, 0]),
+      part(2, prism(ring, y1, fh, '#efe8dc'), [0, -14, 0]),
+      part(1, prism(ring, y2, 4, col, { top: mat }), [0, 46, 0]),
+      part(4, st, [0, 84, 0]),
+      part(0, strap, [24, 130, 0]),
+      part(5, logo || lay(X0 + SL / 2, y3 + Ry + 1, 0, 1, 1, 'transparent'), [24, 168, 0])
+    ].join('');
   }
 
-  /* ---------- towels: three folded pieces in an oblique view ---------- */
-  function towels() {
-    const ob = (x, y, w, d, h, r = 14) => {
-      const dx = d * .55, dy = -d * .36;
-      const front = `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
-      const topF = poly([[x + r * .4, y], [x + w - r * .4, y], [x + w + dx, y + dy], [x + dx + r * .4, y + dy]]);
-      const side = poly([[x + w, y + r * .6], [x + w + dx, y + dy + r * .6], [x + w + dx, y + dy + h - r * .4], [x + w, y + h - r * .4]]);
-      return { front, topF, side, x, y, w, h, dx, dy };
-    };
-    const piece = (o, ey, cls, i) => {
-      const b = `M${o.x} ${o.y + o.h * .62}H${o.x + o.w}V${o.y + o.h * .8}H${o.x}Z`, tb = poly([[o.x + 10, o.y - 2], [o.x + o.w - 10, o.y - 2], [o.x + o.w - 4 + o.dx * .14, o.y + o.dy * .14 - 2], [o.x + 4 + o.dx * .14, o.y + o.dy * .14 - 2]]);
-      return `<g class="ly ${cls}" style="--ey:${ey}px"><g class="thk" style="transform-origin:${o.x + o.w / 2}px ${o.y + o.h}px"><path d="${o.side}" style="fill:var(--col)" class="cf"/><path d="${o.side}" fill="#000" opacity=".16"/><path d="${o.topF}" style="fill:var(--col)" class="cf"/>${texStack(o.topF, ['terry', 'waffle', 'jacq'])}<path d="${o.topF}" fill="#fff" opacity=".16"/>
-        <path d="${o.front}" style="fill:var(--col)" class="cf"/>${texStack(o.front, ['terry', 'waffle', 'jacq'])}<path d="${o.front}" fill="url(#xRound)"/>
-        <path d="${b}" style="fill:var(--col)" class="cf"/><path d="${b}" fill="#000" opacity=".06"/>${['stripe', 'dobby'].map(k => `<path class="tx" data-bor="${k}" d="${b}" fill="url(#x${k === 'stripe' ? 'Stripe' : 'Dobby'})"/>`).join('')}<path d="${tb}" fill="#000" opacity=".05"/>
-        <path d="M${o.x + 12} ${o.y + o.h * .3}Q${o.x + o.w / 2} ${o.y + o.h * .42} ${o.x + o.w - 12} ${o.y + o.h * .3}" fill="none" stroke="#000" stroke-opacity=".07" stroke-width="3"/></g></g>`;
-    };
-    const A = ob(250, 380, 400, 230, 64), B2 = ob(290, 316, 320, 180, 52), Cc = ob(340, 264, 220, 120, 40, 10);
-    const em = `<g class="ly" style="--ey:-170px"><g class="thk" style="transform-origin:450px 304px"><g class="idm" data-id="emb"><circle cx="450" cy="285" r="11" fill="none" stroke="#F45124" stroke-width="2.6" stroke-dasharray="3 2"/><path d="M444 290L450 279L456 290" fill="none" stroke="#F45124" stroke-width="2.6" stroke-linecap="round"/></g><g class="idm" data-id="mono"><text x="450" y="293" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-style="italic" fill="#303941" opacity=".75">${AR ? 'ض' : 'H'}</text></g></g></g>`;
-    const p = D.DETAILS[1].parts.map(t);
-    const an = [[300, 420 + 50], [330, 345 - 40], [390, 280 - 170], [600, 420 + 50], [520, 400 + 50], [450, 285 - 170]];
-    return `<ellipse cx="460" cy="460" rx="300" ry="44" fill="url(#xFloor)" class="flr"/><g class="prod">${piece(A, 50, 'tw1', 0)}${piece(B2, -40, 'tw2', 1)}${piece(Cc, -170, 'tw3', 2)}${em}</g>${an.map((q, i) => callout(q[0], q[1], LX, 120 + i * 62, p[i], i)).join('')}`;
+  /* ---------- towels: three folded pieces ---------- */
+  function towels(s) {
+    const den = s.den === '1' ? .78 : s.den === '3' ? 1.25 : 1, col = s.col, mat = TX[s.mat];
+    const borTx = s.bor === 'plain' ? '' : TX[s.bor];
+    const piece = (w, d, h, y0, x, z) => box(x, y0, z, w, h, d, col, { side: mat, top: mat }) + stand(x, y0 + h * .18, z + d / 2 + .6, w - 2, h * .22, bg(shade(col, -.07), borTx));
+    const h1 = 34 * den, h2 = 28 * den, h3 = 20 * den;
+    const emb = s.id === 'emb' ? stand(0, 0, 0, 20, 20, 'transparent', 'border:2.4px dashed #F45124;border-radius:50%') : s.id === 'mono' ? stand(0, 0, 0, 20, 22, '#F45124', 'clip-path:polygon(0 100%,0 0,50% 55%,100% 0,100% 100%,82% 100%,82% 38%,50% 78%,18% 38%,18% 100%)') : '';
+    return [
+      part(0, piece(270, 176, h1, 0, 0, 0), [0, -50, 0]),
+      part(1, piece(210, 136, h2, h1, -8, -6), [-10, 34, 0]),
+      part(2, piece(150, 98, h3, h1 + h2, -14, -10), [-20, 110, 0]),
+      part(3, box(0, 0, 0, 200, 12, 5, shade(col, -.06), { side: borTx, top: borTx }), [175, 40, 150], true),
+      part(4, lay(0, 0, 0, 84, 84, bg(col, TX.terry), 'border-radius:6px;box-shadow:inset 0 0 0 1px #0000000d'), [-170, 150, 60], true),
+      part(5, `<div class="g3" style="transform:translate3d(-14px,${f(-(h1 + h2 + h3 * .55))}px,${f(39 + .8)}px)">${emb}</div>`, [0, 110, 90])
+    ].join('');
   }
 
-  /* ---------- personal care: a hero bottle that comes apart, two companions and a soap ---------- */
-  function care() {
-    const bottle = (x, by, w, h, cls) => {
-      const body = `M${x - w / 2} ${by - h + w * .3}Q${x - w / 2} ${by - h} ${x - w * .2} ${by - h}H${x + w * .2}Q${x + w / 2} ${by - h} ${x + w / 2} ${by - h + w * .3}V${by - 18}Q${x + w / 2} ${by} ${x + w / 2 - 18} ${by}H${x - w / 2 + 18}Q${x - w / 2} ${by} ${x - w / 2} ${by - 18}Z`;
-      return `<g class="${cls}">
-        <g class="ly" style="--ey:0px"><path d="${body}" fill="#f4f0e8" opacity=".55"/><path class="liq" d="M${x - w / 2 + 6} ${by - h * .62}H${x + w / 2 - 6}V${by - 22}Q${x + w / 2 - 6} ${by - 6} ${x + w / 2 - 22} ${by - 6}H${x - w / 2 + 22}Q${x - w / 2 + 6} ${by - 6} ${x - w / 2 + 6} ${by - 22}Z" style="fill:var(--liq)"/><path d="M${x - w / 2 + 6} ${by - h * .62}H${x + w / 2 - 6}V${by - h * .5}H${x - w / 2 + 6}Z" fill="url(#xLiquid)"/><path d="${body}" fill="url(#xRound)"/><path d="${body}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/></g>
-        <g class="ly lab" style="--ey:0px;--ex:${AR ? -90 : 90}px"><rect x="${x - w / 2 + 4}" y="${by - h * .48}" width="${w - 8}" height="${h * .3}" rx="4" style="fill:var(--lab)" class="cf"/><rect x="${x - w * .26}" y="${by - h * .4}" width="${w * .52}" height="6" rx="3" fill="#F45124" opacity=".85"/><rect x="${x - w * .2}" y="${by - h * .4 + 14}" width="${w * .4}" height="4" rx="2" fill="#000" opacity=".25"/></g>
-        <g class="ly fmt-pump" style="--ey:-70px"><rect x="${x - 10}" y="${by - h - 34}" width="20" height="36" fill="#303941"/><path d="M${x - 10} ${by - h - 34}H${x - 40}V${by - h - 22}H${x - 10}Z" fill="#303941"/></g>
-        <g class="ly fmt-mini" style="--ey:-70px"><rect x="${x - 12}" y="${by - h - 14}" width="24" height="16" fill="#3e4952"/></g>
-        <g class="ly" style="--ey:-120px"><rect x="${x - w * .3}" y="${by - h - (cls.includes('pmp') ? 50 : 34)}" width="${w * .6}" height="22" rx="6" fill="#303941"/><rect x="${x - w * .3}" y="${by - h - (cls.includes('pmp') ? 50 : 34)}" width="${w * .6}" height="22" rx="6" fill="url(#xRound)"/></g></g>`;
-    };
-    const p = D.DETAILS[2].parts.map(t);
-    const an = [[450, 196 - 120], [450, 214 - 70], [400, 330], [480, 330], [450, 340]];
-    const ax = [0, 0, 0, 0, AR ? -90 : 90];
-    return `<ellipse cx="450" cy="470" rx="320" ry="44" fill="url(#xFloor)" class="flr"/><g class="prod"><g class="sz">
-      <g class="side">${bottle(300, 460, 92, 180, 'b2')}${bottle(600, 460, 92, 200, 'b3')}<g transform="translate(700 460)"><rect x="-56" y="-40" width="112" height="40" rx="18" fill="#f3ede2"/><rect x="-56" y="-40" width="112" height="40" rx="18" fill="url(#xRound)"/><rect x="-60" y="-20" width="120" height="20" rx="4" style="fill:var(--lab)" class="cf"/></g></g>
-      ${bottle(450, 470, 120, 250, 'b1 hero pmp')}</g></g>
-      <g class="scent" transform="translate(${AR ? 690 : 210} 160)"><circle r="44" fill="#F5F1E7" fill-opacity=".08" stroke="#F5F1E7" stroke-opacity=".25"/>
-        <g class="sc" data-scent="citrus"><circle r="18" fill="#f2d27a"/><path d="M0 -18V18M-18 0H18M-13 -13L13 13M13 -13L-13 13" stroke="#fff" stroke-width="1.6" opacity=".7"/></g>
-        <g class="sc" data-scent="floral">${[0, 1, 2, 3, 4].map(i => `<ellipse rx="8" ry="16" fill="#e9c3c8" transform="rotate(${i * 72}) translate(0 -12)"/>`).join('')}<circle r="6" fill="#f2d27a"/></g>
-        <g class="sc" data-scent="wood"><rect x="-20" y="-6" width="40" height="12" rx="6" fill="#c9a27a"/><rect x="-14" y="-20" width="28" height="10" rx="5" fill="#b38b62"/><rect x="-16" y="10" width="32" height="10" rx="5" fill="#d8b892"/></g>
-        <g class="sc" data-scent="herb"><path d="M0 22C-20 0 -14 -18 0 -24C14 -18 20 0 0 22Z" fill="#a9c3a3"/><path d="M0 20V-18" stroke="#7f9a84" stroke-width="2"/></g>
-        <text y="66" text-anchor="middle" font-family="${FONT}" font-size="13" fill="#F5F1E7" fill-opacity=".75" id="dtScentName"></text></g>
-      ${an.map((q, i) => callout(q[0] + ax[i], q[1], LX, 120 + i * 62, p[i], i)).join('')}`;
+  /* ---------- personal care: one bottle that comes apart ---------- */
+  function care(s) {
+    const LIQ = { citrus: '#f2d27a', floral: '#e9c3c8', wood: '#c9a27a', herb: '#a9c3a3' };
+    const k = s.size === '1' ? .82 : s.size === '3' ? 1.14 : 1, pump = s.fmt === 'pump';
+    const r = (pump ? 50 : 36) * k, h = (pump ? 196 : 138) * k, lab = s.lab, liq = LIQ[s.scent];
+    const body = cyl(0, 0, 0, r, h, '#f3efe7', { n: 30 }) + cyl(0, h, 0, r * .42, 16 * k, '#ebe5da', { n: 22 });
+    const formula = cyl(0, 6, 0, r * .86, h * .74, liq, { n: 26 });
+    /* the label: a band round the front half */
+    const n = 14, lr = r + .8, lh = h * .38, ly = h * .3;
+    let label = '';
+    for (let i = 0; i < n; i++) {
+      const a0 = Math.PI * (.05 + .9 * i / n), a1 = Math.PI * (.05 + .9 * (i + 1) / n), A = [Math.cos(a0) * lr, Math.sin(a0) * lr], B = [Math.cos(a1) * lr, Math.sin(a1) * lr], dx = B[0] - A[0], dz = B[1] - A[1];
+      label += `<i class="f3" style="width:${f(Math.hypot(dx, dz) + .8)}px;height:${f(lh)}px;background:${shade(lab, i < n / 2 ? .04 : -.08)};transform:translate3d(${f(A[0])}px,${f(-(ly + lh))}px,${f(A[1])}px) rotateY(${Math.atan2(-dz, dx).toFixed(4)}rad)"></i>`;
+    }
+    const mark = lab === '#303941' ? '#F5F1E7' : lab === '#F45124' ? '#fff' : '#303941';
+    label += stand(0, ly + lh * .55, lr + 1, 30, 4, mark, 'border-radius:2px') + stand(0, ly + lh * .3, lr + 1, 18, 3, mark, 'border-radius:2px;opacity:.6');
+    const top = h + 16 * k;
+    const cap = pump ? cyl(0, top, 0, r * .5, 22 * k, '#303941', { n: 22 }) : cyl(0, top, 0, r * .55, 30 * k, '#303941', { n: 22 });
+    const head = pump ? cyl(0, top + 22 * k, 0, 6, 34 * k, '#3e4952', { n: 12 }) + box(-14 * k, top + 56 * k, 0, 46 * k, 12 * k, 18 * k, '#303941')
+      : cyl(0, top + 30 * k, 0, 7, 14 * k, '#3e4952', { n: 12 });
+    return [
+      part(2, body, [0, 0, 0]),
+      part(3, formula, [AR ? 170 : -170, 30, 40]),
+      part(4, label, [AR ? -150 : 150, 20, 60]),
+      part(0, cap, [0, 90, 0]),
+      part(1, head, [0, 170, 0])
+    ].join('');
   }
 
-  /* ---------- welcome kit: a tray that fills up with the service level ---------- */
-  function kit() {
-    const H = window.HOTEL, ic = (n, x, y, s, lvl, i) => `<g class="ki" data-l="${lvl}" style="--i:${i}"><g class="ly" style="--ey:${-60 - (i % 3) * 30}px">${H.icon(n, x, y, s)}</g></g>`;
-    const tray = (k, inner) => `<g class="tr" data-tray="${k}">${inner}</g>`;
-    const base = 'M220 420L300 350H700L640 420Z', front = 'M220 420H640V446H220Z', side = 'M640 420L700 350V376L640 446Z';
-    const trays = tray('wood', `<path d="${base}" fill="#b98a5f"/><path d="${front}" fill="#8c6546"/><path d="${side}" fill="#7a573c"/><path d="M240 412L306 358H684L632 412Z" fill="#c99a6e"/>`) +
-      tray('marble', `<path d="${base}" fill="#efebe4"/><path d="${front}" fill="#dcd6cc"/><path d="${side}" fill="#cfc8bc"/><path d="M300 380C380 360 420 400 520 372S640 390 680 360" fill="none" stroke="#cfc6b8" stroke-width="2"/>`) +
-      tray('box', `<path d="${base}" fill="#303941"/><path d="${front}" fill="#22282f"/><path d="${side}" fill="#1b2026"/><path d="M240 412L306 358H684L632 412Z" fill="#3b4650"/><path d="M430 420V446" stroke="#F45124" stroke-width="10"/>`);
-    const items = ic('coffee', 330, 400, .8, 1, 0) + ic('tea', 420, 392, .8, 1, 1) + ic('sugar', 505, 398, .72, 1, 2) + ic('cups', 590, 400, .8, 2, 3) + ic('kit', 380, 418, .74, 2, 4) + ic('capsules', 545, 420, .8, 3, 5) + ic('penpad', 640, 386, .6, 3, 6);
-    const card = `<g class="ki" data-l="1"><g class="ly" style="--ey:-40px"><g transform="translate(250 404) rotate(-8)"><rect x="-6" y="-58" width="90" height="62" rx="4" fill="#fff"/><rect x="6" y="-48" width="40" height="5" rx="2.5" fill="#F45124"/><text x="40" y="-22" text-anchor="middle" font-family="${FONT}" font-size="12" font-weight="600" fill="#303941">${esc(t(['أهلًا بك', 'Welcome']))}</text><g class="kt" data-type="hotel"><rect x="30" y="-16" width="20" height="14" fill="#cfc1a9"/></g><g class="kt" data-type="apt"><path d="M28 -4V-14L40 -20L52 -14V-4Z" fill="#cfc1a9"/></g><g class="kt" data-type="resort"><circle cx="40" cy="-10" r="7" fill="#f2d27a"/></g></g></g></g>`;
-    const p = D.DETAILS[3].parts.map(t);
-    const an = [[460, 432], [330, 340 - 60], [420, 330 - 90], [380, 360 - 60], [590, 350 - 60], [280, 360 - 40]];
-    return `<ellipse cx="460" cy="460" rx="320" ry="44" fill="url(#xFloor)" class="flr"/><g class="prod">${trays}${card}${items}</g>${an.map((q, i) => callout(q[0], q[1], LX, 120 + i * 62, p[i], i)).join('')}`;
+  /* ---------- welcome kit: a tray that fills with the service level ---------- */
+  function kit(s) {
+    const lvl = +s.lvl, tray = s.tray;
+    const T = { wood: ['#b98a5f', TX.wood], marble: ['#ece7df', TX.marble], box: ['#303941', ''] }[tray];
+    const th = tray === 'box' ? 54 : 20;
+    let base = box(0, 0, 0, 340, th, 220, T[0], { side: T[1], top: T[1] });
+    if (tray === 'box') base += stand(0, 0, 110.6, 24, th, '#F45124') + lay(0, th + .5, 0, 24, 220, '#F45124');
+    else base += box(0, th, -108, 340, 10, 4, shade(T[0], -.08)) + box(0, th, 108, 340, 10, 4, shade(T[0], -.04));
+    const Y = th;
+    const cardC = { hotel: '#303941', apt: '#76abae', resort: '#c9a27a' }[s.type];
+    const coffee = box(-100, Y, -40, 62, 40, 44, '#4a3a2e') + stand(-100, Y + 12, -40 + 22.6, 40, 12, '#F45124', 'border-radius:2px');
+    const tea = box(-20, Y, -46, 74, 28, 50, '#e3d3b6') + stand(-20, Y + 8, -46 + 25.6, 50, 10, '#76abae', 'border-radius:2px');
+    const cups = cyl(70, Y, -40, 22, 36, '#fbf8f2') + cyl(122, Y, -30, 22, 36, '#fbf8f2') + cyl(70, Y + 36, -40, 18, .5, '#e9e1d2', { bottom: false }) + cyl(122, Y + 36, -30, 18, .5, '#e9e1d2', { bottom: false });
+    const sweets = cyl(-70, Y, 52, 30, 24, '#d9c3a3', { n: 28 }) + cyl(-70, Y + 24, 52, 30, 4, '#F45124', { n: 28 });
+    const card = `<div class="g3" style="transform:translate3d(108px,${f(-Y)}px,62px) rotateY(-.25rad) rotateX(-.2rad)">${box(0, 0, 0, 96, 66, 3, '#fbf8f2')}${stand(-20, 44, 1.8, 40, 6, cardC, 'border-radius:2px')}${stand(-10, 32, 1.8, 60, 3, '#30394155', 'border-radius:2px')}${stand(-16, 24, 1.8, 48, 3, '#30394133', 'border-radius:2px')}</div>`;
+    return [
+      part(0, base, [0, -50, 0]),
+      part(1, coffee, [-50, 120, -20]),
+      part(2, tea, [0, 150, -40]),
+      lvl >= 2 ? part(4, cups, [50, 130, -20]) : '',
+      lvl >= 3 ? part(3, sweets, [-60, 100, 60]) : '',
+      part(5, card, [40, 110, 80])
+    ].join('');
   }
 
-  const DRAW = { slip: slipper, towel: towels, care, kit };
-  const LIQ = { citrus: '#f2d27a', floral: '#e9c3c8', wood: '#c9a27a', herb: '#a9c3a3' };
+  const BUILD = { slip: slipper, towel: towels, care, kit };
+  /* which parts a product shows at its current options (the kit grows with the service level) */
+  const shown = (P, s) => P.id !== 'kit' ? P.parts.map((_, i) => i) : [0, 1, 2, 5].concat(+s.lvl >= 2 ? [4] : [], +s.lvl >= 3 ? [3] : []).sort((a, b) => a - b);
   const STATE = D.DETAILS.map(p => Object.fromEntries(p.opts.map(o => [o.k, o.v[0][0]])));
-  let cur = 0, exploded = false, macro = false, lastOpt = 'mat', played = false, timer = 0;
+  const REST = { x: -22, y: -32 };
+  let cur = 0, open = false, stage, world, view = { x: REST.x, y: REST.y }, aim = { x: REST.x, y: REST.y }, base = { x: REST.x, y: REST.y }, drag = null, raf = 0, onScreen = true, swayT = 0, leaveT = 0;
 
-  /* the close-up lens shows the texture of whatever was changed last */
-  function lensFor(i) {
-    const s = STATE[i], col = s.col || (i === 2 ? LIQ[s.scent] : '#f2ece0');
-    let fill = 'xTerry';
-    if (i === 0) fill = lastOpt === 'sole' ? (SOLES[s.sole] || '') : (MATS[s.mat] || 'xTerry');
-    if (i === 1) fill = lastOpt === 'bor' ? (s.bor === 'stripe' ? 'xStripe' : s.bor === 'dobby' ? 'xDobby' : '') : (MATS[s.mat] || 'xTerry');
-    const base = i === 0 && lastOpt === 'sole' ? '#3a3530' : i === 2 ? col : i === 3 ? '#b98a5f' : col;
-    return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs>${TEX}</defs><g transform="scale(${i === 3 || i === 2 ? 2 : 3.2})"><rect width="120" height="120" fill="${base}"/>${fill ? `<rect width="120" height="120" fill="url(#${fill})"/>` : `<rect width="120" height="120" fill="url(#xSheen)"/>`}</g></svg>`;
-  }
-  function apply() {
-    const sv = $('#dtSvg'), s = STATE[cur], P = D.DETAILS[cur];
-    if (!sv) return;
-    sv.style.setProperty('--col', s.col || '#f2ece0');
-    if (cur === 0) { sv.style.setProperty('--thk', s.thk === '1' ? .55 : s.thk === '3' ? 1.6 : 1); }
-    if (cur === 1) sv.style.setProperty('--thk', s.den === '1' ? .78 : s.den === '3' ? 1.22 : 1);
-    if (cur === 2) { sv.style.setProperty('--liq', LIQ[s.scent]); sv.style.setProperty('--lab', s.lab); sv.style.setProperty('--sz', s.size === '1' ? .86 : s.size === '3' ? 1.1 : 1); const nm = $('#dtScentName'); const o = P.opts[0].v.find(v => v[0] === s.scent); if (nm && o) nm.textContent = t(o[1]) }
-    $$('.tx[data-mat]', sv).forEach(el => el.classList.toggle('on', el.dataset.mat === s.mat));
-    $$('.tx[data-sole]', sv).forEach(el => el.classList.toggle('on', el.dataset.sole === s.sole));
-    $$('.tx[data-bor]', sv).forEach(el => el.classList.toggle('on', el.dataset.bor === s.bor));
-    $$('.idm', sv).forEach(el => el.classList.toggle('on', el.dataset.id === s.id));
-    $$('.sc', sv).forEach(el => el.classList.toggle('on', el.dataset.scent === s.scent));
-    $$('.tr', sv).forEach(el => el.classList.toggle('on', el.dataset.tray === s.tray));
-    $$('.kt', sv).forEach(el => el.classList.toggle('on', el.dataset.type === s.type));
-    $$('.ki', sv).forEach(el => el.classList.toggle('on', +el.dataset.l <= +(s.lvl || 3)));
-    sv.classList.toggle('fmt-p', s.fmt === 'pump'); sv.classList.toggle('fmt-m', s.fmt === 'mini');
-    sv.classList.toggle('ex', exploded);
-    $('#dtLens').innerHTML = lensFor(cur);
-    $('#dtStage').classList.toggle('macro', macro);
-    $('#dtEx').innerHTML = window.HUI.ic('layers') + `<span>${esc(t(exploded ? D.DETAIL_UI.assemble : D.DETAIL_UI.explode))}</span>`; $('#dtEx').setAttribute('aria-pressed', exploded);
-    $('#dtMac').innerHTML = window.HUI.ic('zoom') + `<span>${esc(t(macro ? D.DETAIL_UI.macroOff : D.DETAIL_UI.macro))}</span>`; $('#dtMac').setAttribute('aria-pressed', macro);
+  function render() {
+    const P = D.DETAILS[cur], s = STATE[cur];
+    world.innerHTML = `<div class="g3 dt__shadow"></div>${BUILD[P.id](s)}`;
+    const list = shown(P, s);
+    $$('.dp', world).forEach((d, n) => d.style.setProperty('--d', n * 70));
+    $('#dtParts').innerHTML = `<p class="dt__pt">${esc(t(D.DETAIL_UI.parts))}</p><ol>${list.map((i, n) => `<li data-p="${i}" style="--i:${n}"><b dir="ltr">${String(n + 1).padStart(2, '0')}</b><div><strong>${esc(t([P.parts[i][0], P.parts[i][1]]))}</strong><span>${esc(t([P.parts[i][2], P.parts[i][3]]))}</span></div></li>`).join('')}</ol>`;
     $$('#dtOpts [data-k]').forEach(b => b.setAttribute('aria-checked', String(s[b.dataset.k] === b.dataset.v)));
+  }
+  function setOpen(o) {
+    open = o; $('#dtStudio').classList.toggle('open', o);
+    const b = $('#dtEx'); b.innerHTML = window.HUI.ic('layers') + `<span>${esc(t(o ? D.DETAIL_UI.assemble : D.DETAIL_UI.explode))}</span>`; b.setAttribute('aria-pressed', String(o));
+    if (!o) { aim.x = base.x; aim.y = base.y }
+    loop();
+  }
+  /* rotation: eases towards its aim; while closed the product turns slowly on its own */
+  function loop() { if (!raf) raf = requestAnimationFrame(tick) }
+  function tick(ts) {
+    raf = 0;
+    if (!open && !drag && !reduce && onScreen) { swayT = ts; aim.y = base.y + Math.sin(ts / 2600) * 16 }
+    view.x += (aim.x - view.x) * .12; view.y += (aim.y - view.y) * .12;
+    world.style.transform = `rotateX(${view.x.toFixed(2)}deg) rotateY(${view.y.toFixed(2)}deg)`;
+    if ((!open && !drag && !reduce && onScreen) || Math.abs(aim.x - view.x) + Math.abs(aim.y - view.y) > .05) loop();
   }
   function show(i) {
     cur = i; const P = D.DETAILS[i];
     $$('#dtTabs [role=tab]').forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1 });
-    $('#dtStage').querySelector('.dt__svgwrap').innerHTML = `<svg id="dtSvg" class="dt__svg p-${P.id}" viewBox="0 0 ${VW} ${VH}" aria-hidden="true"><defs>${TEX}</defs>${DRAW[P.id]()}</svg>`;
     $('#dtName').textContent = t(P.t); $('#dtSub').textContent = t(P.s);
     $('#dtOpts').innerHTML = P.opts.map(o => `<div class="dt__opt"><span class="dt__ol" id="dto-${o.k}">${esc(t(o.t))}</span><div class="dt__ov" role="radiogroup" aria-labelledby="dto-${o.k}">${o.v.map(([v, l]) => {
       const sw = /^#/.test(v); return `<button type="button" role="radio" class="${sw ? 'sw' : 'ch'}" data-k="${o.k}" data-v="${esc(v)}" aria-checked="false"${sw ? ` style="--sw:${v}" aria-label="${esc(t(l))}" title="${esc(t(l))}"` : ''}>${sw ? '' : esc(t(l))}</button>` }).join('')}</div></div>`).join('') + (P.note ? `<p class="dt__note">${esc(t(P.note))}</p>` : '');
     $('#dtAsk').dataset.cust = i;
-    const sv = $('#dtSvg'); sv.classList.add('enter'); requestAnimationFrame(() => requestAnimationFrame(() => sv.classList.remove('enter')));
-    apply();
+    base = { ...REST }; aim = { ...REST }; loop();
+    stage.classList.add('swap'); render(); requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('swap')));
   }
+
   function build() {
-    const root = $('#dtStudio'); if (!root) return;
-    const TABI = ['slippers', 'towels', 'shampoo', 'kit'];
+    stage = $('#dtStage'); if (!stage) return;
+    const touch = matchMedia('(hover: none)').matches;
+    stage.innerHTML = `<div class="dt__3d"><div class="dt__fit"><div class="g3 dt__world"></div></div></div><p class="dt__hint">${esc(t(touch ? D.DETAIL_UI.hintT : D.DETAIL_UI.hint))}</p>`;
+    world = $('.dt__world', stage);
+    new ResizeObserver(() => stage.style.setProperty('--s', Math.min(1.45, stage.clientWidth / 580).toFixed(3))).observe(stage);
+    new IntersectionObserver(es => { onScreen = es[0].isIntersecting; if (onScreen) loop() }).observe(stage);
     $('#dtTabs').innerHTML = D.DETAILS.map((p, i) => `<button type="button" role="tab" id="dtt-${i}" aria-controls="dtStage" aria-selected="false">${window.HUI.ic(window.HUI.PRODUCT[i])}<span><b>${esc(t(p.t))}</b></span></button>`).join('');
-    $('#dtTabs').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) { stopAuto(); show(+b.id.slice(4)) } });
+    $('#dtTabs').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) show(+b.id.slice(4)) });
     $('#dtTabs').addEventListener('keydown', e => {
       const n = D.DETAILS.length; let j = null;
       if (e.key === (AR ? 'ArrowLeft' : 'ArrowRight')) j = (cur + 1) % n; else if (e.key === (AR ? 'ArrowRight' : 'ArrowLeft')) j = (cur - 1 + n) % n; else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = n - 1;
-      if (j != null) { e.preventDefault(); stopAuto(); show(j); $('#dtt-' + j).focus() }
+      if (j != null) { e.preventDefault(); show(j); $('#dtt-' + j).focus() }
     });
-    $('#dtOpts').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; stopAuto(); STATE[cur][b.dataset.k] = b.dataset.v; lastOpt = b.dataset.k; apply() });
-    $('#dtEx').addEventListener('click', () => { stopAuto(); exploded = !exploded; apply() });
-    $('#dtMac').addEventListener('click', () => { stopAuto(); macro = !macro; apply() });
-    show(0);
+    $('#dtOpts').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; STATE[cur][b.dataset.k] = b.dataset.v; render() });
+    $('#dtEx').addEventListener('click', () => setOpen(!open));
+    const rb = $('#dtMac'); rb.innerHTML = window.HUI.ic('repeat') + `<span>${esc(t(D.DETAIL_UI.reset))}</span>`;
+    rb.addEventListener('click', () => { base = { ...REST }; aim = { ...REST }; loop() });
+    /* parts list: pointing at a part lifts it out in the model */
+    const pl = $('#dtParts');
+    pl.addEventListener('pointerover', e => { const li = e.target.closest('li[data-p]'); stage.classList.toggle('focus', !!li); $$('.dp', world).forEach(d => d.classList.toggle('hl', !!li && d.dataset.p === li.dataset.p)); $$('li', pl).forEach(x => x.classList.toggle('hl', x === li)) });
+    pl.addEventListener('pointerleave', () => { stage.classList.remove('focus'); $$('.hl', $('#dtStudio')).forEach(x => x.classList.remove('hl')) });
+
+    /* pointer: hover opens and follows; press and drag turns freely */
+    const rel = e => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5] };
+    stage.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { clearTimeout(leaveT); setOpen(true) } });
+    /* it stays open while the pointer is anywhere in the studio, so the parts list and options can be reached */
+    $('#dtStudio').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) setOpen(false) });
+    stage.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) { aim.x = base.x; aim.y = base.y; loop() } });
+    stage.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      clearTimeout(leaveT); if (!open) setOpen(true);
+      drag = { x: e.clientX, y: e.clientY, bx: base.x, by: base.y, ax: aim.x, ay: aim.y };
+      stage.setPointerCapture(e.pointerId); stage.classList.add('grab');
+    });
+    stage.addEventListener('pointermove', e => {
+      if (drag) {
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        aim.y = drag.ay + dx * .5; aim.x = Math.max(-88, Math.min(88, drag.ax - dy * .45)); base = { x: aim.x, y: aim.y }; loop();
+      } else if (e.pointerType === 'mouse') { if (!open) setOpen(true); const [rx, ry] = rel(e); aim.y = base.y + rx * 70; aim.x = Math.max(-88, Math.min(88, base.x - ry * 30)); loop() }
+    });
+    const end = e => {
+      if (!drag) return; drag = null; stage.classList.remove('grab');
+      if (e.pointerType !== 'mouse') { leaveT = setTimeout(() => setOpen(false), 3500) }
+      else { const r = $('#dtStudio').getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) setOpen(false) }
+    };
+    stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+    show(0); setOpen(reduce); loop();
   }
-  const stopAuto = () => { clearTimeout(timer); played = true };
-  /* first time in view: the product assembles, then opens into its layers */
-  function motion(G, ST) {
-    if (reduce) { exploded = true; apply(); return }
-    ST.create({ trigger: '#dtStage', start: 'top 70%', once: true, onEnter: () => { if (played) return; timer = setTimeout(() => { if (!played) { exploded = true; apply() } }, 900) } });
-  }
+  function motion() {}
   return { build, motion, state: () => ({ product: t(D.DETAILS[cur].t), opts: D.DETAILS[cur].opts.map(o => { const v = o.v.find(x => x[0] === STATE[cur][o.k]); return t(o.t) + ': ' + (v ? t(v[1]) : '') }).join('، ') }) };
 })();

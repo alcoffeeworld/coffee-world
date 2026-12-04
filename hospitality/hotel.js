@@ -492,6 +492,27 @@ window.HOTEL = (function () {
     $$('.fc', svg).forEach((el, j) => { const k = clamp((fo - j * .09) / .55), e = ease(k); el.style.opacity = f1(1 - e); el.style.transform = e ? `translateY(${f1(-e * 40)}px) scale(${f1(1 + e * .06)})` : ''; el.style.visibility = e >= 1 ? 'hidden' : '' });
     const lg = $('.lobbyglass', svg); if (lg) lg.style.opacity = f1(1 - fo * .5);
   }
+  /* the card keeps its place and resizes smoothly; the old text leaves first, then the new lines come in one after another */
+  let swapT = 0, swapN = 0;
+  const EASE = 'cubic-bezier(.22,1,.36,1)';
+  function swapCard(card, html) {
+    const n = ++swapN, was = card.classList.contains('show');
+    clearTimeout(swapT); card.getAnimations().forEach(a => a.cancel());
+    const put = () => {
+      if (n !== swapN) return;
+      const h0 = card.offsetHeight;
+      card.innerHTML = html; card.classList.add('show');
+      if (reduce) return;
+      const h1 = card.offsetHeight;
+      if (was && Math.abs(h1 - h0) > 2) card.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 520, easing: EASE });
+      else if (!was) card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: EASE });
+      [...card.children].flatMap(el => el.matches('ul') ? [...el.children] : [el]).forEach((el, k) =>
+        el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 90 + k * 45, easing: EASE, fill: 'backwards' }));
+    };
+    if (!was || reduce) return put();
+    [...card.children].forEach(el => el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px)' }], { duration: 200, easing: 'ease-in', fill: 'forwards' }));
+    swapT = setTimeout(put, 200);
+  }
   function setStation(i, on) {
     if (i !== cur) {
       cur = i;
@@ -500,9 +521,8 @@ window.HOTEL = (function () {
       if (i < 0) { card.classList.remove('show'); }
       else {
         const s = D.SPACES[i];
-        card.innerHTML = `<span class="sc__k" dir="ltr">${AR ? pad(i + 1) : esc(s.k)}</span><h3>${esc(t(s.t))}</h3><p>${esc(t(s.d))}</p><ul class="sc__list">${s.p.map((p, k) => `<li>${window.HUI.ic(window.HUI.ITEM[i][k] || 'check')}<span>${esc(t([p[0], p[1]]))}</span></li>`).join('')}</ul><a class="tlink" href="#quote" data-cat="${i}">${window.HUI.ic('plus')}${esc(t(D.SPACE_UI.ask))}</a>`;
-        card.classList.add('show');
-        if (!reduce) card.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.22,1,.36,1)' });
+        const html = `<span class="sc__k" dir="ltr">${AR ? pad(i + 1) : esc(s.k)}</span><h3>${esc(t(s.t))}</h3><p>${esc(t(s.d))}</p><ul class="sc__list">${s.p.map((p, k) => `<li>${window.HUI.ic(window.HUI.ITEM[i][k] || 'check')}<span>${esc(t([p[0], p[1]]))}</span></li>`).join('')}</ul><a class="tlink" href="#quote" data-cat="${i}">${window.HUI.ic('plus')}${esc(t(D.SPACE_UI.ask))}</a>`;
+        swapCard(card, html);
       }
     }
     const a = on ? i : -1;

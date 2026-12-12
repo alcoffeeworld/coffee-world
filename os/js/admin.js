@@ -288,7 +288,7 @@
           <td>${h(OS.meta.roles.find(r => r.key === m.role)?.name || m.role)}</td>
           <td>${ds.map(x => { const d = OS.dept(x.department_id); return d ? `<span class="chip" style="--c:${h(d.color)}">${h(d.name)}${x.role === 'manager' ? ' ★' : ''}</span>` : ''; }).join(' ') || '<span class="nil">—</span>'}</td>
           <td>${!m.active ? '<span class="tag warn">موقوف</span>' : m.user_id ? '<span class="tag ok">مفعّل</span>' : `<span class="invst"><span><span class="tag">بانتظار التفعيل</span></span><small>${m.invited_at ? 'أُرسلت الدعوة ' + OS.fmt.rel(m.invited_at) : 'لم تُرسل دعوة بعد'}</small></span>`}</td>
-          ${can ? `<td class="nowrap">${m.active && !m.user_id ? `<button class="btn sm ghost" data-inv="${m.id}">${OS.icon('mail')}${m.invited_at ? 'إعادة الإرسال' : 'إرسال دعوة'}</button>` : ''}<button class="btn icon sm ghost" data-e="${m.id}" aria-label="تعديل">${OS.icon('edit')}</button></td>` : ''}</tr>`; }).join('')}</tbody></table></div></section>`;
+          ${can ? `<td class="nowrap">${!m.active && editable(m) ? `<button class="btn sm ghost" data-react="${m.id}">${OS.icon('check')}إعادة تفعيل</button>` : m.active && !m.user_id ? `<button class="btn sm ghost" data-inv="${m.id}">${OS.icon('mail')}${m.invited_at ? 'إعادة الإرسال' : 'إرسال دعوة'}</button>` : ''}<button class="btn icon sm ghost" data-more="${m.id}" aria-label="خيارات العضو">${OS.icon('more')}</button></td>` : ''}</tr>`; }).join('')}</tbody></table></div></section>`;
     };
     const dlg = m => {
       const isNew = !m; m = m || { role: 'member', active: true };
@@ -322,6 +322,27 @@
       };
     };
     // email invitation: the os-invite Edge Function makes a one-time link and sends a designed email
+    // who can be suspended, reactivated or removed: not yourself, and the owner only by the owner (database enforces the same)
+    const editable = m => m.id !== OS.meta.me.id && (m.role !== 'owner');
+    const setActive = async (m, on) => {
+      if (!on && !(await OS.confirm(`سيتوقف دخول «${m.name || m.email}» فورًا، ويبقى اسمه على أعماله. تستطيع إعادة تفعيله في أي وقت.`, { title: 'إيقاف الحساب', ok: 'إيقاف', danger: true }))) return;
+      try { await q(sb().from('os_members').update({ active: on }).eq('id', m.id)); await reloadMeta(); draw(); OS.toast(on ? 'أُعيد تفعيل الحساب' : 'أُوقف الحساب'); } catch (e) { OS.fail(e); }
+    };
+    const remove = async m => {
+      const who = m.name || m.email;
+      const text = m.user_id
+        ? `سيُحذف «${who}» من الفريق ويفقد الدخول فورًا، وتُزال عضويته من الأقسام. أعماله وسجلاته تبقى في النظام لكن بدون اسمه. إذا أردت إبقاء اسمه على أعماله، استخدم «إيقاف الحساب» بدلًا من الحذف.`
+        : `سيُحذف «${who}» من الفريق وتُلغى دعوته. حتى لو فتح الرابط المرسل له، لن يحصل على أي صلاحية.`;
+      if (!(await OS.confirm(text, { title: 'حذف من الفريق', ok: 'حذف نهائيًا', danger: true }))) return;
+      try { await q(sb().from('os_members').delete().eq('id', m.id)); await reloadMeta(); draw(); OS.toast('حُذف من الفريق'); } catch (e) { OS.fail(e); }
+    };
+    const more = (btn, m) => OS.menu(btn, [
+      { label: 'تعديل', icon: 'edit', onClick: () => dlg(m) },
+      ...(m.active && !m.user_id ? [{ label: m.invited_at ? 'إعادة إرسال الدعوة' : 'إرسال دعوة', icon: 'mail', onClick: () => invite(m.id) }] : []),
+      ...(editable(m) ? [m.active ? { label: 'إيقاف الحساب', icon: 'lock', onClick: () => setActive(m, false) } : { label: 'إعادة تفعيل الحساب', icon: 'check', onClick: () => setActive(m, true) }] : []),
+      ...(editable(m) ? ['-', { label: 'حذف من الفريق', icon: 'trash', danger: true, onClick: () => remove(m) }] : [])
+    ], { align: 'end' });
+    const failDialog = (who, msg, detail) => OS.dialog({ title: 'تعذّر إرسال الدعوة', body: `<p class="lead">${h(msg)}</p>${detail ? `<p class="muted sm">التفاصيل التقنية: <code dir="ltr">${h(detail)}</code></p>` : ''}<p class="muted sm">العضو: ${h(who)}</p>`, foot: '<button class="btn pri" data-x>حسنًا</button>' });
     const invite = async id => {
       const m = OS.member(id), b = OS.$(`[data-inv="${id}"]`, page);
       if (b) { b.disabled = true; b.lastChild.textContent = 'جارٍ الإرسال…'; }
@@ -330,19 +351,23 @@
         if (error) {
           let body = {}; try { body = await error.context?.json?.(); } catch (_) {}
           const st = error.context?.status, code = body?.code;
-          throw new Error(st === 404 && !code ? 'خدمة الدعوات غير منشورة بعد في Supabase (os-invite).'
+          const msg = (st === 404 && !code ? 'خدمة الدعوات غير منشورة بعد في Supabase (os-invite).'
+            : st === 401 ? 'Supabase رفض الطلب قبل وصوله لخدمة الدعوات. أطفئ «Verify JWT» في إعدادات os-invite.'
+            : code === 'mail' && /gmail login/i.test(body.error || '') ? 'رفض Gmail تسجيل الدخول. تأكد من GMAIL_USER ومن كلمة مرور التطبيقات (16 حرفًا) في أسرار Supabase.'
+            : code === 'mail' && /no email sender/i.test(body.error || '') ? 'لا يوجد مرسل بريد مُعد. أضف GMAIL_USER و GMAIL_APP_PASSWORD في أسرار Edge Functions.'
             : code === 'forbidden' ? 'لا تملك صلاحية إدارة الفريق.'
             : code === 'active' ? 'هذا العضو فعّل حسابه بالفعل.'
             : code === 'inactive' ? 'الحساب موقوف. فعّله أولًا ثم أرسل الدعوة.'
             : code === 'mail' ? 'تعذّر إرسال البريد: ' + (body.error || '')
             : /Failed to send a request|fetch/i.test(error.message) ? 'خدمة الدعوات غير منشورة بعد في Supabase (os-invite).'
-            : (body?.error || error.message));
+            : 'لم تُرسل الدعوة.');
+          const e = new Error(msg); e.detail = [st, code, body?.error || error.message].filter(Boolean).join(' · '); throw e;
         }
         OS.toast(data?.type === 'recovery' ? 'أُرسل رابط إكمال التفعيل إلى ' + m.email : 'أُرسلت الدعوة إلى ' + m.email);
         await reloadMeta(); draw();
-      } catch (e) { OS.toast(e.message || String(e), 'bad'); draw(); }
+      } catch (e) { draw(); const d = failDialog(m.name || m.email, e.message || String(e), e.detail || ''); OS.$('[data-x]', d.el).onclick = () => d.close(); }
     };
-    page.onclick = e => { if (e.target.closest('[data-a=add]')) dlg(); const iv = e.target.closest('[data-inv]'); if (iv) return invite(iv.dataset.inv); const ed = e.target.closest('[data-e]'); if (ed) dlg(OS.member(ed.dataset.e)); };
+    page.onclick = e => { if (e.target.closest('[data-a=add]')) dlg(); const iv = e.target.closest('[data-inv]'); if (iv) return invite(iv.dataset.inv); const ra = e.target.closest('[data-react]'); if (ra) return setActive(OS.member(ra.dataset.react), true); const mo = e.target.closest('[data-more]'); if (mo) return more(mo, OS.member(mo.dataset.more)); const ed = e.target.closest('[data-e]'); if (ed) dlg(OS.member(ed.dataset.e)); };
     draw();
   };
 

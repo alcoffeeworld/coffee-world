@@ -132,15 +132,26 @@ async function sendMail(to: string, subject: string, html: string, text: string)
 }
 
 Deno.serve(async (req) => {
+  try { return await handle(req); } catch (e) {
+    console.error("os-invite crashed", e);
+    return json({ error: String((e as Error)?.message ?? e), code: "crash" }, 500);
+  }
+});
+
+async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
+
+  const body = await req.json().catch(() => ({}));
+  // health check without secrets: says only which settings are present, so setup problems can be found
+  if (body?.ping) return json({ ok: true, version: 2, gmail_user: !!GMAIL_USER, gmail_password: !!GMAIL_APP_PASSWORD, resend: !!RESEND_API_KEY, service_key: !!SERVICE_KEY, site: SITE_URL });
 
   // the caller, with their own permissions (RLS applies)
   const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });
   const { data: can } = await sb.rpc("os_can", { p: "manage_team" });
   if (!can) return json({ error: "not allowed", code: "forbidden" }, 403);
 
-  const { member_id } = await req.json().catch(() => ({}));
+  const { member_id } = body;
   if (!member_id) return json({ error: "missing member" }, 400);
   const { data: m } = await sb.from("os_members").select("id,email,name,title,role,active,user_id").eq("id", member_id).maybeSingle();
   if (!m) return json({ error: "member not found", code: "not_found" }, 404);
@@ -181,4 +192,4 @@ Deno.serve(async (req) => {
   const { data: cur } = await admin.from("os_members").select("invite_count").eq("id", m.id).maybeSingle();
   await admin.from("os_members").update({ invited_at: new Date().toISOString(), invite_count: (cur?.invite_count ?? 0) + 1 }).eq("id", m.id);
   return json({ ok: true, type });
-});
+}

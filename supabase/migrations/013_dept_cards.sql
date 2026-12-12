@@ -1,4 +1,4 @@
--- Coffee OS · 013 · last sign-in per member
+-- Coffee OS · 013 · department cards: last sign-in per member, and a picture per department
 -- os_link_me() runs every time someone opens Coffee OS; it now also stamps last_seen_at
 -- (at most once every 5 minutes). Nobody can set this column directly.
 
@@ -35,3 +35,10 @@ begin
 end $$;
 drop trigger if exists os_members_seen_guard on public.os_members;
 create trigger os_members_seen_guard before update on public.os_members for each row execute function public.os_members_seen_guard();
+
+-- a department's picture: a small square image (resized in the browser, about 10–30 KB) kept with the
+-- department row, so it follows the same access rules. Empty = use the department's icon.
+alter table public.os_departments add column if not exists avatar text;
+alter table public.os_departments drop constraint if exists os_departments_avatar_chk;
+alter table public.os_departments add constraint os_departments_avatar_chk
+  check (avatar is null or (avatar ~ '^data:image/(webp|jpeg|png);base64,' and length(avatar) < 300000));

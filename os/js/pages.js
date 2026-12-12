@@ -185,17 +185,15 @@
   };
   const tone = v => v == null ? 'mute' : v >= 75 ? 'ok' : v >= 50 ? 'warn' : 'bad';
   const managersOf = d => { const ids = [d.lead_id, ...OS.meta.deptMembers.filter(x => x.department_id === d.id && x.role === 'manager').map(x => x.member_id)].filter(Boolean); return [...new Set(ids)].map(OS.member).filter(Boolean); };
-  const seenText = m => m.last_seen_at ? `آخر دخول ${OS.fmt.rel(m.last_seen_at)} · ${OS.fmt.datetime(m.last_seen_at)}` : m.user_id ? 'لم يُسجَّل دخول بعد' : 'لم يفعّل حسابه بعد';
+  const ring = v => { const c = 2 * Math.PI * 20, off = c * (1 - (v || 0) / 100); return `<span class="ring ${tone(v)}" title="نسبة الإنجاز"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle class="v" cx="24" cy="24" r="20" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg><b class="num">${v == null ? '—' : v + '%'}</b></span>`; };
   function deptCard(d, compact) {
     const st = deptStats(d), mg = managersOf(d), lead = mg[0];
     const showSeen = OS.can('manage_team') || OS.can('view_all_departments');
-    return `<a class="dcard dc2" href="#/d/${d.id}" style="--c:${h(d.color)}">
-      <span class="dtop"><span class="dic">${OS.icon(d.icon)}</span>${st.pct != null ? `<span class="dpct ${tone(st.pct)}" title="نسبة الإنجاز"><b class="num">${st.pct}%</b><small>إنجاز</small></span>` : ''}</span>
-      <b>${h(d.name)}</b>${d.name_en ? `<small>${h(d.name_en)}</small>` : ''}
-      ${compact ? '' : `<span class="dlead">${lead ? `${OS.avatar(lead.id, 'sm')}<span><em>${h(lead.name || lead.email)}${mg.length > 1 ? ` <i>+${mg.length - 1}</i>` : ''}</em>${showSeen ? `<small class="${lead.last_seen_at ? '' : 'nil'}">${OS.icon('clock', 'sm')}${h(seenText(lead))}</small>` : '<small>مسؤول القسم</small>'}</span>` : `<span class="dnone">${OS.icon('user')}<span><em>بلا مسؤول</em><small>عيّن مدير القسم من الفريق</small></span></span>`}</span>`}
-      <span class="dnums"><span title="السجلات">${OS.icon('box', 'sm')}<b class="num">${st.records}</b> سجل</span><span class="o" title="الأعمال المفتوحة">${OS.icon('check', 'sm')}<b class="num">${st.open}</b> مفتوحة</span>${st.late ? `<span class="l" title="متأخرة">${OS.icon('clock', 'sm')}<b class="num">${st.late}</b> متأخرة</span>` : ''}</span>
-      <span class="dprog ${tone(st.pct)}"><i style="width:${st.pct || 0}%"></i></span>
-      <span class="dfoot">${st.total ? `<span>${st.done} من ${st.total} عملًا مكتملًا</span>` : '<span>لا أعمال بعد</span>'}${st.ontime != null ? `<span class="${tone(st.ontime)}t">${st.ontime}% في الموعد · 30 يومًا</span>` : ''}</span>
+    const seen = lead && showSeen ? (lead.last_seen_at ? `<span title="آخر دخول: ${h(OS.fmt.datetime(lead.last_seen_at))}">${OS.icon('clock', 'sm')}${h(OS.fmt.rel(lead.last_seen_at))}</span>` : `<span class="nil">${lead.user_id ? 'لم يدخل بعد' : 'لم يفعّل حسابه'}</span>`) : '';
+    return `<a class="dcard dc3${compact ? ' sm' : ''}" href="#/d/${d.id}" style="--c:${h(d.color)}">
+      <span class="dhd">${OS.deptMark(d)}<span class="dnm"><b>${h(d.name)}</b>${d.name_en && !compact ? `<small>${h(d.name_en)}</small>` : ''}</span>${ring(st.pct)}</span>
+      <span class="dnums"><span class="o">${OS.icon('check', 'sm')}<b class="num">${st.open}</b> مفتوحة</span>${st.late ? `<span class="l">${OS.icon('clock', 'sm')}<b class="num">${st.late}</b> متأخرة</span>` : ''}<span class="d">${OS.icon('done', 'sm')}<b class="num">${st.done}</b> مكتملة</span></span>
+      ${compact ? '' : `<span class="dft">${lead ? `<span class="dwho">${OS.avatar(lead.id, 'xs')}<em>${h(lead.name || lead.email)}${mg.length > 1 ? ` +${mg.length - 1}` : ''}</em>${seen}</span>` : '<span class="dwho nil">بلا مسؤول</span>'}${st.ontime != null ? `<span class="${tone(st.ontime)}t" title="ما اكتمل في موعده خلال 30 يومًا">${st.ontime}% في الموعد</span>` : ''}</span>`}
     </a>`;
   }
   function bindCommon(el) {
@@ -259,7 +257,7 @@
     const tabs = ops ? OS.ops.dept.tabs : [['overview', 'نظرة عامة'], ['categories', 'التصنيفات'], ['products', 'المنتجات'], ['companies', 'الشركات'], ['sourcing', 'التوريد'], ['tasks', 'المهام'], ['operations', 'العمليات'], ['files', 'الملفات'], ['activity', 'النشاط']];
     const more = ops ? OS.ops.dept.more : [];
     let tab = [...tabs, ...more].some(t => t[0] === rt.args[1]) ? rt.args[1] : 'overview';
-    page.innerHTML = `<header class="dhead" style="--c:${h(d.color)}"><span class="dic lg">${OS.icon(d.icon)}</span><div><nav class="crumbs"><a href="#/departments">الأقسام</a></nav><h1>${h(d.name)}</h1><p>${h(d.description)}${d.name_en ? ` · <span dir="ltr">${h(d.name_en)}</span>` : ''}</p>
+    page.innerHTML = `<header class="dhead" style="--c:${h(d.color)}">${OS.deptMark(d, 'lg')}<div><nav class="crumbs"><a href="#/departments">الأقسام</a></nav><h1>${h(d.name)}</h1><p>${h(d.description)}${d.name_en ? ` · <span dir="ltr">${h(d.name_en)}</span>` : ''}</p>
       <div class="rmeta">${d.lead_id ? `<span class="who">${OS.avatar(d.lead_id, 'xs')}المسؤول: ${h(OS.memberName(d.lead_id))}</span>` : ''}<span class="avs">${members.slice(0, 8).map(m => OS.avatar(m.member_id, 'xs')).join('')}</span><span class="tag">${d.access === 'team' ? OS.icon('lock', 'sm') + 'خاص بأعضائه' : 'مرئي للجميع'}</span>${d.archived_at ? '<span class="tag warn">مؤرشف</span>' : ''}</div></div>
       ${canManage ? `<button class="btn ghost" data-a="edit">${OS.icon('edit')}تعديل القسم</button>` : ''}</header>
       ${tabsHtml(more.length ? [...tabs, ['more', 'المزيد']] : tabs, tab)}<div class="tabc"></div>`;

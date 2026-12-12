@@ -5,6 +5,19 @@
   const sb = () => OS.sb;
   const reloadMeta = async () => { await OS.loadMeta(); };
 
+  // square-crop and shrink an image in the browser; returns a small data URL (WebP, or JPEG where WebP can't be made)
+  OS.squareImage = (file, size = 192) => new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const s = Math.min(im.naturalWidth, im.naturalHeight), c = document.createElement('canvas'); c.width = c.height = size;
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, size, size); x.imageSmoothingQuality = 'high';
+      x.drawImage(im, (im.naturalWidth - s) / 2, (im.naturalHeight - s) / 2, s, s, 0, 0, size, size); URL.revokeObjectURL(url);
+      let out = c.toDataURL('image/webp', .86); if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/jpeg', .86);
+      res(out);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+    im.src = url;
+  });
   // ───────── department dialog ─────────
   OS.deptDialog = (d = {}) => new Promise(res => {
     const isNew = !d.id; let done = false;
@@ -17,11 +30,33 @@
         <div class="row3"><label class="fld"><span>المسؤول</span><select class="inp sel" id="dlead"><option value="">—</option>${OS.meta.members.filter(m => m.active).map(m => `<option value="${m.id}"${m.id === d.lead_id ? ' selected' : ''}>${h(m.name || m.email)}</option>`).join('')}</select></label>
           <label class="fld"><span>الوصول</span><select class="inp sel" id="dacc"><option value="team"${d.access !== 'all' ? ' selected' : ''}>خاص بأعضاء القسم</option><option value="all"${d.access === 'all' ? ' selected' : ''}>مرئي لكل الأعضاء</option></select></label>
           <label class="fld"><span>اللون</span><input class="inp" type="color" id="dcol" value="${h(d.color || '#23382c')}"></label></div>
-        <div class="fld"><span class="lbl">الأيقونة</span>${OS.iconPicker(d.icon || 'grid')}</div>
+        <div class="fld"><span class="lbl">الصورة الرمزية</span>
+          <div class="avpick"><span id="avprev"></span><div class="subtabs" role="tablist"><button type="button" data-avm="icon">أيقونة</button><button type="button" data-avm="image">صورة</button></div></div>
+          <div data-avp="icon">${OS.iconPicker(d.icon || 'grid')}</div>
+          <div data-avp="image" class="avimg"><label class="btn ghost">${OS.icon('upload')}<span id="avlbl">اختيار صورة</span><input type="file" id="avfile" accept="image/png,image/jpeg,image/webp" hidden></label><button type="button" class="btn ghost danger" id="avrm">إزالة الصورة</button><small class="muted">تُقصّ مربعة وتُصغَّر تلقائيًا. الأفضل شعار أو صورة واضحة.</small></div></div>
         ${canTeam ? `<div class="fld"><span class="lbl">أعضاء القسم</span><table class="tbl mini"><tbody>${OS.meta.members.filter(m => m.active).map(m => { const x = mem.find(y => y.member_id === m.id); return `<tr><td><span class="who">${OS.avatar(m.id, 'xs')}${h(m.name || m.email)}</span></td><td><select class="inp sel sm" data-m="${m.id}"><option value="">ليس عضوًا</option><option value="manager"${x?.role === 'manager' ? ' selected' : ''}>مدير القسم</option><option value="member"${x?.role === 'member' ? ' selected' : ''}>عضو</option><option value="viewer"${x?.role === 'viewer' ? ' selected' : ''}>مشاهد</option></select></td></tr>`; }).join('')}</tbody></table></div>` : ''}`,
       foot: `${!isNew && OS.can('manage_settings') ? `<button class="btn ghost" data-arch>${d.archived_at ? 'استعادة القسم' : 'أرشفة القسم'}</button>` : ''}<span class="sp"></span><button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>حفظ</button>`, onClose: () => res(done)
     });
     OS.$('[data-c]', dl.el).onclick = () => dl.close();
+    // picture or icon
+    let avatar = d.avatar || null, mode = avatar ? 'image' : 'icon';
+    const prev = () => {
+      const icon = OS.$('input[name=ic]:checked', dl.el)?.value || d.icon || 'grid';
+      OS.$('#avprev', dl.el).innerHTML = OS.deptMark({ color: OS.$('#dcol', dl.el).value, icon, avatar: mode === 'image' ? avatar : null }, 'lg');
+      OS.$$('[data-avm]', dl.el).forEach(a => a.classList.toggle('on', a.dataset.avm === mode));
+      OS.$$('[data-avp]', dl.el).forEach(p => p.hidden = p.dataset.avp !== mode);
+      OS.$('#avrm', dl.el).hidden = !avatar; OS.$('#avlbl', dl.el).textContent = avatar ? 'تغيير الصورة' : 'اختيار صورة';
+    };
+    OS.$$('[data-avm]', dl.el).forEach(a => a.onclick = e => { e.preventDefault(); mode = a.dataset.avm; prev(); });
+    OS.$('.icons', dl.el).addEventListener('change', prev); OS.$('#dcol', dl.el).addEventListener('input', prev);
+    OS.$('#avrm', dl.el).onclick = () => { avatar = null; mode = 'icon'; prev(); };
+    OS.$('#avfile', dl.el).onchange = async e => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(f.type)) return OS.toast('اختر صورة PNG أو JPG أو WebP', 'bad');
+      if (f.size > 15 * 1024 * 1024) return OS.toast('الصورة كبيرة جدًا', 'bad');
+      try { avatar = await OS.squareImage(f, 192); mode = 'image'; prev(); } catch (er) { OS.toast('تعذّر قراءة الصورة', 'bad'); }
+    };
+    prev();
     const arch = OS.$('[data-arch]', dl.el);
     if (arch) arch.onclick = async () => {
       if (!d.archived_at && !await OS.confirm('أرشفة القسم «' + d.name + '»؟ تبقى كل بياناته ويمكن استعادته.', { ok: 'أرشفة' })) return;
@@ -29,7 +64,8 @@
     };
     OS.$('[data-ok]', dl.el).onclick = async () => {
       const name = OS.$('#dn', dl.el).value.trim(); if (!name) return OS.$('#dn', dl.el).focus();
-      const row = { name, name_en: OS.$('#de', dl.el).value.trim(), description: OS.$('#dd', dl.el).value.trim(), lead_id: OS.$('#dlead', dl.el).value || null, access: OS.$('#dacc', dl.el).value, color: OS.$('#dcol', dl.el).value, icon: OS.$('input[name=ic]:checked', dl.el)?.value || 'grid' };
+      const row = { name, name_en: OS.$('#de', dl.el).value.trim(), description: OS.$('#dd', dl.el).value.trim(), lead_id: OS.$('#dlead', dl.el).value || null, access: OS.$('#dacc', dl.el).value, color: OS.$('#dcol', dl.el).value, icon: OS.$('input[name=ic]:checked', dl.el)?.value || 'grid', avatar: mode === 'image' ? avatar : null };
+      if (mode === 'image' && !avatar) return OS.toast('اختر صورة أو ارجع إلى الأيقونة', 'bad');
       try {
         let id = d.id;
         if (isNew) { row.sort = OS.meta.departments.length; id = (await q(sb().from('os_departments').insert(row).select().single())).id; }
@@ -138,7 +174,7 @@
   S.departments = (el) => {
     const can = OS.can('manage_settings'), ds = OS.meta.departments.slice().sort(OS.by('sort'));
     el.innerHTML = `${can ? '' : locked('الأقسام')}<section class="card"><div class="ch"><h3>الأقسام <small>${ds.length}</small></h3>${can ? `<button class="btn sm pri" data-a="add">${OS.icon('plus')}قسم جديد</button>` : ''}</div>
-      <ul class="slist">${ds.map((d, i) => `<li class="${d.archived_at ? 'arch' : ''}"><span class="dic" style="--c:${h(d.color)}">${OS.icon(d.icon)}</span><div><b>${h(d.name)}</b><small>${h(d.description || d.name_en)}</small></div>
+      <ul class="slist">${ds.map((d, i) => `<li class="${d.archived_at ? 'arch' : ''}">${OS.deptMark(d)}<div><b>${h(d.name)}</b><small>${h(d.description || d.name_en)}</small></div>
         <span class="tag">${d.access === 'team' ? 'خاص' : 'عام'}</span>${d.archived_at ? '<span class="tag warn">مؤرشف</span>' : ''}${d.lead_id ? OS.avatar(d.lead_id, 'xs') : ''}
         ${can ? `<button class="btn icon sm ghost" data-up="${i}" aria-label="أعلى" ${i ? '' : 'disabled'}>${OS.icon('up')}</button><button class="btn icon sm ghost" data-dn="${i}" aria-label="أسفل" ${i < ds.length - 1 ? '' : 'disabled'}>${OS.icon('down')}</button><button class="btn icon sm ghost" data-e="${d.id}" aria-label="تعديل">${OS.icon('edit')}</button>` : ''}</li>`).join('')}</ul></section>`;
     el.onclick = async e => {

@@ -1064,3 +1064,42 @@ body{font-size:14.5px;letter-spacing:-.003em}
 .dc2 small{text-align:start}
 [dir=ltr] .dc2 small{text-align:left}
 .dlead>.dnone{display:flex}
+
+/* ───── department cards v3: compact, Apple-like ───── */
+.dic.img{padding:0;overflow:hidden;background:var(--tile)}
+.dic.img img{width:100%;height:100%;object-fit:cover;display:block}
+.dcard.dc3{display:flex;flex-direction:column;gap:14px;padding:18px 18px 16px}
+.dc3 .dhd{display:flex;align-items:center;gap:12px}
+.dc3 .dic{width:46px;height:46px;border-radius:13px;margin:0;flex:none}
+.dc3 .dic .i{width:22px;height:22px}
+.dc3 .dnm{display:grid;flex:1;min-width:0;line-height:1.35}
+.dc3 .dnm b{font-size:1rem;font-weight:600;color:var(--ink);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc3 .dnm small{font-size:.76rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ring{position:relative;width:48px;height:48px;flex:none;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+[dir=ltr] .ring svg{transform:rotate(-90deg) scaleY(-1)}
+.ring circle{fill:none;stroke:var(--soft);stroke-width:4}
+.ring circle.v{stroke:var(--muted);stroke-linecap:round;transition:stroke-dashoffset .8s var(--ease)}
+.ring.ok circle.v{stroke:var(--ok)}.ring.warn circle.v{stroke:var(--warn)}.ring.bad circle.v{stroke:var(--bad)}
+.ring b{position:relative;font-size:.74rem;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.ring.mute b{color:var(--muted);font-weight:500}
+.dc3 .dnums{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;font-size:.82rem;color:var(--ink2)}
+.dc3 .dnums span{display:inline-flex;align-items:center;gap:5px}
+.dc3 .dnums .i{width:15px;height:15px}
+.dc3 .dnums .o .i{color:var(--forest)}.dc3 .dnums .d .i{color:var(--ok)}
+.dc3 .dnums .l,.dc3 .dnums .l .i{color:var(--bad)}
+.dc3 .dft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid var(--line);font-size:.76rem;color:var(--muted);min-height:34px}
+.dwho{display:flex;align-items:center;gap:7px;min-width:0}
+.dwho em{font-style:normal;color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dwho>span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.dwho .i{width:12px;height:12px}
+.dc3 .dft .okt{color:var(--ok)}.dc3 .dft .warnt{color:var(--warn)}.dc3 .dft .badt{color:var(--bad)}
+.dc3 .dft>span:last-child:not(.dwho){white-space:nowrap}
+.dc3.sm{gap:10px;padding:14px}.dc3.sm .dic{width:38px;height:38px;border-radius:11px}.dc3.sm .ring{width:40px;height:40px}.dc3.sm .dnums{font-size:.78rem}
+.avpick{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.avpick .subtabs{margin:0}
+.avpick .dic.lg{width:56px;height:56px;border-radius:15px}
+.avimg{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.avimg small{flex-basis:100%}
+.dhead .dic.lg.img{width:56px;height:56px}
+.avimg .btn.ghost.danger{background:transparent;border-color:transparent;color:var(--cherry)}
+.avimg .btn.ghost.danger:hover{background:color-mix(in srgb,var(--cherry) 10%,transparent)}

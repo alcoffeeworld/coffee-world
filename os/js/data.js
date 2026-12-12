@@ -58,6 +58,8 @@
   // departments this person works in (everyone still sees department names, for requests and labels)
   OS.deptVisible = d => !!d && (OS.can('view_all_departments') || d.access === 'all' || OS.meta.deptMembers.some(x => x.department_id === d.id && x.member_id === OS.meta.me?.id) || d.lead_id === OS.meta.me?.id);
   OS.myDepts = () => OS.activeDepts().filter(OS.deptVisible);
+  // a department's mark: its picture when it has one, otherwise its icon
+  OS.deptMark = (d, cls = '') => `<span class="dic${cls ? ' ' + cls : ''}${d?.avatar ? ' img' : ''}" style="--c:${OS.h(d?.color || '#23382c')}">${d?.avatar ? `<img src="${OS.h(d.avatar)}" alt="">` : OS.icon(d?.icon || 'grid')}</span>`;
   OS.activeTypes = () => OS.meta.types.filter(t => !t.archived_at);
   OS.memberName = id => OS.member(id)?.name || OS.member(id)?.email || '';
   OS.initials = m => { const n = (m?.name || m?.email || '?').trim(); const p = n.split(/\s+/); return (p[0][0] + (p[1] ? p[1][0] : '')).toUpperCase(); };

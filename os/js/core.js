@@ -46,6 +46,7 @@
     globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z',
     route: 'M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7',
     check: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9',
+    done: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 12.5l2.5 2.5 4.5-5.5',
     doc: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5',
     team: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-3.5 3-6 7-6s7 2.5 7 6M16 3.1a4 4 0 0 1 0 7.8M18 15c2.4.6 4 2.6 4 6',
     settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
@@ -115,7 +116,7 @@
     image: 'M4 4h16v16H4zM4 16l5-5 4 4 2-2 5 5M15 9h.01'
   };
   OS.icon = (n, cls = '') => `<svg class="i ${cls}${n === 'chev' ? ' dir' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n] || P.doc}"/></svg>`;
-  OS.ICONS = Object.keys(P).filter(k => !['x', 'more', 'chev', 'chevd', 'plus', 'up', 'down', 'drag', 'logout', 'menu', 'side', 'info', 'help', 'trend', 'moon'].includes(k));
+  OS.ICONS = Object.keys(P).filter(k => !['x', 'more', 'chev', 'chevd', 'plus', 'up', 'down', 'drag', 'logout', 'menu', 'side', 'info', 'help', 'trend', 'moon', 'done'].includes(k));
 
   // ───────── errors ─────────
   OS.errText = e => {
@@ -132,13 +133,24 @@
   OS.fail = e => { console.error(e); OS.toast(OS.errText(e), 'bad'); };
 
   // ───────── toast ─────────
+  // kinds: ok (green), bad (red), warn (amber), info (neutral); shown at the top, softly
+  const TICON = { ok: 'done', bad: 'alert', warn: 'alert', info: 'info' };
   OS.toast = (msg, kind = 'ok') => {
+    if (!TICON[kind]) kind = 'ok';
     let box = OS.$('#toasts');
-    if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.append(box); }
+    if (!box) { box = document.createElement('div'); box.id = 'toasts'; document.body.append(box); }
+    while (box.children.length >= 3) box.firstElementChild.remove();
     const t = document.createElement('div');
-    t.className = 'toast ' + kind; t.textContent = msg;
+    t.className = 'toast ' + kind; t.setAttribute('role', kind === 'bad' ? 'alert' : 'status');
+    t.innerHTML = `<span class="ti">${OS.icon(TICON[kind])}</span><p></p><button class="tx" aria-label="إغلاق">${OS.icon('x')}</button>`;
+    OS.$('p', t).textContent = msg;
     box.append(t);
-    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, kind === 'bad' ? 5200 : 2800);
+    let timer;
+    const close = () => { clearTimeout(timer); t.classList.add('out'); setTimeout(() => t.remove(), 320); };
+    const arm = () => { timer = setTimeout(close, kind === 'bad' ? 6000 : 3200); };
+    OS.$('.tx', t).onclick = close;
+    t.onmouseenter = () => clearTimeout(timer); t.onmouseleave = arm;
+    arm();
   };
 
   // ───────── overlays: dialog, sheet, menu ─────────

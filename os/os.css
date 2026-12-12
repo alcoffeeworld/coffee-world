@@ -1037,3 +1037,30 @@ body{font-size:14.5px;letter-spacing:-.003em}
 .abox .btn.lg{justify-content:center}
 .invst{display:grid;gap:2px}.invst small{color:var(--muted);font-size:.74rem}
 .tbl td.nowrap{white-space:nowrap;text-align:end}.tbl td.nowrap .btn{margin-inline-end:4px}
+
+/* ───── department cards: manager, last sign-in, counts, completion ───── */
+.dcard.dc2{gap:4px;padding:20px 20px 16px}
+.dc2 .dtop{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
+.dc2 .dic{margin-bottom:0}
+.dc2>b{font-size:1.05rem;color:var(--ink);letter-spacing:-.01em}
+.dpct{display:grid;justify-items:end;line-height:1.1}.dpct b{font-size:1.25rem;font-weight:700;letter-spacing:-.02em}.dpct small{font-size:.7rem;color:var(--muted)}
+.dpct.ok b{color:var(--ok)}.dpct.warn b{color:var(--warn)}.dpct.bad b{color:var(--bad)}.dpct.mute b{color:var(--muted)}
+.dlead{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 0;border-block:1px solid var(--line)}
+.dlead>span{display:grid;line-height:1.35;min-width:0}
+.dlead em{font-style:normal;font-weight:600;font-size:.88rem;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dlead em i{font-style:normal;color:var(--muted);font-weight:500}
+.dlead small{display:flex;align-items:center;gap:4px;font-size:.74rem;color:var(--muted);direction:inherit;text-align:start}
+.dlead small .i{width:12px;height:12px;flex:none}
+.dnone{display:flex;align-items:center;gap:10px;color:var(--muted)}.dnone>.i{width:30px;height:30px;padding:6px;border-radius:50%;border:1px dashed var(--line2)}
+.dnone em{color:var(--muted)!important;font-weight:500!important}
+.dnums{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:.8rem;color:var(--ink2)}
+.dnums span{display:inline-flex;align-items:center;gap:5px}.dnums b{font-weight:600}
+.dnums .i{width:15px;height:15px;color:var(--muted)}
+.dnums .o .i{color:var(--forest)}.dnums .l{color:var(--bad)}.dnums .l .i{color:var(--bad)}
+.dprog{display:block;height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:12px}
+.dprog i{display:block;height:100%;border-radius:inherit;background:var(--muted);transition:width .6s var(--ease)}
+.dprog.ok i{background:var(--ok)}.dprog.warn i{background:var(--warn)}.dprog.bad i{background:var(--bad)}
+.dfoot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:.74rem;color:var(--muted)}
+.dfoot .okt{color:var(--ok)}.dfoot .warnt{color:var(--warn)}.dfoot .badt{color:var(--bad)}
+.dc2 small{text-align:start}
+[dir=ltr] .dc2 small{text-align:left}
+.dlead>.dnone{display:flex}

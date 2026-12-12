@@ -160,7 +160,7 @@
         <section class="card"><div class="ch"><h3>مراحل التوريد</h3><a class="link sm" href="#/sourcing">التوريد</a></div>
           ${src.length ? `<ul class="bars">${stages.map(s => { const n = src.filter(r => r.status_id === s.id).length; return `<li><span>${h(s.name)}</span><i style="--w:${src.length ? n / src.length * 100 : 0}%;--c:${h(s.color)}"></i><b class="num">${n}</b></li>`; }).join('')}</ul>` : '<div class="empty sm"><p>لا توجد طلبات توريد مفتوحة.</p></div>'}</section>
       </div>
-      <section class="card"><div class="ch"><h3>الأقسام</h3><a class="link sm" href="#/departments">كل الأقسام</a></div><div class="dgrid">${OS.myDepts().map(d => deptCard(d)).join('') || '<div class="empty sm"><p>لم تُضف إلى أي قسم بعد.</p></div>'}</div></section>
+      <section class="card"><div class="ch"><h3>الأقسام</h3><a class="link sm" href="#/departments">كل الأقسام</a></div><div class="dgrid">${OS.myDepts().map(d => deptCard(d, true)).join('') || '<div class="empty sm"><p>لم تُضف إلى أي قسم بعد.</p></div>'}</div></section>
       <section class="card"><div class="ch"><h3>آخر النشاط</h3></div>${acts.length ? `<ol class="tl">${acts.map(actRow).join('')}</ol>` : '<div class="empty sm"><p>لا يوجد نشاط بعد.</p></div>'}</section>`;
     bindCommon(page);
     page.addEventListener('click', e => {
@@ -170,11 +170,33 @@
     const tx = OS.$('#tipx', page); if (tx) tx.onclick = () => { OS.local.set('tip-k', true); OS.$('#tip', page).remove(); };
     const tg = OS.$('#tipgo', page); if (tg) tg.onclick = () => OS.palette();
   };
-  function deptCard(d) {
-    const ids = [...OS.store.recs.values()].filter(r => !r.archived_at && r._depts.includes(d.id));
-    const tasks = ids.filter(r => r.type_key === 'task' && !OS.isClosed(r)).length;
-    return `<a class="dcard" href="#/d/${d.id}" style="--c:${h(d.color)}"><span class="dic">${OS.icon(d.icon)}</span><b>${h(d.name)}</b><small>${h(d.name_en)}</small>
-      <span class="dmeta"><span>${ids.filter(r => r.type_key !== 'task').length} سجل</span><span>${tasks} مهمة مفتوحة</span>${d.lead_id ? OS.avatar(d.lead_id, 'xs') : ''}</span></a>`;
+  // department card: manager + last sign-in, counts with icons, completion bar and on-time rate
+  const WORKT = ['task', 'request', 'sourcing'];
+  const deptStats = d => {
+    const all = [...OS.store.recs.values()].filter(r => !r.archived_at && r._depts.includes(d.id));
+    const work = all.filter(r => WORKT.includes(r.type_key) && !['draft', 'cancelled'].includes(OS.baseOf(r)));
+    const done = work.filter(r => OS.baseOf(r) === 'completed'), open = work.filter(r => OS.baseOf(r) !== 'completed');
+    const since = Date.now() - 30 * 864e5;
+    const recent = done.filter(r => r.completed_at && new Date(r.completed_at) >= since && r.due_at);
+    const onTime = recent.filter(r => OS.fmt.dayKey(r.completed_at) <= String(r.due_at).slice(0, 10));
+    return { records: all.filter(r => !WORKT.includes(r.type_key)).length, open: open.length, late: open.filter(OS.isOverdue).length,
+      pct: work.length ? Math.round(done.length / work.length * 100) : null, done: done.length, total: work.length,
+      ontime: recent.length ? Math.round(onTime.length / recent.length * 100) : null };
+  };
+  const tone = v => v == null ? 'mute' : v >= 75 ? 'ok' : v >= 50 ? 'warn' : 'bad';
+  const managersOf = d => { const ids = [d.lead_id, ...OS.meta.deptMembers.filter(x => x.department_id === d.id && x.role === 'manager').map(x => x.member_id)].filter(Boolean); return [...new Set(ids)].map(OS.member).filter(Boolean); };
+  const seenText = m => m.last_seen_at ? `آخر دخول ${OS.fmt.rel(m.last_seen_at)} · ${OS.fmt.datetime(m.last_seen_at)}` : m.user_id ? 'لم يُسجَّل دخول بعد' : 'لم يفعّل حسابه بعد';
+  function deptCard(d, compact) {
+    const st = deptStats(d), mg = managersOf(d), lead = mg[0];
+    const showSeen = OS.can('manage_team') || OS.can('view_all_departments');
+    return `<a class="dcard dc2" href="#/d/${d.id}" style="--c:${h(d.color)}">
+      <span class="dtop"><span class="dic">${OS.icon(d.icon)}</span>${st.pct != null ? `<span class="dpct ${tone(st.pct)}" title="نسبة الإنجاز"><b class="num">${st.pct}%</b><small>إنجاز</small></span>` : ''}</span>
+      <b>${h(d.name)}</b>${d.name_en ? `<small>${h(d.name_en)}</small>` : ''}
+      ${compact ? '' : `<span class="dlead">${lead ? `${OS.avatar(lead.id, 'sm')}<span><em>${h(lead.name || lead.email)}${mg.length > 1 ? ` <i>+${mg.length - 1}</i>` : ''}</em>${showSeen ? `<small class="${lead.last_seen_at ? '' : 'nil'}">${OS.icon('clock', 'sm')}${h(seenText(lead))}</small>` : '<small>مسؤول القسم</small>'}</span>` : `<span class="dnone">${OS.icon('user')}<span><em>بلا مسؤول</em><small>عيّن مدير القسم من الفريق</small></span></span>`}</span>`}
+      <span class="dnums"><span title="السجلات">${OS.icon('box', 'sm')}<b class="num">${st.records}</b> سجل</span><span class="o" title="الأعمال المفتوحة">${OS.icon('check', 'sm')}<b class="num">${st.open}</b> مفتوحة</span>${st.late ? `<span class="l" title="متأخرة">${OS.icon('clock', 'sm')}<b class="num">${st.late}</b> متأخرة</span>` : ''}</span>
+      <span class="dprog ${tone(st.pct)}"><i style="width:${st.pct || 0}%"></i></span>
+      <span class="dfoot">${st.total ? `<span>${st.done} من ${st.total} عملًا مكتملًا</span>` : '<span>لا أعمال بعد</span>'}${st.ontime != null ? `<span class="${tone(st.ontime)}t">${st.ontime}% في الموعد · 30 يومًا</span>` : ''}</span>
+    </a>`;
   }
   function bindCommon(el) {
     el.addEventListener('click', async e => {
@@ -220,8 +242,8 @@
     const arch = OS.meta.departments.filter(d => d.archived_at);
     const all = OS.can('view_all_departments');
     page.innerHTML = `${ph('الأقسام', all ? 'كل قسم مساحة عمل مستقلة. السجل الواحد قد يتبع أكثر من قسم.' : 'الأقسام التي تعمل فيها.', OS.can('manage_settings') ? `<button class="btn pri" data-a="add">${OS.icon('plus')}قسم جديد</button><a class="btn ghost" href="#/settings/departments">${OS.icon('settings')}إدارة الأقسام</a>` : '')}
-      <div class="dgrid big">${OS.myDepts().map(deptCard).join('') || `<div class="empty">${OS.icon('grid')}<h3>لم تُضف إلى أي قسم بعد</h3><p>اطلب من مسؤول الفريق إضافتك إلى قسمك.</p></div>`}</div>
-      ${arch.length && OS.can('manage_settings') ? `<details class="more"><summary>أقسام مؤرشفة (${arch.length})</summary><div class="dgrid">${arch.map(deptCard).join('')}</div></details>` : ''}`;
+      <div class="dgrid big">${OS.myDepts().map(d => deptCard(d)).join('') || `<div class="empty">${OS.icon('grid')}<h3>لم تُضف إلى أي قسم بعد</h3><p>اطلب من مسؤول الفريق إضافتك إلى قسمك.</p></div>`}</div>
+      ${arch.length && OS.can('manage_settings') ? `<details class="more"><summary>أقسام مؤرشفة (${arch.length})</summary><div class="dgrid">${arch.map(d => deptCard(d)).join('')}</div></details>` : ''}`;
     const a = OS.$('[data-a=add]', page); if (a) a.onclick = () => OS.deptDialog();
   };
 

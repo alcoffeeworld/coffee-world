@@ -218,7 +218,8 @@
     if (!OS.meta) return;
     const r = OS.route();
     const fn = OS.routes[r.name] || OS.routes.overview;
-    const page = OS.$('#page');
+    const old = OS.$('#page'), page = old.cloneNode(false);
+    old.replaceWith(page); // fresh element: drops listeners left by the previous page
     const grp = OS.routeGroup ? OS.routeGroup(r) : r.name;
     OS.$$('.snav a').forEach(a => a.classList.toggle('on', a.dataset.r === grp));
     OS.$$('.sbseg a').forEach(a => a.classList.toggle('on', a.dataset.seg.split(',').includes(grp)));

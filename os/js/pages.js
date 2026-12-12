@@ -85,6 +85,48 @@
     return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="sa" d="${d} L${W},${H} L0,${H}Z"/><path class="sl" d="${d}"/></svg>`;
   }
 
+  // ───────── onboarding: horizontal step plan with direct actions ─────────
+  function obSteps(total) {
+    const M = OS.meta, fs = M.fields, first = fs.reduce((m, f) => f.created_at < m ? f.created_at : m, fs[0]?.created_at || '');
+    return [
+      { k: 'depts', icon: 'grid', t: 'راجع الأقسام', d: 'عدّل أسماء الأقسام الستة وألوانها، وحدد مسؤول كل قسم.', btn: 'مراجعة الأقسام', perm: 'manage_settings',
+        done: M.departments.some(d => d.lead_id || d.updated_at > d.created_at) || OS.local.get('ob-depts', false) },
+      { k: 'cats', icon: 'folder', t: 'أنشئ شجرة التصنيفات', d: 'ابدأ بتصنيف رئيسي داخل قسم، ثم أضف تحته فروعًا بلا حدود.', btn: 'إنشاء تصنيف', perm: 'manage_categories', done: M.categories.length > 0 },
+      { k: 'fields', icon: 'cols', t: 'عرّف الحقول', d: 'أضف الحقول التي يحتاجها عملكم، مثل القدرة أو بلد المنشأ.', btn: 'إضافة حقل', perm: 'manage_fields', done: fs.some(f => f.created_at > first) },
+      { k: 'team', icon: 'team', t: 'أضف الفريق', d: 'ادعُ الموظفين بالبريد وحدد دور كل واحد وأقسامه.', btn: 'إضافة عضو', perm: 'manage_team', done: M.members.length > 1 },
+      { k: 'first', icon: 'box', t: 'أضف أول سجل', d: 'أضف منتجًا أو شركة، أو استورد بياناتكم من ملف Excel.', btn: 'إضافة منتج', perm: 'create', done: total > 0, alt: 'استيراد' }
+    ];
+  }
+  function onboard(total) {
+    const steps = obSteps(total), n = steps.filter(x => x.done).length;
+    if (n === steps.length || OS.local.get('ob-hide', false) || !steps.some(x => OS.can(x.perm))) return '';
+    const next = steps.findIndex(x => !x.done);
+    return `<section class="obp" id="obp">
+      <div class="obh"><div><h3>ابدأ ببناء نظامك</h3><p>النظام فارغ عمدًا، بلا منتجات أو تصنيفات جاهزة. خمس خطوات تبنيه على مقاس عملكم.</p></div>
+        <div class="obprog"><span><b class="num">${n}</b> من ${steps.length} مكتملة</span><i style="--w:${n / steps.length * 100}%"></i><button class="link sm" data-ob-hide>إخفاء</button></div></div>
+      <ol class="obs">${steps.map((x, i) => { const can = OS.can(x.perm); return `<li class="ob ${x.done ? 'is-done' : ''} ${i === next ? 'next' : ''}">
+        <div class="obt"><span class="obn">${x.done ? OS.icon('check') : i + 1}</span><span class="obi">${OS.icon(x.icon)}</span></div>
+        <b>${x.t}</b><p>${x.d}</p>
+        <div class="oba">${can ? `<button class="btn sm ${i === next ? 'pri' : ''}" data-ob="${x.k}">${x.done ? 'عرض' : x.btn}${OS.icon('chev', 'sm flip')}</button>${x.alt && !x.done ? `<button class="link sm" data-import>${x.alt}</button>` : ''}` : '<span class="muted sm">يحتاج صلاحية</span>'}</div></li>`; }).join('')}</ol></section>`;
+  }
+  async function obAction(k) {
+    if (k === 'depts') { OS.local.set('ob-depts', true); return OS.go('#/departments'); }
+    if (k === 'cats') {
+      const btn = OS.$('[data-ob=cats]');
+      return OS.menu(btn, [{ head: 'في أي قسم؟' }, ...OS.activeDepts().map(d => ({ label: d.name, icon: d.icon, onClick: async () => { const c = await OS.catDialog({ department_id: d.id }); if (c) OS.go('#/categories/' + c.id); } }))]);
+    }
+    if (k === 'fields') {
+      const btn = OS.$('[data-ob=fields]');
+      return OS.menu(btn, [{ head: 'حقل جديد لأي نوع؟' }, ...OS.activeTypes().map(t => ({ label: t.name, icon: t.icon, onClick: async () => { const f = await OS.fieldDialog({ type_key: t.key }); if (f) OS.render(); } }))]);
+    }
+    if (k === 'team') {
+      OS.go('#/team');
+      for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 100)); const b = OS.$('#page [data-a=add]'); if (b) return b.click(); }
+      return;
+    }
+    if (k === 'first') { const r = await OS.quickCreate('product'); if (r) OS.render(); }
+  }
+
   // ───────── overview ─────────
   R.overview = async page => {
     await OS.store.ensure(['product', 'company', 'sourcing', 'quotation', 'task', 'request']);
@@ -102,11 +144,10 @@
         <span class="kf"><span>${foot}</span><span class="kgo">عرض الكل${OS.icon('chev', 'sm flip')}</span></span></a>`;
     page.innerHTML = `<header class="ph hello"><div><h1>${hour < 12 ? 'صباح الخير' : 'مساء الخير'}، ${h((me.name || '').split(' ')[0] || '')}</h1><p>هذه صورة سريعة عن عمل الفريق اليوم.</p></div>
         <div class="datechip">${OS.icon('calendar')}<span>${dateTxt}</span></div></header>
+      ${onboard(total)}
       ${OS.can('create') ? `<section class="qcard"><div class="ch"><h3>الوصول السريع</h3><button class="link sm" data-import>استيراد من Excel</button></div>
         <div class="qrow">${[['product', 'منتج جديد'], ['company', 'شركة أو مورد'], ['sourcing', 'طلب توريد'], ['quotation', 'عرض سعر'], ['task', 'مهمة'], ['request', 'طلب داخلي']].filter(([t]) => OS.type(t)).map(([t, l]) => `<button class="qi" data-new="${t}"><span class="qic">${OS.icon(OS.type(t)?.icon)}</span><span>${l}</span></button>`).join('')}</div></section>` : ''}
       ${!tipOff ? `<div class="tip" id="tip">${OS.icon('info')}<p>اضغط <kbd>${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd> في أي مكان للبحث في كل السجلات أو للانتقال بين الصفحات بسرعة. <button class="link" id="tipgo">جرّبه الآن</button></p><button class="tbtn sm" id="tipx" aria-label="إخفاء">${OS.icon('x')}</button></div>` : ''}
-      ${!total ? `<section class="card onboard"><h3>ابدأ ببناء نظامك</h3><p class="muted">النظام فارغ عمدًا: لا منتجات ولا تصنيفات جاهزة. هذه الخطوات تبني المحرك حسب عملكم.</p>
-        <ol class="steps"><li><a href="#/departments">راجع الأقسام الستة</a> وعدّل أسماءها ومسؤوليها.</li><li><a href="#/categories">أنشئ شجرة التصنيفات</a> لكل قسم.</li><li><a href="#/settings/fields">عرّف الحقول</a> التي تحتاجونها لكل نوع وتصنيف.</li><li><a href="#/team">أضف الفريق</a> وحدد الأدوار والصلاحيات.</li><li>أضف أول منتج أو شركة، أو <button class="link" data-import>استورد ملف Excel</button>.</li></ol></section>` : ''}
       <div class="kpis">
         ${kpi('product', L('product').length, 'المنتجات والخدمات', '#/catalog', 'box', `+${recent(L('product'))} آخر 30 يومًا`)}
         ${kpi('company', L('company').length, 'الشركات والموردون', '#/companies', 'building', `+${recent(L('company'))} آخر 30 يومًا`)}
@@ -122,6 +163,10 @@
       <section class="card"><div class="ch"><h3>الأقسام</h3><a class="link sm" href="#/departments">كل الأقسام</a></div><div class="dgrid">${OS.activeDepts().map(d => deptCard(d)).join('')}</div></section>
       <section class="card"><div class="ch"><h3>آخر النشاط</h3></div>${acts.length ? `<ol class="tl">${acts.map(actRow).join('')}</ol>` : '<div class="empty sm"><p>لا يوجد نشاط بعد.</p></div>'}</section>`;
     bindCommon(page);
+    page.addEventListener('click', e => {
+      const b = e.target.closest('[data-ob]'); if (b) return obAction(b.dataset.ob);
+      if (e.target.closest('[data-ob-hide]')) { OS.local.set('ob-hide', true); OS.$('#obp', page)?.remove(); OS.toast('تم إخفاء خطوات البدء'); }
+    });
     const tx = OS.$('#tipx', page); if (tx) tx.onclick = () => { OS.local.set('tip-k', true); OS.$('#tip', page).remove(); };
     const tg = OS.$('#tipgo', page); if (tg) tg.onclick = () => OS.palette();
   };

@@ -61,7 +61,7 @@
 .counts .over{color:var(--cherry);font-weight:600}
 .cpv{background:#fff;border:1px solid #e3dccb;border-radius:12px;padding:14px;font-size:.92rem;line-height:1.8;white-space:pre-wrap;min-height:220px}
 .pvh{display:flex;align-items:center;gap:8px;margin-bottom:10px;white-space:normal}
-.pvh img{width:28px;height:28px;padding:5px;border-radius:50%;background:var(--forest)}
+.pvh img{width:28px;height:28px;padding:5px;border-radius:50%;background:#fff;border:1px solid #23271f17;box-shadow:0 1px 2px #23271f0f}
 .sum{background:#f6f1e6;border-radius:12px;padding:14px 16px;display:grid;gap:10px}
 .sum h3{font-size:.95rem;color:var(--forest);margin:0}
 .enav{display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid var(--line)}
@@ -186,3 +186,5 @@
 .reflist a small{color:var(--muted);font-size:.76rem;text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .reflist a:hover b{color:var(--forest)}
 @media (max-width:760px){.refadd{grid-template-columns:minmax(0,1fr) auto}.refadd #rf-name{grid-column:1/-1}}
+/* Apple-style refresh: hairline borders + soft shadows on white controls */
+.pl,.ddb,.soclist li,.reflist li,.lbig,.tlogo{border-color:#23271f17;box-shadow:0 1px 2px #23271f08,0 2px 8px #23271f08}

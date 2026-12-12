@@ -618,6 +618,17 @@ legend{font-weight:600;color:var(--forest);margin-bottom:10px;padding:0}
 .pp b{font-size:1rem}
 .hero .copy p{margin-bottom:0}
 
+
+/* Apple-style refresh: white surfaces, hairline border, soft shadow; no tinted blocks behind small items */
+:root{--card:#fffdf9;--hair:#23271f17;--soft-sh:0 1px 2px #23271f08,0 6px 22px #23271f0b;--soft-shh:0 2px 8px #23271f0d,0 18px 40px #23271f14}
+.hdr.on{background:color-mix(in srgb,var(--cream) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.panel,.atlas,.inq,.stat,.idea,.dp,.cuplegend li,.pvis{background:var(--card);border-color:var(--hair);box-shadow:var(--soft-sh)}
+.stat:hover,.idea:hover{box-shadow:var(--soft-shh)}
+.t9,.gg,.flag,.zoom,.zlvl,.zhint{border-color:var(--hair);box-shadow:0 1px 2px #23271f0a,0 2px 8px #23271f08}
+.tiles div,.dfact{background:var(--card);border:1px solid var(--hair);box-shadow:0 1px 2px #23271f08}
+.chips li,.tg span,.tk-tag{background:none;border:1px solid var(--line);color:var(--roast)}
+.fld input,.fld select,.fld textarea,.asearch input{border-color:var(--hair);box-shadow:0 1px 2px #23271f08}
+.mapbox{box-shadow:inset 0 0 0 1px var(--hair)}
 </style>
 
 <header class="hdr" id="hdr"><span class="prog" id="prog"></span>

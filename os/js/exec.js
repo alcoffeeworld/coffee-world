@@ -206,7 +206,7 @@
     const monthly = span > 50 * DAY;
     for (let d = new Date(from); d <= to; d = monthly ? new Date(d.getFullYear(), d.getMonth() + 1, 1) : new Date(+d + 7 * DAY)) {
       const x = monthly ? new Date(d.getFullYear(), d.getMonth(), 1) : d;
-      if (x >= from) ticks.push(`<span style="inset-inline-start:${pct(x)}%">${x.toLocaleDateString('ar', monthly ? { month: 'short' } : { day: 'numeric', month: 'short' })}</span>`);
+      if (x >= from) ticks.push(`<span style="inset-inline-start:${pct(x)}%">${x.toLocaleDateString(OS.locale(), monthly ? { month: 'short' } : { day: 'numeric', month: 'short' })}</span>`);
     }
     const now = new Date(), showNow = now >= from && now <= to;
     const body = rows.map(x => {

@@ -6,7 +6,7 @@
 
   // ───────── meta: the engine's configuration ─────────
   OS.loadMeta = async () => {
-    const [roles, members, departments, deptMembers, types, statuses, categories, fields, views, ws, profiles] = await Promise.all([
+    const [roles, members, departments, deptMembers, types, statuses, categories, fields, views, ws, profiles, hasResults] = await Promise.all([
       q(sb().from('os_roles').select('*').order('sort')),
       q(sb().from('os_members').select('*').order('created_at')),
       q(sb().from('os_departments').select('*').order('sort')),
@@ -17,10 +17,11 @@
       q(sb().from('os_fields').select('*').order('sort')),
       q(sb().from('os_views').select('*').order('sort')),
       q(sb().from('os_workspaces').select('*').limit(1)),
-      q(sb().from('os_member_profiles').select('*')).catch(() => null) // null until migration 007 runs
+      q(sb().from('os_member_profiles').select('*')).catch(() => null), // null until migration 007 runs
+      q(sb().from('os_records').select('completed_at').limit(1)).then(() => true, () => false) // false until migration 010 runs
     ]);
     const prev = OS.meta || {};
-    OS.meta = { me: prev.me, roles, members, departments, deptMembers, types, statuses, categories, fields, views, profiles: profiles || [], ops: !!profiles && statuses.some(x => x.base), exec: !!profiles && types.some(t => t.key === 'sop'), coord: statuses.some(x => 'require_checklist' in x), workspace: ws[0] || { name: 'Coffee OS' } };
+    OS.meta = { me: prev.me, roles, members, departments, deptMembers, types, statuses, categories, fields, views, profiles: profiles || [], ops: !!profiles && statuses.some(x => x.base), exec: !!profiles && types.some(t => t.key === 'sop'), coord: statuses.some(x => 'require_checklist' in x), results: hasResults && statuses.some(x => 'require_checklist' in x), workspace: ws[0] || { name: 'Coffee OS' } };
     if (OS.meta.me) OS.meta.me = members.find(m => m.id === OS.meta.me.id) || OS.meta.me;
     OS.meta.role = roles.find(r => r.key === OS.meta.me?.role) || { perms: {} };
   };

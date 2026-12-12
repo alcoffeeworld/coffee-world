@@ -5,7 +5,7 @@
 
   // ───────── navigation ─────────
   const NAV = [
-    ['مساحة العمل', [['overview', 'نظرة عامة', 'home'], ['my', 'عملي', 'me'], ['departments', 'الأقسام', 'grid'], ['catalog', 'الكتالوج', 'box'], ['companies', 'الشركات', 'building'], ['markets', 'الأسواق والمصادر', 'globe'], ['sourcing', 'التوريد', 'route'], ['operations', 'العمليات', 'swap'], ['tasks', 'المهام', 'check'], ['documents', 'المستندات', 'doc']]],
+    ['مساحة العمل', [['overview', 'نظرة عامة', 'home'], ['my', 'عملي', 'me'], ['flow', 'خط السير', 'stream'], ['departments', 'الأقسام', 'grid'], ['catalog', 'الكتالوج', 'box'], ['companies', 'الشركات', 'building'], ['markets', 'الأسواق والمصادر', 'globe'], ['sourcing', 'التوريد', 'route'], ['operations', 'العمليات', 'swap'], ['tasks', 'المهام', 'check'], ['documents', 'المستندات', 'doc']]],
     ['الإدارة', [['team', 'الفريق', 'team'], ['settings', 'الإعدادات', 'settings']]]
   ];
   OS.routeGroup = r => ({ d: 'departments', categories: 'catalog' })[r.name] || r.name;

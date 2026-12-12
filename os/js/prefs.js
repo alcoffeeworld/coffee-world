@@ -14,7 +14,7 @@
   P.applyTheme = () => {
     const t = P.theme(), dark = t === 'dark' || (t === 'auto' && mq?.matches);
     root.dataset.theme = dark ? 'dark' : 'light';
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#17241c' : '#23382c';
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#141e24' : '#2b3a45';
   };
   P.setTheme = t => { set('os-theme', t); P.applyTheme(); };
   mq?.addEventListener?.('change', () => P.theme() === 'auto' && P.applyTheme());

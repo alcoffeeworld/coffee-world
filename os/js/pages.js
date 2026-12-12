@@ -71,6 +71,23 @@
   const stat = (n, l, href, icon, tone = '') => `<a class="stat ${tone}" href="${href}">${OS.icon(icon)}<b class="num">${n}</b><span>${l}</span></a>`;
   const actRow = a => `<li><span class="tli sm">${OS.icon('clock')}</span><div><header>${a.actor_id ? OS.avatar(a.actor_id, 'xs') + `<b>${h(OS.memberName(a.actor_id))}</b>` : '<b>النظام</b>'}<span>${OS.actText(a)}</span>${a.record_id ? `<a href="#/r/${a.record_id}">${h(a.record_title)}</a>` : ''}<time title="${h(OS.fmt.datetime(a.created_at))}">${OS.fmt.rel(a.created_at)}</time></header></div></li>`;
   OS.actRow = actRow;
+  // activity grouped by person: one row each, an arrow opens their history with a soft animation
+  const actItem = a => `<li><span class="agd"></span><span class="agt">${OS.actText(a)}${a.record_id ? ` <a href="#/r/${a.record_id}">${h(a.record_title)}</a>` : ''}</span><time title="${h(OS.fmt.datetime(a.created_at))}">${OS.fmt.rel(a.created_at)}</time></li>`;
+  function actGroups(acts) {
+    const g = new Map();
+    acts.forEach(a => { const k = a.actor_id || ''; if (!g.has(k)) g.set(k, []); g.get(k).push(a); });
+    return `<ul class="agrp">${[...g].map(([id, list], i) => `<li class="ag">
+      <button class="agh" aria-expanded="false" aria-controls="ag${i}">${id ? OS.avatar(id, 'sm') : `<span class="tli sm">${OS.icon('settings')}</span>`}
+        <span class="agn"><b>${h(id ? OS.memberName(id) : 'النظام')}</b><small>${OS.actText(list[0])}${list[0].record_title ? ' ' + h(list[0].record_title) : ''}</small></span>
+        <span class="agc num">${list.length}</span><time title="${h(OS.fmt.datetime(list[0].created_at))}">${OS.fmt.rel(list[0].created_at)}</time>${OS.icon('chevd', 'sm agi')}</button>
+      <div class="agb" id="ag${i}"><div><ol class="agl">${list.map(actItem).join('')}</ol></div></div></li>`).join('')}</ul>`;
+  }
+  OS.actGroups = actGroups;
+  OS.bindActGroups = el => el && el.addEventListener('click', e => {
+    const b = e.target.closest('.agh'); if (!b) return;
+    const li = b.parentElement, on = !li.classList.contains('open');
+    li.classList.toggle('open', on); b.setAttribute('aria-expanded', on);
+  });
 
   // growth chart: daily series built only from real created_at / completed_at data
   const DAY = 864e5;
@@ -138,7 +155,7 @@
     await OS.store.ensure(['product', 'company', 'sourcing', 'quotation', 'task', 'request']);
     const L = t => OS.store.list(t), open = t => L(t).filter(r => !OS.isClosed(r));
     const me = OS.meta.me, tasks = open('task'), late = tasks.filter(OS.isOverdue), mine = tasks.filter(t => t.owner_id === me.id).sort(OS.by(t => t.due_at || '9999'));
-    const acts = await OS.activity.recent(15).catch(() => []);
+    const acts = await OS.activity.recent(80).catch(() => []);
     const hour = new Date().getHours();
     const stages = OS.statusesOf('sourcing'), src = open('sourcing');
     const dateTxt = new Date().toLocaleDateString(OS.locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -163,8 +180,9 @@
           ${src.length ? `<ul class="bars">${stages.map(s => { const n = src.filter(r => r.status_id === s.id).length; return `<li><span>${h(s.name)}</span><i style="--w:${src.length ? n / src.length * 100 : 0}%;--c:${h(s.color)}"></i><b class="num">${n}</b></li>`; }).join('')}</ul>` : '<div class="empty sm"><p>لا توجد طلبات توريد مفتوحة.</p></div>'}</section>
       </div>
       <section class="card"><div class="ch"><h3>الأقسام</h3><a class="link sm" href="#/departments">كل الأقسام</a></div><div class="dgrid">${OS.myDepts().map(d => deptCard(d, true)).join('') || '<div class="empty sm"><p>لم تُضف إلى أي قسم بعد.</p></div>'}</div></section>
-      <section class="card"><div class="ch"><h3>آخر النشاط</h3></div>${acts.length ? `<ol class="tl">${acts.map(actRow).join('')}</ol>` : '<div class="empty sm"><p>لا يوجد نشاط بعد.</p></div>'}</section>`;
+      <section class="card" id="acts"><div class="ch"><h3>آخر النشاط</h3></div>${acts.length ? actGroups(acts) : '<div class="empty sm"><p>لا يوجد نشاط بعد.</p></div>'}</section>`;
     bindCommon(page);
+    OS.bindActGroups(OS.$('#acts', page));
     if (OS.flowStrip) OS.flowStrip(OS.$('#fstrip', page)); else OS.$('#fstrip', page)?.remove();
     kpis.forEach(o => bindKpi(OS.$(`[data-kpi=${o.t}]`, page), o));
     const tx = OS.$('#tipx', page); if (tx) tx.onclick = () => { OS.local.set('tip-k', true); OS.$('#tip', page).remove(); };
@@ -275,7 +293,8 @@
           const c = t => rs.filter(r => r.type_key === t).length;
           tc.innerHTML = `<div class="stats sm">${stat(c('product'), 'منتج', `#/d/${d.id}/products`, 'box')}${stat(c('company'), 'شركة', `#/d/${d.id}/companies`, 'building')}${stat(rs.filter(r => r.type_key === 'sourcing' && !OS.isClosed(r)).length, 'توريد مفتوح', `#/d/${d.id}/sourcing`, 'route')}${stat(rs.filter(r => r.type_key === 'task' && !OS.isClosed(r)).length, 'مهمة مفتوحة', `#/d/${d.id}/tasks`, 'check')}${stat(OS.meta.categories.filter(x => x.department_id === d.id && !x.archived_at).length, 'تصنيف', `#/d/${d.id}/categories`, 'folder')}</div>
             <div class="grid2"><section class="card"><h3>الفريق</h3>${members.length ? `<ul class="lst">${members.map(m => `<li><div class="lm"><span class="who">${OS.avatar(m.member_id, 'sm')}<b>${h(OS.memberName(m.member_id))}</b></span></div><div class="lr"><span class="tag">${{ manager: 'مدير القسم', member: 'عضو', viewer: 'مشاهد' }[m.role]}</span></div></li>`).join('')}</ul>` : '<p class="muted sm">لم يُضف أعضاء لهذا القسم بعد.</p>'}</section>
-            <section class="card"><h3>آخر النشاط</h3>${acts.length ? `<ol class="tl">${acts.slice(0, 12).map(actRow).join('')}</ol>` : '<p class="muted sm">لا يوجد نشاط بعد.</p>'}</section></div>`;
+            <section class="card dacts"><h3>آخر النشاط</h3>${acts.length ? actGroups(acts.slice(0, 60)) : '<p class="muted sm">لا يوجد نشاط بعد.</p>'}</section></div>`;
+          OS.bindActGroups(OS.$('.dacts', tc));
         }
         else if (k === 'categories') await OS.categoryExplorer(tc, { dept: d.id });
         else if (k === 'products') await OS.collection(tc, { type: 'product', key: 'd:' + d.id + ':product', base: inD, defaults: defs, dept: d.id });

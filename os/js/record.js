@@ -169,7 +169,7 @@
     else if (a.action === 'link' || a.action === 'unlink') s += `: ${h(OS.LINK_KINDS[d.kind] || d.kind)} «${h(d.to || '')}»`;
     else if (a.action === 'file') s += ` «${h(d.file || '')}»`;
     else if (a.action === 'move_category') s += ` «${h(d.category || '')}»`;
-    else if ((a.action === 'update' || a.action === 'update_costs') && d.fields?.length) { const fs = OS.meta.fields.filter(f => f.type_key === (typeKey || a.type_key)); s += ': ' + d.fields.map(k => h(fs.find(f => f.key === k)?.label || k)).join('، '); }
+    else if ((a.action === 'update' || a.action === 'update_costs') && d.fields?.length) { const fs = OS.meta.fields.filter(f => f.type_key === (typeKey || a.type_key)); s += ': ' + d.fields.map(k => h(fs.find(f => f.key === k)?.label || ({ _checklist: 'قائمة التحقق', _landed: 'حساب التكلفة الواصلة', suppliers: 'الموردون', _comms: 'سجل التواصل' })[k] || k.replace(/^_/, ''))).join('، '); }
     else if (a.action === 'create' && d.code) s += ` <span class="code">${h(d.code)}</span>`;
     return s;
   };

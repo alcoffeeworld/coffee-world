@@ -13,23 +13,34 @@
 
   OS.buildShell = () => {
     const ws = OS.meta.workspace, me = OS.meta.me;
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform);
     OS.$('#sb').innerHTML = `
-      <div class="sbtop"><a class="brand" href="#/overview"><span class="logo">${OS.icon('bean')}</span><span class="bt"><b>${h(ws.name || 'Coffee OS')}</b><small>نظام التشغيل الداخلي</small></span></a>
-        <button class="btn icon ghost sbtog" id="sbtog" aria-label="طي القائمة الجانبية">${OS.icon('side')}</button></div>
-      <nav class="snav" aria-label="القائمة الرئيسية">${NAV.map(([g, items]) => `<p class="ngrp">${g}</p>${items.map(([k, l, ic]) => `<a href="#/${k}" data-r="${k}" title="${l}">${OS.icon(ic)}<span>${l}</span>${k === 'tasks' ? '<b class="count" id="nav-late"></b>' : ''}</a>`).join('')}`).join('')}</nav>
-      <div class="sbfoot"><button class="me" id="mebtn">${OS.avatar(me.id, 'sm')}<span><b>${h(me.name || me.email)}</b><small>${h(OS.meta.role?.name || me.role)}</small></span></button></div>`;
+      <div class="sbseg" role="tablist" aria-label="أقسام القائمة">
+        <a href="#/overview" data-seg="overview,my" title="الرئيسية">${OS.icon('home')}</a>
+        <a href="#/departments" data-seg="departments" title="الأقسام">${OS.icon('grid')}</a>
+        <a href="#/settings" data-seg="settings,team" title="الإعدادات">${OS.icon('settings')}</a>
+      </div>
+      <nav class="snav" aria-label="القائمة الرئيسية">${NAV.map(([g, items]) => `<p class="ngrp">${g}</p>${items.map(([k, l, ic]) => `<a href="#/${k}" data-r="${k}" title="${l}"><span class="ni">${OS.icon(ic)}</span><span class="nl">${l}</span>${k === 'tasks' ? '<b class="count" id="nav-late"></b>' : ''}</a>`).join('')}`).join('')}</nav>
+      <div class="sbfoot">
+        <div class="sbcard"><b>لوحة الموقع العام</b><p>إدارة محتوى موقع عالم القهوة من لوحة منفصلة.</p><a class="btn sm" href="../admin/" target="_blank" rel="noopener">فتح اللوحة</a></div>
+      </div>`;
+    OS.$('#top').innerHTML = `
+      <div class="tstart">
+        <button class="tbtn" id="sbtog" aria-label="طي القائمة الجانبية">${OS.icon('side')}</button>
+        <button class="tbtn mnav" id="mnav" aria-label="فتح القائمة">${OS.icon('menu')}</button>
+        <a class="brand" href="#/overview"><span class="logo">${OS.icon('bean')}</span><span class="bt"><b>${h(ws.name || 'Coffee OS')}</b><small>نظام التشغيل الداخلي</small></span></a>
+        ${OS.can('create') ? `<button class="tadd" id="qcreate">${OS.icon('plus')}<span>إضافة</span></button>` : ''}
+      </div>
+      <button class="gsearch" id="gsearch">${OS.icon('search')}<span>ابحث في المنتجات والشركات والمهام…</span><kbd>${mac ? '⌘' : 'Ctrl'} K</kbd></button>
+      <div class="topr">
+        <div class="tgrp">
+          <button class="tbtn" id="bell" aria-label="الإشعارات">${OS.icon('bell')}<b class="badge" id="bellc" hidden></b></button>
+          <button class="tbtn" id="wsbtn" aria-label="مساحة العمل">${OS.icon('grid')}</button>
+        </div>
+        <button class="tme" id="acct" aria-label="الحساب">${OS.avatar(me.id, 'sm')}<span class="tmt"><b>${h(me.name || me.email)}</b><small>${h(OS.meta.role?.name || me.role)}</small></span>${OS.icon('chevd', 'sm')}</button>
+      </div>`;
     OS.$('#sbtog').onclick = () => { const c = !document.body.classList.contains('sb-mini'); document.body.classList.toggle('sb-mini', c); OS.local.set('sbmini', c); };
     if (OS.local.get('sbmini', false)) document.body.classList.add('sb-mini');
-    OS.$('#mebtn').onclick = e => accountMenu(e.currentTarget);
-    OS.$('#top').innerHTML = `
-      <button class="btn icon ghost mnav" id="mnav" aria-label="فتح القائمة">${OS.icon('menu')}</button>
-      <button class="gsearch" id="gsearch">${OS.icon('search')}<span>ابحث عن أي شيء…</span><kbd>${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd></button>
-      <div class="topr">
-        ${OS.can('create') ? `<button class="btn pri sm" id="qcreate">${OS.icon('plus')}<span>إضافة</span></button>` : ''}
-        <button class="btn icon ghost" id="bell" aria-label="الإشعارات">${OS.icon('bell')}<b class="badge" id="bellc" hidden></b></button>
-        <button class="btn ghost sm wsbtn" id="wsbtn">${OS.icon('grid')}<span>${h(ws.name || 'Coffee OS')}</span>${OS.icon('chevd', 'sm')}</button>
-        <button class="btn icon ghost acct" id="acct" aria-label="الحساب">${OS.avatar(me.id, 'sm')}</button>
-      </div>`;
     OS.$('#mnav').onclick = () => document.body.classList.toggle('nav-open');
     OS.$('#scrim').onclick = () => document.body.classList.remove('nav-open');
     OS.$('#gsearch').onclick = () => OS.palette();
@@ -37,9 +48,9 @@
     OS.$('#bell').onclick = e => OS.notifPanel(e.currentTarget);
     OS.$('#wsbtn').onclick = e => OS.menu(e.currentTarget, [{ head: 'مساحات العمل' }, { label: ws.name || 'Coffee OS', icon: 'check', on: true }, '-', { label: 'لوحة الموقع العام', icon: 'link', onClick: () => window.open('../admin/', '_blank') }, { label: 'الموقع العام', icon: 'globe', onClick: () => window.open('../', '_blank') }]);
     const qc = OS.$('#qcreate'); if (qc) qc.onclick = e => OS.menu(e.currentTarget, [{ head: 'إضافة سريعة' }, ...OS.activeTypes().map(t => ({ label: t.name, icon: t.icon, onClick: () => OS.quickCreate(t.key) }))]);
-    document.addEventListener('keydown', e => {
+    if (!OS._kbd) { OS._kbd = true; document.addEventListener('keydown', e => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); OS.palette(); }
-    });
+    }); }
   };
   function accountMenu(btn) {
     const me = OS.meta.me;
@@ -61,6 +72,19 @@
   const actRow = a => `<li><span class="tli sm">${OS.icon('clock')}</span><div><header>${a.actor_id ? OS.avatar(a.actor_id, 'xs') + `<b>${h(OS.memberName(a.actor_id))}</b>` : '<b>النظام</b>'}<span>${OS.actText(a)}</span>${a.record_id ? `<a href="#/r/${a.record_id}">${h(a.record_title)}</a>` : ''}<time title="${h(OS.fmt.datetime(a.created_at))}">${OS.fmt.rel(a.created_at)}</time></header></div></li>`;
   OS.actRow = actRow;
 
+  // sparkline of cumulative records over the last 30 days (real created_at data only)
+  const DAY = 864e5;
+  const recent = list => list.filter(r => Date.now() - new Date(r.created_at) < 30 * DAY).length;
+  function spark(list) {
+    const N = 30, now = Date.now(), pts = [];
+    for (let i = N - 1; i >= 0; i--) { const t = now - i * DAY; pts.push(list.filter(r => new Date(r.created_at) <= t).length); }
+    const max = Math.max(...pts), min = Math.min(...pts), W = 240, H = 56, pad = 4;
+    const xy = pts.map((v, i) => [i / (N - 1) * W, max === min ? H - pad - (max ? (H - 2 * pad) / 2 : 0) : H - pad - (v - min) / (max - min) * (H - 2 * pad)]);
+    let d = `M${xy[0][0]},${xy[0][1].toFixed(1)}`;
+    for (let i = 1; i < xy.length; i++) { const [x0, y0] = xy[i - 1], [x1, y1] = xy[i], cx = (x0 + x1) / 2; d += ` C${cx.toFixed(1)},${y0.toFixed(1)} ${cx.toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`; }
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="sa" d="${d} L${W},${H} L0,${H}Z"/><path class="sl" d="${d}"/></svg>`;
+  }
+
   // ───────── overview ─────────
   R.overview = async page => {
     await OS.store.ensure(['product', 'company', 'sourcing', 'quotation', 'task', 'request']);
@@ -70,17 +94,24 @@
     const acts = await OS.activity.recent(15).catch(() => []);
     const hour = new Date().getHours();
     const stages = OS.statusesOf('sourcing'), src = open('sourcing');
-    page.innerHTML = `${ph(`${hour < 12 ? 'صباح الخير' : 'مساء الخير'}، ${h((me.name || '').split(' ')[0] || '')}`, new Date().toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}
-      ${OS.can('create') ? `<div class="quick">${[['product', 'منتج'], ['company', 'شركة'], ['sourcing', 'طلب توريد'], ['task', 'مهمة'], ['request', 'طلب داخلي']].map(([t, l]) => `<button class="qa" data-new="${t}">${OS.icon(OS.type(t)?.icon)}<span>${l}</span></button>`).join('')}<button class="qa" data-import>${OS.icon('upload')}<span>استيراد</span></button></div>` : ''}
+    const dateTxt = new Date().toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const tipOff = OS.local.get('tip-k', false);
+    const kpi = (t, n, label, href, icon, foot, tone = '') => `<a class="kpi ${tone}" href="${href}">
+        <span class="kh"><span class="kl">${label}</span><span class="kic">${OS.icon(icon)}</span></span>
+        <b class="kn num">${n}</b>${spark(L(t))}
+        <span class="kf"><span>${foot}</span><span class="kgo">عرض الكل${OS.icon('chev', 'sm flip')}</span></span></a>`;
+    page.innerHTML = `<header class="ph hello"><div><h1>${hour < 12 ? 'صباح الخير' : 'مساء الخير'}، ${h((me.name || '').split(' ')[0] || '')}</h1><p>هذه صورة سريعة عن عمل الفريق اليوم.</p></div>
+        <div class="datechip">${OS.icon('calendar')}<span>${dateTxt}</span></div></header>
+      ${OS.can('create') ? `<section class="qcard"><div class="ch"><h3>الوصول السريع</h3><button class="link sm" data-import>استيراد من Excel</button></div>
+        <div class="qrow">${[['product', 'منتج جديد'], ['company', 'شركة أو مورد'], ['sourcing', 'طلب توريد'], ['quotation', 'عرض سعر'], ['task', 'مهمة'], ['request', 'طلب داخلي']].filter(([t]) => OS.type(t)).map(([t, l]) => `<button class="qi" data-new="${t}"><span class="qic">${OS.icon(OS.type(t)?.icon)}</span><span>${l}</span></button>`).join('')}</div></section>` : ''}
+      ${!tipOff ? `<div class="tip" id="tip">${OS.icon('info')}<p>اضغط <kbd>${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd> في أي مكان للبحث في كل السجلات أو للانتقال بين الصفحات بسرعة. <button class="link" id="tipgo">جرّبه الآن</button></p><button class="tbtn sm" id="tipx" aria-label="إخفاء">${OS.icon('x')}</button></div>` : ''}
       ${!total ? `<section class="card onboard"><h3>ابدأ ببناء نظامك</h3><p class="muted">النظام فارغ عمدًا: لا منتجات ولا تصنيفات جاهزة. هذه الخطوات تبني المحرك حسب عملكم.</p>
         <ol class="steps"><li><a href="#/departments">راجع الأقسام الستة</a> وعدّل أسماءها ومسؤوليها.</li><li><a href="#/categories">أنشئ شجرة التصنيفات</a> لكل قسم.</li><li><a href="#/settings/fields">عرّف الحقول</a> التي تحتاجونها لكل نوع وتصنيف.</li><li><a href="#/team">أضف الفريق</a> وحدد الأدوار والصلاحيات.</li><li>أضف أول منتج أو شركة، أو <button class="link" data-import>استورد ملف Excel</button>.</li></ol></section>` : ''}
-      <div class="stats">
-        ${stat(L('product').length, 'منتج وخدمة', '#/catalog', 'box')}
-        ${stat(L('company').length, 'شركة ومورد', '#/companies', 'building')}
-        ${stat(src.length, 'طلب توريد مفتوح', '#/sourcing', 'route')}
-        ${stat(open('quotation').length, 'عرض سعر قيد المراجعة', '#/sourcing/quotes', 'receipt')}
-        ${stat(tasks.length, 'مهمة مفتوحة', '#/tasks', 'check')}
-        ${stat(late.length, 'مهمة متأخرة', '#/tasks/late', 'clock', late.length ? 'bad' : '')}
+      <div class="kpis">
+        ${kpi('product', L('product').length, 'المنتجات والخدمات', '#/catalog', 'box', `+${recent(L('product'))} آخر 30 يومًا`)}
+        ${kpi('company', L('company').length, 'الشركات والموردون', '#/companies', 'building', `+${recent(L('company'))} آخر 30 يومًا`)}
+        ${kpi('sourcing', src.length, 'طلبات توريد مفتوحة', '#/sourcing', 'route', `${open('quotation').length} عرض سعر قيد المراجعة`)}
+        ${kpi('task', tasks.length, 'مهام مفتوحة', '#/tasks', 'check', late.length ? `<span class="late">${late.length} متأخرة</span>` : 'لا مهام متأخرة', late.length ? 'bad' : '')}
       </div>
       <div class="grid2">
         <section class="card"><div class="ch"><h3>مهامي القادمة</h3><a class="link sm" href="#/my">كل عملي</a></div>
@@ -91,6 +122,8 @@
       <section class="card"><div class="ch"><h3>الأقسام</h3><a class="link sm" href="#/departments">كل الأقسام</a></div><div class="dgrid">${OS.activeDepts().map(d => deptCard(d)).join('')}</div></section>
       <section class="card"><div class="ch"><h3>آخر النشاط</h3></div>${acts.length ? `<ol class="tl">${acts.map(actRow).join('')}</ol>` : '<div class="empty sm"><p>لا يوجد نشاط بعد.</p></div>'}</section>`;
     bindCommon(page);
+    const tx = OS.$('#tipx', page); if (tx) tx.onclick = () => { OS.local.set('tip-k', true); OS.$('#tip', page).remove(); };
+    const tg = OS.$('#tipgo', page); if (tg) tg.onclick = () => OS.palette();
   };
   function deptCard(d) {
     const ids = [...OS.store.recs.values()].filter(r => !r.archived_at && r._depts.includes(d.id));

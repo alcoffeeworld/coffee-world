@@ -101,12 +101,15 @@
     down: 'M12 5v14M19 12l-7 7-7-7',
     move: 'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20',
     compare: 'M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M12 2v20',
+    info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01',
+    trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+    help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',
     calc: 'M5 3h14v18H5zM8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18h4',
     file: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6',
     image: 'M4 4h16v16H4zM4 16l5-5 4 4 2-2 5 5M15 9h.01'
   };
   OS.icon = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n] || P.doc}"/></svg>`;
-  OS.ICONS = Object.keys(P).filter(k => !['x', 'more', 'chev', 'chevd', 'plus', 'up', 'down', 'drag', 'logout', 'menu', 'side'].includes(k));
+  OS.ICONS = Object.keys(P).filter(k => !['x', 'more', 'chev', 'chevd', 'plus', 'up', 'down', 'drag', 'logout', 'menu', 'side', 'info', 'help', 'trend'].includes(k));
 
   // ───────── errors ─────────
   OS.errText = e => {
@@ -216,10 +219,13 @@
     const r = OS.route();
     const fn = OS.routes[r.name] || OS.routes.overview;
     const page = OS.$('#page');
-    OS.$$('.snav a').forEach(a => a.classList.toggle('on', a.dataset.r === (OS.routeGroup ? OS.routeGroup(r) : r.name)));
+    const grp = OS.routeGroup ? OS.routeGroup(r) : r.name;
+    OS.$$('.snav a').forEach(a => a.classList.toggle('on', a.dataset.r === grp));
+    OS.$$('.sbseg a').forEach(a => a.classList.toggle('on', a.dataset.seg.split(',').includes(grp)));
     document.body.classList.remove('nav-open');
     page.innerHTML = '<div class="loading"><span></span></div>';
-    try { await fn(page, r); } catch (e) { console.error(e); page.innerHTML = `<div class="empty bad">${OS.icon('alert')}<h3>تعذر فتح الصفحة</h3><p>${OS.h(OS.errText(e))}</p></div>`; }
+    page.classList.remove('enter');
+    try { await fn(page, r); void page.offsetWidth; page.classList.add('enter'); } catch (e) { console.error(e); page.innerHTML = `<div class="empty bad">${OS.icon('alert')}<h3>تعذر فتح الصفحة</h3><p>${OS.h(OS.errText(e))}</p></div>`; }
     page.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   };

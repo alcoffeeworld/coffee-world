@@ -192,9 +192,10 @@
       const ss = OS.statusesOf(t, true);
       el.innerHTML = `${can ? '' : locked('الحالات')}<section class="card"><div class="ch">${typeSelect(t)}${can ? `<button class="btn sm pri" data-a="add">${OS.icon('plus')}حالة</button>` : ''}</div>
         <ul class="slist">${ss.map((s, i) => `<li class="${s.archived_at ? 'arch' : ''}"><input type="color" value="${h(s.color)}" data-col="${s.id}" ${can ? '' : 'disabled'} aria-label="اللون"><div><input class="inp ghostin" value="${h(s.name)}" data-nm="${s.id}" ${can ? '' : 'disabled'} aria-label="اسم الحالة"></div>
-          <label class="ck sm"><input type="checkbox" data-cl="${s.id}"${s.is_closed ? ' checked' : ''} ${can ? '' : 'disabled'}><span>حالة إغلاق</span></label>
+          ${OS.meta.ops ? `<select class="inp sm basesel" data-base="${s.id}" ${can ? '' : 'disabled'} aria-label="الحالة الأساسية" title="الحالة الأساسية الموحّدة">${OS.BASES.map(([k, l]) => `<option value="${k}"${s.base === k ? ' selected' : ''}>${l}</option>`).join('')}</select>` : `<label class="ck sm"><input type="checkbox" data-cl="${s.id}"${s.is_closed ? ' checked' : ''} ${can ? '' : 'disabled'}><span>حالة إغلاق</span></label>`}
           <label class="ck sm"><input type="checkbox" data-ap="${s.id}"${s.needs_approval ? ' checked' : ''} ${can ? '' : 'disabled'}><span>تحتاج اعتماد</span></label>
           ${can ? `<button class="btn icon sm ghost" data-up="${i}" aria-label="أعلى" ${i ? '' : 'disabled'}>${OS.icon('up')}</button><button class="btn icon sm ghost" data-dn="${i}" aria-label="أسفل" ${i < ss.length - 1 ? '' : 'disabled'}>${OS.icon('down')}</button><button class="btn icon sm ghost" data-ar="${s.id}" aria-label="${s.archived_at ? 'استعادة' : 'أرشفة'}" title="${s.archived_at ? 'استعادة' : 'أرشفة'}">${OS.icon(s.archived_at ? 'restore' : 'archive')}</button>` : ''}</li>`).join('')}</ul>
+        ${OS.meta.ops ? '<p class="muted sm">كل حالة خاصة بالقسم تُربط بحالة أساسية موحّدة (جاهز، منتظر، متوقف، قيد المراجعة…) حتى تعمل التقارير وصفحة «اليوم» على كل الأقسام بالطريقة نفسها. الحالتان «مكتمل» و«ملغى» تُغلقان السجل.</p>' : ''}
         <p class="muted sm">حالة «تحتاج اعتماد» لا يستطيع اختيارها إلا من يملك صلاحية الاعتماد، ويُفرض ذلك في قاعدة البيانات.</p></section>`;
     };
     const up = async (id, patch) => { try { await q(sb().from('os_statuses').update(patch).eq('id', id)); await reloadMeta(); } catch (e) { OS.fail(e); } };
@@ -204,6 +205,7 @@
       if (x.dataset.col) await up(x.dataset.col, { color: x.value });
       if (x.dataset.nm && x.value.trim()) await up(x.dataset.nm, { name: x.value.trim() });
       if (x.dataset.cl) await up(x.dataset.cl, { is_closed: x.checked });
+      if (x.dataset.base) await up(x.dataset.base, { base: x.value });
       if (x.dataset.ap) await up(x.dataset.ap, { needs_approval: x.checked });
     };
     el.onclick = async e => {
@@ -410,7 +412,7 @@
   OS.notifPanel = async btn => {
     await pollNotifs();
     const unread = notifs.filter(x => !x.read_at);
-    OS.menu(btn, notifs.length ? [{ head: 'الإشعارات' }, ...notifs.slice(0, 12).map(n => ({ label: (n.kind === 'assigned' ? 'تعيين: ' : n.kind === 'comment' ? 'تعليق: ' : '') + (n.title || ''), hint: n.body + ' · ' + OS.fmt.rel(n.created_at), icon: n.read_at ? 'bell' : 'spark', onClick: async () => { if (!n.read_at) OS.notifications.read([n.id]).then(pollNotifs); if (n.record_id) OS.go('#/r/' + n.record_id); } })), ...(unread.length ? ['-', { label: 'تعليم الكل كمقروء', icon: 'check', onClick: () => OS.notifications.read(unread.map(x => x.id)).then(pollNotifs) }] : [])] : [{ head: 'لا توجد إشعارات' }]);
+    OS.menu(btn, notifs.length ? [{ head: 'الإشعارات' }, ...notifs.slice(0, 12).map(n => ({ label: ({ assigned: 'تعيين: ', comment: 'تعليق: ', review: 'مراجعة: ', revision: 'تعديل مطلوب: ', changed: 'تغيير في الخطة: ' }[n.kind] || '') + (n.title || ''), hint: n.body + ' · ' + OS.fmt.rel(n.created_at), icon: n.read_at ? 'bell' : 'spark', onClick: async () => { if (!n.read_at) OS.notifications.read([n.id]).then(pollNotifs); if (n.record_id) OS.go('#/r/' + n.record_id); } })), ...(unread.length ? ['-', { label: 'تعليم الكل كمقروء', icon: 'check', onClick: () => OS.notifications.read(unread.map(x => x.id)).then(pollNotifs) }] : [])] : [{ head: 'لا توجد إشعارات' }]);
   };
 
   // ───────── command palette ─────────

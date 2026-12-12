@@ -160,11 +160,11 @@
   });
 
   // ───────── activity text ─────────
-  const ACT = { create: 'أنشأ السجل', update: 'عدّل البيانات', status: 'غيّر الحالة', owner: 'غيّر المسؤول', move: 'نقل التصنيف', archive: 'أرشف السجل', restore: 'استعاد السجل', link: 'أضاف ربطًا', unlink: 'أزال ربطًا', file: 'أرفق ملفًا', update_costs: 'عدّل بيانات التكلفة', move_category: 'نقل تصنيفًا' };
+  const ACT = { reviewer: 'غيّر المراجع', accountable: 'غيّر صاحب القرار', profile: 'حدّث الملف التشغيلي', create: 'أنشأ السجل', update: 'عدّل البيانات', status: 'غيّر الحالة', owner: 'غيّر المسؤول', move: 'نقل التصنيف', archive: 'أرشف السجل', restore: 'استعاد السجل', link: 'أضاف ربطًا', unlink: 'أزال ربطًا', file: 'أرفق ملفًا', update_costs: 'عدّل بيانات التكلفة', move_category: 'نقل تصنيفًا' };
   OS.actText = (a, typeKey) => {
     const d = a.detail || {}; let s = ACT[a.action] || a.action;
     if (a.action === 'status') s += ` من «${h(d.from || '—')}» إلى «${h(d.to || '—')}»` + (d.approval ? ' <span class="tag ok">اعتماد</span>' : '');
-    else if (a.action === 'owner') s += ` إلى ${h(d.to || 'لا أحد')}`;
+    else if (a.action === 'owner' || a.action === 'reviewer' || a.action === 'accountable') s += ` إلى ${h(d.to || 'لا أحد')}`;
     else if (a.action === 'move') s += ` إلى «${h(d.to || 'بدون تصنيف')}»`;
     else if (a.action === 'link' || a.action === 'unlink') s += `: ${h(OS.LINK_KINDS[d.kind] || d.kind)} «${h(d.to || '')}»`;
     else if (a.action === 'file') s += ` «${h(d.file || '')}»`;
@@ -234,7 +234,7 @@
     OS.$('.rh', page).onclick = async e => {
       const a = e.target.closest('[data-h]')?.dataset.h; if (!a) return; const btn = e.target.closest('[data-h]'); r = OS.store.get(id);
       if (a === 'status') OS.menu(btn, OS.statusesOf(r.type_key).map(s => ({ label: s.name, dot: s.color, on: s.id === r.status_id, hint: s.needs_approval ? 'يحتاج اعتماد' : '', disabled: s.needs_approval && !OS.can('approve'), onClick: async () => { try { await OS.patch(r, { status_id: s.id }); OS.toast('تم تغيير الحالة'); show(tab); } catch (er) { OS.fail(er); } } })), { align: 'end' });
-      if (a === 'owner') OS.menu(btn, [{ label: 'بدون مسؤول', icon: 'x', onClick: () => OS.patch(r, { owner_id: null }).catch(OS.fail) }, ...OS.meta.members.filter(m => m.active).map(m => ({ label: m.name || m.email, icon: 'user', on: m.id === r.owner_id, onClick: () => OS.patch(r, { owner_id: m.id }).then(() => OS.toast('تم تعيين المسؤول')).catch(OS.fail) }))], { align: 'end' });
+      if (a === 'owner') OS.menu(btn, [{ label: 'بدون مسؤول', icon: 'x', onClick: () => OS.patch(r, { owner_id: null }).catch(OS.fail) }, ...OS.meta.members.filter(m => m.active).map(m => ({ label: m.name || m.email, icon: 'user', on: m.id === r.owner_id, hint: OS.meta.ops && OS.ops?.loadHint ? OS.ops.loadHint(m.id) : '', onClick: () => OS.patch(r, { owner_id: m.id }).then(() => OS.toast('تم تعيين المسؤول')).catch(OS.fail) }))], { align: 'end' });
       if (a === 'edit') { if (await OS.editRecord(r)) show(tab); }
       if (a === 'more') OS.menu(btn, [
         { label: 'نسخ رابط السجل', icon: 'copy', onClick: () => { navigator.clipboard?.writeText(location.href.split('#')[0] + '#/r/' + id); OS.toast('تم نسخ الرابط'); } },
@@ -266,6 +266,7 @@
     if (r.type_key === 'source' && /alibaba|1688|made-in-china|globalsources|qcc|qichacha|baidu|wechat/i.test(JSON.stringify(r.data))) extra = `<div class="note">${OS.icon('alert')}<span>هذا مصدر مرجعي فقط. لا يجمع النظام بيانات من المنصات تلقائيًا ولا يرسل رسائل نيابة عن الفريق.</span></div>`;
     el.innerHTML = `<div class="split"><div class="main-col">${extra}<section class="card"><h3>البيانات</h3>${fieldsBlock(r, base, 'لا توجد حقول معرّفة لهذا النوع بعد. أضفها من الإعدادات ← الحقول.')}</section><div class="xtra"></div></div>${sideInfo(r)}</div>`;
     const x = OS.$('.xtra', el);
+    if (OS.meta.ops && OS.ops?.side) await OS.ops.side(OS.$('.rside', el), r, ctx);
     if (r.type_key === 'task') await taskExtras(x, r, ctx);
     if (r.type_key === 'request') await requestFlow(x, r, ctx);
     if (r.type_key === 'quotation') x.innerHTML = `<section class="card"><h3>المقارنة</h3><p class="muted">لمقارنة هذا العرض مع غيره افتح طلب التوريد أو المنتج المرتبط واختر «مقارنة العروض».</p></section>`;

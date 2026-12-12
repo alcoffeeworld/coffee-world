@@ -231,20 +231,24 @@
     const inD = r => r._depts.includes(d.id);
     const members = OS.meta.deptMembers.filter(x => x.department_id === d.id);
     const canManage = OS.can('manage_settings') || members.some(m => m.member_id === OS.meta.me.id && m.role === 'manager') || d.lead_id === OS.meta.me.id;
-    const tabs = [['overview', 'نظرة عامة'], ['categories', 'التصنيفات'], ['products', 'المنتجات'], ['companies', 'الشركات'], ['sourcing', 'التوريد'], ['tasks', 'المهام'], ['operations', 'العمليات'], ['files', 'الملفات'], ['activity', 'النشاط']];
-    let tab = tabs.some(t => t[0] === rt.args[1]) ? rt.args[1] : 'overview';
+    const ops = OS.meta.ops && OS.ops?.dept;
+    if (ops) await OS.store.ensure(['objective', 'workstream', 'responsibility']);
+    const tabs = ops ? OS.ops.dept.tabs : [['overview', 'نظرة عامة'], ['categories', 'التصنيفات'], ['products', 'المنتجات'], ['companies', 'الشركات'], ['sourcing', 'التوريد'], ['tasks', 'المهام'], ['operations', 'العمليات'], ['files', 'الملفات'], ['activity', 'النشاط']];
+    const more = ops ? OS.ops.dept.more : [];
+    let tab = [...tabs, ...more].some(t => t[0] === rt.args[1]) ? rt.args[1] : 'overview';
     page.innerHTML = `<header class="dhead" style="--c:${h(d.color)}"><span class="dic lg">${OS.icon(d.icon)}</span><div><nav class="crumbs"><a href="#/departments">الأقسام</a></nav><h1>${h(d.name)}</h1><p>${h(d.description)}${d.name_en ? ` · <span dir="ltr">${h(d.name_en)}</span>` : ''}</p>
       <div class="rmeta">${d.lead_id ? `<span class="who">${OS.avatar(d.lead_id, 'xs')}المسؤول: ${h(OS.memberName(d.lead_id))}</span>` : ''}<span class="avs">${members.slice(0, 8).map(m => OS.avatar(m.member_id, 'xs')).join('')}</span><span class="tag">${d.access === 'team' ? OS.icon('lock', 'sm') + 'خاص بأعضائه' : 'مرئي للجميع'}</span>${d.archived_at ? '<span class="tag warn">مؤرشف</span>' : ''}</div></div>
       ${canManage ? `<button class="btn ghost" data-a="edit">${OS.icon('edit')}تعديل القسم</button>` : ''}</header>
-      ${tabsHtml(tabs, tab)}<div class="tabc"></div>`;
+      ${tabsHtml(more.length ? [...tabs, ['more', 'المزيد']] : tabs, tab)}<div class="tabc"></div>`;
     const tc = OS.$('.tabc', page);
     const show = async k => {
       tab = k; history.replaceState(null, '', '#/d/' + d.id + (k === 'overview' ? '' : '/' + k));
-      OS.$$('[data-tab]', page).forEach(b => { b.classList.toggle('on', b.dataset.tab === k); b.setAttribute('aria-selected', b.dataset.tab === k); });
+      OS.$$('[data-tab]', page).forEach(b => { const on = b.dataset.tab === k || (b.dataset.tab === 'more' && more.some(m => m[0] === k)); b.classList.toggle('on', on); b.setAttribute('aria-selected', on); if (b.dataset.tab === 'more') b.innerHTML = h(more.find(m => m[0] === k)?.[1] || 'المزيد') + OS.icon('chevd', 'sm'); });
       tc.innerHTML = '<div class="loading"><span></span></div>';
       const defs = { depts: [d.id] };
       try {
-        if (k === 'overview') {
+        if (ops && OS.ops.dept.render[k]) await OS.ops.dept.render[k](tc, d, { canManage, members, inD, show });
+        else if (k === 'overview') {
           const rs = [...OS.store.recs.values()].filter(r => !r.archived_at && inD(r));
           const acts = await OS.activity.forDept(d.id).catch(() => []);
           const c = t => rs.filter(r => r.type_key === t).length;
@@ -269,7 +273,7 @@
         OS.F.hydrate(tc);
       } catch (e) { console.error(e); tc.innerHTML = `<div class="empty bad"><p>${h(OS.errText(e))}</p></div>`; }
     };
-    OS.$('.tabs', page).onclick = e => { const b = e.target.closest('[data-tab]'); if (b) show(b.dataset.tab); };
+    OS.$('.tabs', page).onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (b.dataset.tab === 'more') OS.menu(b, more.map(([k, l]) => ({ label: l, on: k === tab, onClick: () => show(k) }))); else show(b.dataset.tab); };
     const ed = OS.$('[data-a=edit]', page); if (ed) ed.onclick = () => OS.deptDialog(d);
     show(tab);
   };

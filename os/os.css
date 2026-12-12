@@ -759,3 +759,55 @@ td .fname{display:flex;align-items:center;gap:7px}
   .lst .lr .av,.lst .lr .muted{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ───────── operational layer (ops.js) ───────── */
+.av.lg{width:64px;height:64px;font-size:1.2rem;border-width:3px}
+.obar{display:block;height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0 4px}
+.obar i{display:block;height:100%;border-radius:inherit;background:var(--forest);transition:width .5s var(--ease)}
+.obar.ok i{background:var(--ok)}.obar.warn i{background:var(--warn)}.obar.bad i{background:var(--bad)}
+.load{min-width:180px;display:grid}
+.loadt{display:flex;align-items:baseline;gap:5px}.loadt b{font-size:1.15rem;color:var(--roast)}.loadt span{color:var(--muted);font-size:.82rem}
+.load small{font-size:.76rem}
+.load.bad .loadt b{color:var(--bad)}
+.lst.loads .lr{flex:0 0 46%}
+.olist{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.olist li{padding:10px 12px;border-radius:12px;cursor:pointer;transition:background .15s}.olist li:hover{background:var(--hover)}
+.olist .ot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.olist small{font-size:.78rem}
+.charter{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.chs{padding:14px 16px;border-radius:14px;background:var(--soft)}
+.chs h4{font-size:.86rem;color:var(--forest);margin-bottom:6px}
+.chs p{line-height:1.75;font-size:.9rem}
+.tabhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.ocards,.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.ocard,.pcard{display:flex;flex-direction:column;gap:6px;padding:18px 20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r2);box-shadow:var(--sh);cursor:pointer;transition:box-shadow .2s,transform .2s var(--ease)}
+.ocard:hover,.pcard:hover{box-shadow:var(--shh);transform:translateY(-1px)}
+.ocard header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ocard h3,.pcard h3{font-size:1rem;color:var(--roast);margin:2px 0}
+.ocard p{line-height:1.6}.ocard p .i{margin-inline-end:4px;color:var(--forest)}
+.ocard footer,.pcard footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.pcard header{display:flex;align-items:center;gap:12px}.pcard header .av{width:44px;height:44px;font-size:.9rem}
+.pcard>p{line-height:1.65;min-height:2.8em}
+details.more{margin-top:16px}details.more>summary{cursor:pointer;color:var(--muted);font-size:.88rem;margin-bottom:12px}
+.phd{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.phd h1{font-size:1.6rem;color:var(--roast);letter-spacing:-.02em}
+.phd .rmeta{margin-top:8px}
+.raci{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.raci h3{font-size:.95rem!important;margin:14px 0 8px!important}.raci h3:first-child{margin-top:0!important}
+.metabtn.sm{min-height:28px;padding:2px 8px;font-size:.84rem}
+.ppl{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.pchip{display:inline-flex;align-items:center;gap:5px;padding:2px 4px 2px 8px;border-radius:99px;background:var(--soft);font-size:.8rem}
+.pchip button{display:inline-grid;place-items:center;border:0;background:none;color:var(--muted);padding:2px;border-radius:50%;cursor:pointer}.pchip button:hover{color:var(--bad);background:var(--hover)}
+.plinks{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px}
+.plinks li{display:flex;align-items:center;gap:6px;font-size:.88rem}.plinks li .i{color:var(--forest)}.plinks li .btn{margin-inline-start:auto}
+.raci .acts{display:flex;flex-wrap:wrap;gap:6px}
+.tsec.bad h3{color:var(--bad)}.tsec.warn h3{color:#87601f}
+.tsec .ch h3{margin-bottom:0}.tsec .ch{margin-bottom:10px}
+.basesel{width:auto;min-height:32px;padding:4px 8px;font-size:.82rem}
+.tabs [data-tab=more] .i{margin-inline-start:4px}
+@media (max-width:760px){
+  .lst.loads .lr{flex-basis:52%}
+  .phd{gap:12px}.phd .av.lg{width:52px;height:52px}
+  .tabhead{flex-direction:column;align-items:stretch}
+  .lst.loads .lr .muted{display:inline}
+}

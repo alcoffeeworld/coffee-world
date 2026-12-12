@@ -6,7 +6,7 @@
 
   // ───────── meta: the engine's configuration ─────────
   OS.loadMeta = async () => {
-    const [roles, members, departments, deptMembers, types, statuses, categories, fields, views, ws] = await Promise.all([
+    const [roles, members, departments, deptMembers, types, statuses, categories, fields, views, ws, profiles] = await Promise.all([
       q(sb().from('os_roles').select('*').order('sort')),
       q(sb().from('os_members').select('*').order('created_at')),
       q(sb().from('os_departments').select('*').order('sort')),
@@ -16,10 +16,11 @@
       q(sb().from('os_categories').select('*').order('sort')),
       q(sb().from('os_fields').select('*').order('sort')),
       q(sb().from('os_views').select('*').order('sort')),
-      q(sb().from('os_workspaces').select('*').limit(1))
+      q(sb().from('os_workspaces').select('*').limit(1)),
+      q(sb().from('os_member_profiles').select('*')).catch(() => null) // null until migration 007 runs
     ]);
     const prev = OS.meta || {};
-    OS.meta = { me: prev.me, roles, members, departments, deptMembers, types, statuses, categories, fields, views, workspace: ws[0] || { name: 'Coffee OS' } };
+    OS.meta = { me: prev.me, roles, members, departments, deptMembers, types, statuses, categories, fields, views, profiles: profiles || [], ops: !!profiles && statuses.some(x => x.base), workspace: ws[0] || { name: 'Coffee OS' } };
     if (OS.meta.me) OS.meta.me = members.find(m => m.id === OS.meta.me.id) || OS.meta.me;
     OS.meta.role = roles.find(r => r.key === OS.meta.me?.role) || { perms: {} };
   };
@@ -43,6 +44,15 @@
   OS.status = id => OS.meta.statuses.find(s => s.id === id);
   OS.statusesOf = (t, all) => OS.meta.statuses.filter(s => s.type_key === t && (all || !s.archived_at)).sort(OS.by('sort'));
   OS.isClosed = r => !!OS.status(r.status_id)?.is_closed;
+  // unified base status (migration 007); falls back to is_closed before it runs
+  OS.BASES = [['draft', 'مسودة'], ['ready', 'جاهز'], ['in_progress', 'قيد التنفيذ'], ['waiting', 'منتظر'], ['blocked', 'متوقف'], ['in_review', 'قيد المراجعة'], ['revision', 'يحتاج تعديل'], ['completed', 'مكتمل'], ['cancelled', 'ملغى']];
+  OS.baseOf = r => { const s = OS.status(r?.status_id); return s ? (s.base || (s.is_closed ? 'completed' : 'in_progress')) : 'ready'; };
+  OS.statusByBase = (t, b) => OS.statusesOf(t).find(s => (s.base || (s.is_closed ? 'completed' : 'in_progress')) === b);
+  // department managers: lead or manager membership
+  OS.isDeptManager = (deptId, memberId = OS.meta.me?.id) => !!deptId && (OS.dept(deptId)?.lead_id === memberId || OS.meta.deptMembers.some(x => x.department_id === deptId && x.member_id === memberId && x.role === 'manager'));
+  OS.deptMembersOf = deptId => { const ids = new Set(OS.meta.deptMembers.filter(x => x.department_id === deptId).map(x => x.member_id)); const d = OS.dept(deptId); if (d?.lead_id) ids.add(d.lead_id); return OS.meta.members.filter(m => m.active !== false && ids.has(m.id)); };
+  OS.profileOf = (memberId, deptId = null) => OS.meta.profiles.find(p => p.member_id === memberId && (p.department_id || null) === (deptId || null));
+  OS.canEditProfile = deptId => OS.meta.ops && (OS.can('manage_team') || (deptId && OS.isDeptManager(deptId)));
   OS.activeDepts = () => OS.meta.departments.filter(d => !d.archived_at);
   OS.activeTypes = () => OS.meta.types.filter(t => !t.archived_at);
   OS.memberName = id => OS.member(id)?.name || OS.member(id)?.email || '';
@@ -111,7 +121,7 @@
   // create or update a record, its departments and its protected values
   OS.saveRecord = async (rec, { data = {}, secure = null, depts = null } = {}) => {
     const base = {};
-    ['title', 'title_en', 'title_zh', 'status_id', 'owner_id', 'category_id', 'priority', 'start_at', 'due_at', 'image_url', 'tags'].forEach(k => { if (k in rec) base[k] = rec[k] === '' && /_id$|_at$/.test(k) ? null : rec[k]; });
+    ['title', 'title_en', 'title_zh', 'status_id', 'owner_id', 'category_id', 'priority', 'start_at', 'due_at', 'image_url', 'tags', ...(OS.meta.ops ? ['reviewer_id', 'accountable_id', 'estimate_hours'] : [])].forEach(k => { if (k in rec) base[k] = rec[k] === '' && /_id$|_at$|_hours$/.test(k) ? null : rec[k]; });
     let row;
     if (rec.id) {
       const cur = S.get(rec.id);

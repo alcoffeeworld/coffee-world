@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f6f5f1">
+<title>تفعيل الحساب | Coffee OS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2323382c'/%3E%3Cpath d='M12 20c-3.4 0-6-3-6-8s2.6-8 6-8 6 3 6 8-2.6 8-6 8zM12 4c-1.7 2.6 1.7 5.3 0 8s1.7 5.4 0 8' fill='none' stroke='%23f5f2e9' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="os.css?v=9">
+<script>(function(){try{var t=localStorage.getItem('os-theme')||'light';document.documentElement.dataset.theme=(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light';}catch(e){}})();</script>
+</head>
+<body>
+<div class="login">
+  <div class="lbox abox">
+    <span class="logo big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21c-4 0-7-3.5-7-9s3-9 7-9 7 3.5 7 9-3 9-7 9zM12 3c-2 3 2 6 0 9s2 6 0 9"/></svg></span>
+    <ol class="asteps" aria-label="خطوات التفعيل">
+      <li data-s="1"><i>1</i><span>تأكيد الدعوة</span></li>
+      <li data-s="2"><i>2</i><span>كلمة المرور</span></li>
+      <li data-s="3"><i>3</i><span>ابدأ</span></li>
+    </ol>
+
+    <section id="s1">
+      <h1>أهلًا بك في Coffee OS</h1>
+      <p class="muted">نظام العمل الداخلي لفريق عالم القهوة. اضغط متابعة لتأكيد دعوتك، ثم اختر كلمة مرورك.</p>
+      <p id="m1" class="msg bad" role="alert" hidden></p>
+      <button class="btn pri lg" id="b1">متابعة</button>
+    </section>
+
+    <form id="s2" hidden novalidate>
+      <h1 id="h2">اختر كلمة مرورك</h1>
+      <p class="muted">ستدخل بها في كل مرة مع بريدك <b dir="ltr" id="em"></b></p>
+      <input type="email" id="uname" autocomplete="username" hidden>
+      <label class="fld"><span>كلمة المرور</span>
+        <span class="pwf"><input class="inp" id="p1" type="password" dir="ltr" autocomplete="new-password" required minlength="8"><button type="button" class="pwt" data-t="p1" aria-label="إظهار كلمة المرور">إظهار</button></span></label>
+      <label class="fld"><span>تأكيد كلمة المرور</span>
+        <span class="pwf"><input class="inp" id="p2" type="password" dir="ltr" autocomplete="new-password" required><button type="button" class="pwt" data-t="p2" aria-label="إظهار التأكيد">إظهار</button></span></label>
+      <ul class="prules" id="rules">
+        <li data-r="len">8 أحرف على الأقل</li>
+        <li data-r="mix">حروف وأرقام معًا</li>
+        <li data-r="eq">الكلمتان متطابقتان</li>
+      </ul>
+      <p id="m2" class="msg bad" role="alert" hidden></p>
+      <button class="btn pri lg" id="b2">حفظ كلمة المرور</button>
+    </form>
+
+    <section id="s3" hidden>
+      <h1>حسابك جاهز</h1>
+      <p class="muted">تم حفظ كلمة مرورك. في المرات القادمة سجّل الدخول ببريدك وكلمة مرورك.</p>
+      <a class="btn pri lg" href="./#/my" id="b3">ادخل إلى Coffee OS</a>
+    </section>
+
+    <p class="muted sm">للفريق الداخلي فقط.</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="../assets/js/config.js"></script>
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  const cfg = window.SITE_CONFIG || window.CONFIG || {};
+  const url = cfg.supabaseUrl, key = cfg.supabaseAnonKey;
+  const sb = window.supabase && url ? window.supabase.createClient(url, key, { auth: { storageKey: 'coffee-os-auth', detectSessionInUrl: false } }) : null;
+  const qs = new URLSearchParams(location.search);
+  const token = qs.get('t'), kind = qs.get('k') === 'recovery' ? 'recovery' : 'invite';
+  const show = (n) => {
+    ['s1', 's2', 's3'].forEach((id, i) => { $('#' + id).hidden = i + 1 !== n; });
+    document.querySelectorAll('.asteps li').forEach(li => { const s = +li.dataset.s; li.className = s < n ? 'done' : s === n ? 'cur' : ''; });
+  };
+  const err = (el, t) => { el.textContent = t; el.hidden = !t; };
+
+  async function startPassword() {
+    const { data } = await sb.auth.getUser();
+    const email = data?.user?.email || '';
+    $('#em').textContent = email; $('#uname').value = email;
+    if (kind === 'recovery') $('#h2').textContent = 'اختر كلمة مرورك';
+    show(2); setTimeout(() => $('#p1').focus(), 50);
+  }
+
+  show(1);
+  if (!sb) { err($('#m1'), 'تعذّر الاتصال بالخادم. أعد تحميل الصفحة.'); $('#b1').disabled = true; return; }
+  if (!token) { err($('#m1'), 'رابط التفعيل غير مكتمل. افتح الرابط من رسالة الدعوة كما هو.'); $('#b1').disabled = true; }
+
+  $('#b1').onclick = async () => {
+    const b = $('#b1'); b.disabled = true; b.textContent = 'جارٍ التأكيد…'; err($('#m1'), '');
+    const { error } = await sb.auth.verifyOtp({ token_hash: token, type: kind });
+    if (error) {
+      // the token may already have been used in this browser: continue if we already hold a session
+      const { data } = await sb.auth.getSession();
+      if (data?.session) { history.replaceState(null, '', location.pathname); return startPassword(); }
+      err($('#m1'), /expired|invalid|not found|otp/i.test(error.message)
+        ? 'انتهت صلاحية رابط الدعوة أو سبق استخدامه. اطلب من مسؤول الفريق إرسال دعوة جديدة.'
+        : 'تعذّر تأكيد الدعوة: ' + error.message);
+      b.disabled = false; b.textContent = 'متابعة'; return;
+    }
+    history.replaceState(null, '', location.pathname); // remove the one-time token from the address bar
+    startPassword();
+  };
+
+  const rules = () => {
+    const a = $('#p1').value, c = $('#p2').value;
+    const r = { len: a.length >= 8, mix: /[A-Za-z؀-ۿ]/.test(a) && /\d/.test(a), eq: !!a && a === c };
+    Object.entries(r).forEach(([k, ok]) => $('[data-r=' + k + ']').classList.toggle('ok', ok));
+    return r.len && r.mix && r.eq;
+  };
+  $('#p1').oninput = $('#p2').oninput = () => { rules(); err($('#m2'), ''); };
+  document.querySelectorAll('.pwt').forEach(t => t.onclick = () => { const i = $('#' + t.dataset.t), sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; t.textContent = sh ? 'إخفاء' : 'إظهار'; });
+
+  $('#s2').onsubmit = async e => {
+    e.preventDefault(); err($('#m2'), '');
+    if (!rules()) return err($('#m2'), 'تأكد من شروط كلمة المرور أدناه.');
+    const b = $('#b2'); b.disabled = true; b.textContent = 'جارٍ الحفظ…';
+    const { error } = await sb.auth.updateUser({ password: $('#p1').value });
+    if (error) {
+      b.disabled = false; b.textContent = 'حفظ كلمة المرور';
+      return err($('#m2'), /session|jwt|not authenticated/i.test(error.message) ? 'انتهت جلسة التفعيل. افتح رابط الدعوة من جديد.' : /weak|short|characters/i.test(error.message) ? 'كلمة المرور ضعيفة. اختر كلمة أطول.' : /same|different/i.test(error.message) ? 'اختر كلمة مرور مختلفة عن السابقة.' : 'تعذّر الحفظ: ' + error.message);
+    }
+    try { await sb.rpc('os_link_me'); } catch (x) { /* linking also happens on first open of Coffee OS */ }
+    show(3); $('#b3').focus();
+  };
+})();
+</script>
+</body>
+</html>

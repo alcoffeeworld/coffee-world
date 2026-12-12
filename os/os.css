@@ -1016,3 +1016,24 @@ body{font-size:14.5px;letter-spacing:-.003em}
 .top .tme small,.top .tme>.i{color:var(--muted)}
 .top .tme .av{border-color:var(--paper)}
 .totals span{color:var(--muted)}.totals b{color:var(--forest)}
+
+/* ───── activation page (email invitations) ───── */
+.abox section,.abox form{display:grid;gap:14px}
+.abox h1{font-size:1.45rem;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.asteps{list-style:none;margin:2px 0 6px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;counter-reset:a}
+.asteps li{display:grid;justify-items:center;gap:6px;font-size:.76rem;color:var(--muted);position:relative;text-align:center}
+.asteps li:not(:last-child)::after{content:"";position:absolute;top:14px;inset-inline-start:calc(50% + 20px);inset-inline-end:calc(-50% + 20px);height:1px;background:var(--line2)}
+.asteps i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line2);background:var(--paper);font-weight:700;font-size:.8rem;color:var(--muted);transition:border-color .3s,color .3s}
+.asteps li.cur{color:var(--ink);font-weight:600}.asteps li.cur i{border-color:var(--forest);color:var(--forest);box-shadow:var(--tilesh)}
+.asteps li.done i{border-color:var(--ok);color:var(--ok)}.asteps li.done::after{background:var(--ok)}
+.pwf{position:relative;display:block}.pwf .inp{width:100%;padding-right:72px;padding-left:12px}
+.pwt{position:absolute;inset-block:0;right:6px;margin:auto;height:30px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:.8rem}
+.pwt:hover{background:var(--hover);color:var(--ink)}
+.pwf .inp[dir=ltr]{text-align:left}
+.prules{list-style:none;margin:-2px 0 0;padding:0;display:grid;gap:4px;font-size:.82rem;color:var(--muted)}
+.prules li{display:flex;align-items:center;gap:8px}
+.prules li::before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line2);flex:none;transition:all .2s}
+.prules li.ok{color:var(--ok)}.prules li.ok::before{border-color:var(--ok);background:var(--ok);box-shadow:inset 0 0 0 2.5px var(--paper)}
+.abox .btn.lg{justify-content:center}
+.invst{display:grid;gap:2px}.invst small{color:var(--muted);font-size:.74rem}
+.tbl td.nowrap{white-space:nowrap;text-align:end}.tbl td.nowrap .btn{margin-inline-end:4px}

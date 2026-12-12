@@ -239,3 +239,10 @@ window.OS_EN = {
   'لم يُسلَّم مخرج بعد. المخرج سجل حقيقي في النظام (منتج، شركة، عرض سعر…) يُربط بالمهمة.': "No deliverable yet. A deliverable is a real record in the system (product, company, quote…) linked to the task.",
   'المسؤوليات المتكررة': "Recurring responsibilities"
 };
+Object.assign(window.OS_EN, {
+  'أضف العضو ببريده وأرسل له دعوة. تصله رسالة مرتبة فيها زر التفعيل وخطوات واضحة، فيختار كلمة مروره بنفسه ويُربط حسابه تلقائيًا بدوره وأقسامه.': 'Add the member by email and send an invitation. They get a clear email with an activation button and steps, choose their own password, and are linked to their role and departments automatically.',
+  'بانتظار التفعيل': 'Awaiting activation', 'لم تُرسل دعوة بعد': 'No invitation sent yet', 'إرسال دعوة': 'Send invitation', 'إعادة الإرسال': 'Resend',
+  'أرسل له دعوة بالبريد الآن ليفعّل حسابه ويختار كلمة مروره': 'Email an invitation now so they can activate their account and choose a password',
+  'جارٍ الإرسال…': 'Sending…', 'خدمة الدعوات غير منشورة بعد في Supabase (os-invite).': 'The invitation service (os-invite) is not deployed in Supabase yet.',
+  'هذا العضو فعّل حسابه بالفعل.': 'This member has already activated their account.', 'الحساب موقوف. فعّله أولًا ثم أرسل الدعوة.': 'The account is suspended. Reactivate it first, then send the invitation.'
+});

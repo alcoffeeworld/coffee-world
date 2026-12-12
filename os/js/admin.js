@@ -282,13 +282,13 @@
     const draw = () => {
       const ms = OS.meta.members;
       page.innerHTML = OS.ph('الفريق', 'الأعضاء وأدوارهم وأقسامهم.', can ? `<button class="btn pri" data-a="add">${OS.icon('plus')}إضافة عضو</button>` : '') +
-        `${can ? `<div class="infobox">${OS.icon('note')}<span>أضف العضو هنا ببريده، ثم أنشئ له حساب دخول بنفس البريد من Supabase ← Authentication ← Users. عند أول تسجيل دخول يُربط حسابه تلقائيًا بهذا السجل وبصلاحياته.</span></div>` : ''}
+        `${can ? `<div class="infobox">${OS.icon('note')}<span>أضف العضو ببريده وأرسل له دعوة. تصله رسالة مرتبة فيها زر التفعيل وخطوات واضحة، فيختار كلمة مروره بنفسه ويُربط حسابه تلقائيًا بدوره وأقسامه.</span></div>` : ''}
         <section class="card"><div class="tblw"><table class="tbl"><thead><tr><th>العضو</th><th>الدور</th><th>الأقسام</th><th>الحالة</th>${can ? '<th></th>' : ''}</tr></thead><tbody>
         ${ms.map(m => { const ds = OS.meta.deptMembers.filter(x => x.member_id === m.id); return `<tr class="${m.active ? '' : 'arch'}"><td><span class="who">${OS.avatar(m.id, 'sm')}<span><b>${h(m.name || '—')}</b><small dir="ltr">${h(m.email)}</small>${m.title ? `<small>${h(m.title)}</small>` : ''}</span></span></td>
           <td>${h(OS.meta.roles.find(r => r.key === m.role)?.name || m.role)}</td>
           <td>${ds.map(x => { const d = OS.dept(x.department_id); return d ? `<span class="chip" style="--c:${h(d.color)}">${h(d.name)}${x.role === 'manager' ? ' ★' : ''}</span>` : ''; }).join(' ') || '<span class="nil">—</span>'}</td>
-          <td>${!m.active ? '<span class="tag warn">موقوف</span>' : m.user_id ? '<span class="tag ok">مفعّل</span>' : '<span class="tag">بانتظار أول دخول</span>'}</td>
-          ${can ? `<td><button class="btn icon sm ghost" data-e="${m.id}" aria-label="تعديل">${OS.icon('edit')}</button></td>` : ''}</tr>`; }).join('')}</tbody></table></div></section>`;
+          <td>${!m.active ? '<span class="tag warn">موقوف</span>' : m.user_id ? '<span class="tag ok">مفعّل</span>' : `<span class="invst"><span><span class="tag">بانتظار التفعيل</span></span><small>${m.invited_at ? 'أُرسلت الدعوة ' + OS.fmt.rel(m.invited_at) : 'لم تُرسل دعوة بعد'}</small></span>`}</td>
+          ${can ? `<td class="nowrap">${m.active && !m.user_id ? `<button class="btn sm ghost" data-inv="${m.id}">${OS.icon('mail')}${m.invited_at ? 'إعادة الإرسال' : 'إرسال دعوة'}</button>` : ''}<button class="btn icon sm ghost" data-e="${m.id}" aria-label="تعديل">${OS.icon('edit')}</button></td>` : ''}</tr>`; }).join('')}</tbody></table></div></section>`;
     };
     const dlg = m => {
       const isNew = !m; m = m || { role: 'member', active: true };
@@ -297,7 +297,8 @@
       const d = OS.dialog({ title: isNew ? 'إضافة عضو' : 'تعديل العضو', wide: true, body: `<div class="row2"><label class="fld"><span>الاسم</span><input class="inp" id="mn" value="${h(m.name || '')}"></label><label class="fld"><span>البريد الإلكتروني</span><input class="inp" id="me" dir="ltr" type="email" value="${h(m.email || '')}" ${isNew ? '' : 'disabled'}></label></div>
         <div class="row2"><label class="fld"><span>المسمى الوظيفي</span><input class="inp" id="mt" value="${h(m.title || '')}"></label><label class="fld"><span>الدور</span><select class="inp sel" id="mr" ${m.id === OS.meta.me.id ? 'disabled' : ''}>${OS.meta.roles.filter(r => r.key !== 'owner' || myRole === 'owner').map(r => `<option value="${r.key}"${r.key === m.role ? ' selected' : ''}>${h(r.name)}</option>`).join('')}</select></label></div>
         <div class="fld"><span class="lbl">الأقسام</span><table class="tbl mini"><tbody>${OS.activeDepts().map(dp => { const x = ds.find(y => y.department_id === dp.id); return `<tr><td><span class="chip" style="--c:${h(dp.color)}">${h(dp.name)}</span></td><td><select class="inp sel sm" data-d="${dp.id}"><option value="">—</option><option value="manager"${x?.role === 'manager' ? ' selected' : ''}>مدير القسم</option><option value="member"${x?.role === 'member' ? ' selected' : ''}>عضو</option><option value="viewer"${x?.role === 'viewer' ? ' selected' : ''}>مشاهد</option></select></td></tr>`; }).join('')}</tbody></table></div>
-        ${!isNew && m.id !== OS.meta.me.id ? `<label class="ck"><input type="checkbox" id="ma"${m.active ? ' checked' : ''}><span>الحساب نشط</span></label>` : ''}`,
+        ${!isNew && m.id !== OS.meta.me.id ? `<label class="ck"><input type="checkbox" id="ma"${m.active ? ' checked' : ''}><span>الحساب نشط</span></label>` : ''}
+        ${isNew ? `<label class="ck"><input type="checkbox" id="msend" checked><span>أرسل له دعوة بالبريد الآن ليفعّل حسابه ويختار كلمة مروره</span></label>` : ''}`,
         foot: '<button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>حفظ</button>' });
       OS.$('[data-c]', d.el).onclick = () => d.close();
       OS.$('[data-ok]', d.el).onclick = async () => {
@@ -314,11 +315,34 @@
             else if (!was) await q(sb().from('os_department_members').insert({ department_id: s.dataset.d, member_id: id, role: now }));
             else await q(sb().from('os_department_members').update({ role: now }).eq('department_id', s.dataset.d).eq('member_id', id));
           }
+          const sendNow = isNew && OS.$('#msend', d.el)?.checked;
           await reloadMeta(); d.close(); draw(); OS.toast('تم الحفظ');
+          if (sendNow) await invite(id);
         } catch (e) { OS.fail(e); }
       };
     };
-    page.onclick = e => { if (e.target.closest('[data-a=add]')) dlg(); const ed = e.target.closest('[data-e]'); if (ed) dlg(OS.member(ed.dataset.e)); };
+    // email invitation: the os-invite Edge Function makes a one-time link and sends a designed email
+    const invite = async id => {
+      const m = OS.member(id), b = OS.$(`[data-inv="${id}"]`, page);
+      if (b) { b.disabled = true; b.lastChild.textContent = 'جارٍ الإرسال…'; }
+      try {
+        const { data, error } = await OS.sb.functions.invoke('os-invite', { body: { member_id: id } });
+        if (error) {
+          let body = {}; try { body = await error.context?.json?.(); } catch (_) {}
+          const st = error.context?.status, code = body?.code;
+          throw new Error(st === 404 && !code ? 'خدمة الدعوات غير منشورة بعد في Supabase (os-invite).'
+            : code === 'forbidden' ? 'لا تملك صلاحية إدارة الفريق.'
+            : code === 'active' ? 'هذا العضو فعّل حسابه بالفعل.'
+            : code === 'inactive' ? 'الحساب موقوف. فعّله أولًا ثم أرسل الدعوة.'
+            : code === 'mail' ? 'تعذّر إرسال البريد: ' + (body.error || '')
+            : /Failed to send a request|fetch/i.test(error.message) ? 'خدمة الدعوات غير منشورة بعد في Supabase (os-invite).'
+            : (body?.error || error.message));
+        }
+        OS.toast(data?.type === 'recovery' ? 'أُرسل رابط إكمال التفعيل إلى ' + m.email : 'أُرسلت الدعوة إلى ' + m.email);
+        await reloadMeta(); draw();
+      } catch (e) { OS.toast(e.message || String(e), 'bad'); draw(); }
+    };
+    page.onclick = e => { if (e.target.closest('[data-a=add]')) dlg(); const iv = e.target.closest('[data-inv]'); if (iv) return invite(iv.dataset.inv); const ed = e.target.closest('[data-e]'); if (ed) dlg(OS.member(ed.dataset.e)); };
     draw();
   };
 

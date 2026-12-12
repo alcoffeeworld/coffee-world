@@ -246,3 +246,11 @@ Object.assign(window.OS_EN, {
   'جارٍ الإرسال…': 'Sending…', 'خدمة الدعوات غير منشورة بعد في Supabase (os-invite).': 'The invitation service (os-invite) is not deployed in Supabase yet.',
   'هذا العضو فعّل حسابه بالفعل.': 'This member has already activated their account.', 'الحساب موقوف. فعّله أولًا ثم أرسل الدعوة.': 'The account is suspended. Reactivate it first, then send the invitation.'
 });
+Object.assign(window.OS_EN, {
+  'إعادة تفعيل': 'Reactivate', 'خيارات العضو': 'Member options', 'إعادة إرسال الدعوة': 'Resend invitation', 'إيقاف الحساب': 'Suspend account', 'إعادة تفعيل الحساب': 'Reactivate account', 'حذف من الفريق': 'Remove from team',
+  'إيقاف': 'Suspend', 'حذف نهائيًا': 'Delete permanently', 'أُعيد تفعيل الحساب': 'Account reactivated', 'أُوقف الحساب': 'Account suspended', 'حُذف من الفريق': 'Removed from the team',
+  'تعذّر إرسال الدعوة': 'Could not send the invitation', 'حسنًا': 'OK', 'لم تُرسل الدعوة.': 'The invitation was not sent.',
+  'Supabase رفض الطلب قبل وصوله لخدمة الدعوات. أطفئ «Verify JWT» في إعدادات os-invite.': 'Supabase rejected the request before it reached the invitation service. Turn off “Verify JWT” in the os-invite settings.',
+  'رفض Gmail تسجيل الدخول. تأكد من GMAIL_USER ومن كلمة مرور التطبيقات (16 حرفًا) في أسرار Supabase.': 'Gmail refused the sign-in. Check GMAIL_USER and the 16-letter app password in Supabase secrets.',
+  'لا يوجد مرسل بريد مُعد. أضف GMAIL_USER و GMAIL_APP_PASSWORD في أسرار Edge Functions.': 'No email sender is set up. Add GMAIL_USER and GMAIL_APP_PASSWORD to the Edge Function secrets.'
+});

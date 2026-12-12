@@ -20,7 +20,7 @@
       q(sb().from('os_member_profiles').select('*')).catch(() => null) // null until migration 007 runs
     ]);
     const prev = OS.meta || {};
-    OS.meta = { me: prev.me, roles, members, departments, deptMembers, types, statuses, categories, fields, views, profiles: profiles || [], ops: !!profiles && statuses.some(x => x.base), workspace: ws[0] || { name: 'Coffee OS' } };
+    OS.meta = { me: prev.me, roles, members, departments, deptMembers, types, statuses, categories, fields, views, profiles: profiles || [], ops: !!profiles && statuses.some(x => x.base), exec: !!profiles && types.some(t => t.key === 'sop'), workspace: ws[0] || { name: 'Coffee OS' } };
     if (OS.meta.me) OS.meta.me = members.find(m => m.id === OS.meta.me.id) || OS.meta.me;
     OS.meta.role = roles.find(r => r.key === OS.meta.me?.role) || { perms: {} };
   };

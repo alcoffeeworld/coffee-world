@@ -10,7 +10,7 @@
 
   // objective ← serves; workstream ← in_stream
   Object.assign(OS.LINK_KINDS, { serves: 'يخدم الهدف', in_stream: 'ضمن مجال العمل' });
-  const OP_KINDS = ['serves', 'in_stream', 'depends_on'];
+  const OP_KINDS = OPS.OP_KINDS = ['serves', 'in_stream', 'depends_on'];
   const WORK_TYPES = ['task', 'request', 'sourcing'];
 
   // ───────── shared helpers ─────────
@@ -27,11 +27,12 @@
     el.addEventListener('click', e => {
       const t = e.target.closest('[data-go-tab]'); if (t && el._opsCtx) return el._opsCtx.show(t.dataset.goTab);
       if (e.target.closest('a,button,input,select,label,textarea')) return;
-      const li = e.target.closest('[data-go]'); if (li && el.contains(li)) OS.go(li.dataset.go.startsWith('#') ? li.dataset.go : '#/r/' + li.dataset.go);
+      const li = e.target.closest('[data-go]'); if (li && el.contains(li) && li.hasAttribute('data-card') && OS.exec?.card) return OS.exec.card(li.dataset.go);
+      if (li && el.contains(li)) OS.go(li.dataset.go.startsWith('#') ? li.dataset.go : '#/r/' + li.dataset.go);
     });
   };
   const bar = (v, max, tone = '') => { const p = max > 0 ? Math.min(100, Math.round(v / max * 100)) : 0; return `<span class="obar ${tone}" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></span>`; };
-  const row = (r, ex = '', right = '') => `<li data-go="${r.id}"><div class="lm"><b>${h(r.title)}</b><span class="sub"><span class="code">${h(r.code)}</span>${ex}</span></div><div class="lr">${right}${OS.pill(r.status_id)}</div></li>`;
+  const row = (r, ex = '', right = '') => `<li data-go="${r.id}"${r.type_key === 'task' && OS.meta.exec ? ' data-card' : ''}><div class="lm"><b>${h(r.title)}</b><span class="sub"><span class="code">${h(r.code)}</span>${ex}</span></div><div class="lr">${right}${OS.pill(r.status_id)}</div></li>`;
   const due = r => r.due_at ? ` · <span class="${OS.isOverdue(r) ? 'late' : ''}">${OS.fmt.date(r.due_at)}</span>` : '';
 
   let linkCache = null, linkAt = 0;
@@ -75,7 +76,7 @@
   const reason = (r, ls) => {
     const d = openDeps(ls, r);
     const st = OS.status(r.status_id)?.name || '';
-    return (d.length ? 'ينتظر: ' + d.map(x => `<a href="#/r/${x.id}">${h(x.title)}</a>`).join('، ') : h(st)) + ` · ${since(r.updated_at)}`;
+    return (d.length ? 'ينتظر: ' + d.map(x => `<a href="#/r/${x.id}">${h(x.title)}</a>`).join('، ') : h(r.data?._reason || st)) + ` · ${since(r.updated_at)}`;
   };
 
   // ───────── department workspace ─────────
@@ -309,13 +310,15 @@
   };
 
   // ───────── RACI + plan links on the record page ─────────
-  const RACI_TYPES = ['task', 'request', 'sourcing', 'objective', 'workstream', 'responsibility'];
-  const LINKABLE = { task: ['serves', 'in_stream'], request: ['serves', 'in_stream'], sourcing: ['serves', 'in_stream'], workstream: ['serves'], responsibility: ['in_stream'] };
+  const RACI_TYPES = OPS.RACI_TYPES = ['task', 'request', 'sourcing', 'objective', 'workstream', 'responsibility'];
+  const LINKABLE = OPS.LINKABLE = { task: ['serves', 'in_stream'], request: ['serves', 'in_stream'], sourcing: ['serves', 'in_stream'], workstream: ['serves'], responsibility: ['in_stream'] };
+  // kind → [target type, add-button label, icon]
+  const LK = OPS.LINK_TARGET = { serves: ['objective', 'ربط بهدف', 'target'], in_stream: ['workstream', 'ربط بمجال عمل', 'stream'] };
   OPS.side = async (aside, r, ctx) => {
     if (!aside || !RACI_TYPES.includes(r.type_key)) return;
     const [people, ls] = await Promise.all([q(sb().from('os_record_people').select('*').eq('record_id', r.id)), OS.links.of(r.id)]);
     const kinds = LINKABLE[r.type_key] || [];
-    if (kinds.length) await OS.store.ensure(['objective', 'workstream']);
+    if (kinds.length) await OS.store.ensure([...new Set(kinds.map(k => LK[k][0]))]);
     const who = id => id ? OS.avatar(id, 'xs') + h(OS.memberName(id)) : '<span class="muted">—</span>';
     const ppl = role => people.filter(p => p.role === role);
     const ed = ctx.canEdit;
@@ -328,8 +331,9 @@
         ${WORK_TYPES.includes(r.type_key) ? `<div><dt>ساعات تقديرية</dt><dd>${ed ? `<button class="metabtn sm" data-a="est">${r.estimate_hours != null ? OS.fmt.num(r.estimate_hours, 1) + ' ساعة' : '<span class="muted">أضف تقديرًا</span>'}</button>` : (r.estimate_hours != null ? OS.fmt.num(r.estimate_hours, 1) + ' ساعة' : '—')}</dd></div>` : ''}
         ${[['contributor', 'المساهمون'], ['informed', 'للاطلاع']].map(([k, l]) => `<div><dt>${l}</dt><dd class="ppl">${ppl(k).map(p => `<span class="pchip">${OS.avatar(p.member_id, 'xs')}${h(OS.memberName(p.member_id))}${ed || p.member_id === OS.meta.me.id ? `<button data-rm="${k}:${p.member_id}" aria-label="إزالة">${OS.icon('x', 'sm')}</button>` : ''}</span>`).join('')}${ed ? `<button class="btn icon sm ghost" data-add="${k}" aria-label="إضافة">${OS.icon('plus')}</button>` : ppl(k).length ? '' : '<span class="muted">—</span>'}</dd></div>`).join('')}
       </dl>
-      ${kinds.length ? `<h3>ضمن الخطة</h3><ul class="plinks">${ls.filter(l => l.from_id === r.id && kinds.includes(l.kind)).map(l => { const t = OS.store.get(l.to_id); return t ? `<li>${OS.icon(t.type_key === 'objective' ? 'target' : 'stream', 'sm')}<a href="#/r/${t.id}">${h(t.title)}</a>${ed ? `<button class="btn icon sm ghost" data-unl="${l.id}" aria-label="إلغاء الربط">${OS.icon('x', 'sm')}</button>` : ''}</li>` : ''; }).join('') || '<li class="muted sm">غير مرتبط بهدف أو مجال عمل.</li>'}</ul>
-        ${ed ? `<div class="acts">${kinds.map(k => `<button class="btn sm ghost" data-lk="${k}">${OS.icon('plus')}${k === 'serves' ? 'ربط بهدف' : 'ربط بمجال عمل'}</button>`).join('')}</div>` : ''}` : ''}`;
+      ${kinds.length ? `<h3>ضمن الخطة</h3><ul class="plinks">${ls.filter(l => l.from_id === r.id && kinds.includes(l.kind)).map(l => { const t = OS.store.get(l.to_id); return t ? `<li>${OS.icon(LK[l.kind][2], 'sm')}<a href="#/r/${t.id}">${h(t.title)}</a>${l.version ? `<span class="tag">إ${l.version}</span>` : ''}${ed ? `<button class="btn icon sm ghost" data-unl="${l.id}" aria-label="إلغاء الربط">${OS.icon('x', 'sm')}</button>` : ''}</li>` : ''; }).join('') || '<li class="muted sm">غير مرتبط بالخطة بعد.</li>'}</ul>
+        ${ed ? `<div class="acts">${kinds.map(k => `<button class="btn sm ghost" data-lk="${k}">${OS.icon('plus')}${LK[k][1]}</button>`).join('')}</div>` : ''}` : ''}
+      ${r.type_key === 'task' && OS.exec?.card ? `<button class="btn sm pri wcard" data-a="card">${OS.icon('check')}بطاقة العمل</button>` : ''}`;
     aside.append(sec);
     const memberMenu = (btn, cur, pick, excl = []) => OS.menu(btn, [{ label: 'لا أحد', icon: 'x', onClick: () => pick(null) }, ...OS.meta.members.filter(m => m.active && !excl.includes(m.id)).map(m => ({ label: m.name || m.email, icon: 'user', on: m.id === cur, hint: OPS.loadHint(m.id), onClick: () => pick(m.id) }))], { align: 'end' });
     sec.onclick = async e => {
@@ -339,7 +343,8 @@
         if (b.dataset.a === 'est') { const v = await OS.ask('الساعات التقديرية', { label: 'كم ساعة عمل يحتاج هذا؟ (0 لإزالة التقدير)', value: r.estimate_hours ?? '' }); if (v == null) return; const n = Number(v.replace(',', '.')); if (isNaN(n) || n < 0 || n > 2000) return OS.toast('أدخل رقمًا بين 0 و2000', 'bad'); await OS.patch(r, { estimate_hours: n || null }); ctx.refresh(); }
         if (b.dataset.add) { const role = b.dataset.add; memberMenu(b, null, async id => { if (!id) return; try { await q(sb().from('os_record_people').insert({ record_id: r.id, member_id: id, role })); ctx.refresh(); } catch (er) { OS.fail(er); } }, ppl(role).map(p => p.member_id)); }
         if (b.dataset.rm) { const [role, id] = b.dataset.rm.split(':'); await q(sb().from('os_record_people').delete().eq('record_id', r.id).eq('member_id', id).eq('role', role)); ctx.refresh(); }
-        if (b.dataset.lk) { const t = await OS.pickRecord({ type: b.dataset.lk === 'serves' ? 'objective' : 'workstream', exclude: [r.id], title: b.dataset.lk === 'serves' ? 'ربط بهدف' : 'ربط بمجال عمل' }); if (t) { await OS.links.add(r.id, t.id, b.dataset.lk); linkCache = null; ctx.refresh(); } }
+        if (b.dataset.a === 'card') return OS.exec.card(r.id, () => ctx.refresh());
+        if (b.dataset.lk) { const t = await OS.pickRecord({ type: LK[b.dataset.lk][0], exclude: [r.id], title: LK[b.dataset.lk][1] }); if (t) { await OS.links.add(r.id, t.id, b.dataset.lk); linkCache = null; ctx.refresh(); } }
         if (b.dataset.unl) { await OS.links.remove(b.dataset.unl); linkCache = null; ctx.refresh(); }
       } catch (er) { OS.fail(er); }
     };
@@ -347,7 +352,7 @@
 
   // ───────── member workspace ─────────
   const legacyMy = R.my;
-  const MY_TABS = [['today', 'اليوم'], ['duties', 'مسؤولياتي'], ['tasks', 'مهامي'], ['follow', 'متابعات'], ['sent', 'أعمال سلّمتها'], ['records', 'سجلاتي']];
+  const MY_TABS = OPS.MY_TABS = [['today', 'اليوم'], ['duties', 'مسؤولياتي'], ['tasks', 'مهامي'], ['follow', 'متابعات'], ['sent', 'أعمال سلّمتها'], ['records', 'سجلاتي']];
   R.my = async (page, rt) => {
     if (!OS.meta.ops) return legacyMy(page, rt);
     await OS.store.ensure(OS.activeTypes().map(t => t.key));
@@ -366,7 +371,7 @@
     goRows(tc);
     show(tab);
   };
-  const MY = {};
+  const MY = OPS.MY = {};
   const prio = (a, b) => (a.priority || 2) - (b.priority || 2) || String(a.due_at || '9').localeCompare(String(b.due_at || '9'));
   MY.today = async (el, me) => {
     const ls = await OPS.links();

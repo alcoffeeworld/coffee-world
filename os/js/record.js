@@ -160,7 +160,7 @@
   });
 
   // ───────── activity text ─────────
-  const ACT = { reviewer: 'غيّر المراجع', accountable: 'غيّر صاحب القرار', profile: 'حدّث الملف التشغيلي', create: 'أنشأ السجل', update: 'عدّل البيانات', status: 'غيّر الحالة', owner: 'غيّر المسؤول', move: 'نقل التصنيف', archive: 'أرشف السجل', restore: 'استعاد السجل', link: 'أضاف ربطًا', unlink: 'أزال ربطًا', file: 'أرفق ملفًا', update_costs: 'عدّل بيانات التكلفة', move_category: 'نقل تصنيفًا' };
+  const ACT = { publish: 'اعتمد إصدارًا من الإجراء', reviewer: 'غيّر المراجع', accountable: 'غيّر صاحب القرار', profile: 'حدّث الملف التشغيلي', create: 'أنشأ السجل', update: 'عدّل البيانات', status: 'غيّر الحالة', owner: 'غيّر المسؤول', move: 'نقل التصنيف', archive: 'أرشف السجل', restore: 'استعاد السجل', link: 'أضاف ربطًا', unlink: 'أزال ربطًا', file: 'أرفق ملفًا', update_costs: 'عدّل بيانات التكلفة', move_category: 'نقل تصنيفًا' };
   OS.actText = (a, typeKey) => {
     const d = a.detail || {}; let s = ACT[a.action] || a.action;
     if (a.action === 'status') s += ` من «${h(d.from || '—')}» إلى «${h(d.to || '—')}»` + (d.approval ? ' <span class="tag ok">اعتماد</span>' : '');
@@ -168,6 +168,7 @@
     else if (a.action === 'move') s += ` إلى «${h(d.to || 'بدون تصنيف')}»`;
     else if (a.action === 'link' || a.action === 'unlink') s += `: ${h(OS.LINK_KINDS[d.kind] || d.kind)} «${h(d.to || '')}»`;
     else if (a.action === 'file') s += ` «${h(d.file || '')}»`;
+    else if (a.action === 'publish') s += ` <span class="tag ok">الإصدار ${h(d.version)}</span>${d.note ? ' · ' + h(d.note) : ''}`;
     else if (a.action === 'move_category') s += ` «${h(d.category || '')}»`;
     else if ((a.action === 'update' || a.action === 'update_costs') && d.fields?.length) { const fs = OS.meta.fields.filter(f => f.type_key === (typeKey || a.type_key)); s += ': ' + d.fields.map(k => h(fs.find(f => f.key === k)?.label || ({ _checklist: 'قائمة التحقق', _landed: 'حساب التكلفة الواصلة', suppliers: 'الموردون', _comms: 'سجل التواصل' })[k] || k.replace(/^_/, ''))).join('، '); }
     else if (a.action === 'create' && d.code) s += ` <span class="code">${h(d.code)}</span>`;
@@ -193,7 +194,9 @@
     const refT = F().refTypes(OS.fieldsAllForType(r.type_key));
     await OS.store.ensure([r.type_key, 'company', 'product', 'task', ...refT]);
     r = OS.store.get(id);
-    const tabs = TABS[r.type_key] || DEFAULT_TABS;
+    const extra = (OS.extraTabs?.[r.type_key] || []).filter(t => !t[2] || t[2]());
+    const base0 = TABS[r.type_key] || DEFAULT_TABS;
+    const tabs = extra.length ? [base0[0], ...extra.map(t => [t[0], t[1]]), ...base0.slice(1)] : base0;
     let tab = tabs.some(t => t[0] === rt.args[1]) ? rt.args[1] : 'overview';
     const canEdit = OS.can('edit') || r.owner_id === OS.meta.me.id || r.created_by === OS.meta.me.id;
     const listRoute = { product: 'catalog', company: 'companies', market: 'markets', source: 'markets', sourcing: 'sourcing', quotation: 'sourcing', sample: 'sourcing', task: 'tasks', request: 'operations' }[r.type_key] || 't/' + r.type_key;
@@ -226,7 +229,7 @@
       tab = k; history.replaceState(null, '', '#/r/' + id + (k === 'overview' ? '' : '/' + k));
       OS.$$('[data-tab]', page).forEach(b => { b.classList.toggle('on', b.dataset.tab === k); b.setAttribute('aria-selected', b.dataset.tab === k); });
       tc.innerHTML = '<div class="loading"><span></span></div>';
-      try { await (TAB[k] || TAB.overview)(tc, OS.store.get(id), { canEdit, refresh: () => { if (tc.isConnected && location.hash.split('/')[2] === id) return show(tab); } }); F().hydrate(tc); } catch (e) { tc.innerHTML = `<div class="empty bad"><p>${h(OS.errText(e))}</p></div>`; console.error(e); }
+      try { await (TAB[k] || OS.extraTab?.[k] || TAB.overview)(tc, OS.store.get(id), { canEdit, refresh: () => { if (tc.isConnected && location.hash.split('/')[2] === id) return show(tab); } }); F().hydrate(tc); } catch (e) { tc.innerHTML = `<div class="empty bad"><p>${h(OS.errText(e))}</p></div>`; console.error(e); }
     };
     drawHead(); show(tab);
     OS.$('.tabs', page).onclick = e => { const b = e.target.closest('[data-tab]'); if (b) show(b.dataset.tab); };

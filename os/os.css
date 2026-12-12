@@ -811,3 +811,49 @@ details.more{margin-top:16px}details.more>summary{cursor:pointer;color:var(--mut
   .tabhead{flex-direction:column;align-items:stretch}
   .lst.loads .lr .muted{display:inline}
 }
+
+/* ───────── execution layer (exec.js) ───────── */
+.chipbtn{border:1px solid var(--line2);background:var(--paper);color:var(--ink2);border-radius:99px;padding:4px 12px;font-size:.82rem;cursor:pointer;transition:background .15s,color .15s,border-color .15s;white-space:nowrap}
+.chipbtn:hover{background:var(--hover)}.chipbtn.on{background:var(--forest);border-color:var(--forest);color:#fff}
+.tabhead .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wcard-sheet .sheet{width:min(620px,100vw)}
+.wc{display:grid;gap:14px}
+.wch h2{font-size:1.3rem;color:var(--roast);letter-spacing:-.01em;margin:6px 0 8px;line-height:1.4}
+.wcm,.wcp,.wctx{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:.84rem}
+.wcp{color:var(--ink2)}.wcp span{display:inline-flex;align-items:center;gap:5px}.wctx{margin-top:10px}
+.wban{display:flex;align-items:flex-start;gap:9px;padding:11px 14px;border-radius:12px;font-size:.88rem;line-height:1.6}
+.wban .i{flex:none;width:18px;height:18px;margin-top:2px}
+.wban.warn{background:#b8873a1a;color:#7a5718}.wban.bad{background:#b847321a;color:var(--bad)}.wban.info{background:#23382c0f;color:var(--forest)}
+.wban+.wban,.card .wban{margin-bottom:10px}
+.wsec{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--paper)}
+.wsec header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.wsec h4{font-size:.9rem;color:var(--forest)}.wsec h4 small{color:var(--muted);font-weight:500}
+.wsec p{line-height:1.75;font-size:.92rem}.wsec .btn{margin-top:8px}
+.wsop{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wsteps{margin-top:8px;background:var(--soft);border-radius:10px;padding:10px 12px}.wsteps summary{cursor:pointer;font-size:.84rem;color:var(--muted)}
+.wcl,.wlinks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.wlinks li{display:flex;align-items:center;gap:8px;font-size:.9rem}.wlinks li a{display:inline-flex;align-items:center;gap:6px}.wlinks .pill{margin-inline-start:auto}
+.wlink{text-align:end;font-size:.88rem}.wlink a{display:inline-flex;align-items:center;gap:4px}
+.wcf{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;width:100%}
+.raci .wcard{margin-top:14px;width:100%}
+.tlcard{padding:14px 0 8px;overflow:hidden}.tlcard .ch{padding:0 18px}
+.tl2{--lw:240px;position:relative;font-size:.85rem}
+.tlr{display:grid;grid-template-columns:var(--lw) 1fr;align-items:center;min-height:34px;border-top:1px solid var(--line)}
+.tlr[data-go]{cursor:pointer}.tlr[data-go]:hover{background:var(--hover)}
+.tlr.g{background:var(--soft);font-weight:600;color:var(--roast)}
+.tlh{border-top:0;min-height:26px}
+.tll{display:flex;align-items:center;gap:6px;overflow:hidden;padding-inline-end:10px}
+.tll span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tll small{margin-inline-start:auto;flex:none;font-weight:400}
+.tlt{position:relative;height:100%;min-height:34px;border-inline-start:1px solid var(--line)}
+.tlh .tlt span{position:absolute;top:4px;transform:translateX(50%);font-size:.72rem;color:var(--muted);white-space:nowrap}
+.tlb{position:absolute;top:50%;height:12px;margin-top:-6px;border-radius:99px;background:var(--forest)}
+.tlb.grp{height:6px;margin-top:-3px;background:var(--roast);opacity:.55}
+.tlb.ready{background:#5f7d5a}.tlb.prog{background:#5a7fa8}.tlb.warn{background:var(--warn)}.tlb.bad{background:var(--bad)}.tlb.rev{background:#7a5fa8}.tlb.done{background:#b9b4a8}.tlb.mute{background:#d6d2c8}
+.tlb.late{box-shadow:0 0 0 2px #b8473255}
+.tln{position:absolute;top:50%;transform:translateY(-50%);inset-inline-start:8px}
+.tlnow{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);opacity:.55;inset-inline-start:calc(var(--lw) + (100% - var(--lw)) * var(--p));pointer-events:none}
+@media (max-width:760px){
+  .tl2{--lw:120px;font-size:.78rem}
+  .tll small{display:none}
+  .wcard-sheet .sheet{width:100vw}
+}

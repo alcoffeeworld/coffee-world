@@ -948,3 +948,71 @@ details.more{margin-top:16px}details.more>summary{cursor:pointer;color:var(--mut
 [dir=ltr] .tlh .tlt span{transform:translateX(-50%)}
 @media (max-width:860px){[dir=ltr] .sb{transform:translateX(-100%)}[dir=ltr] .nav-open .sb{transform:none}}
 [dir=ltr] .code{direction:ltr}
+
+/* ───── Apple-style refresh: light surfaces, hairline borders, soft shadows.
+   Icons never sit on colour-filled blocks — they sit on white tiles with a hairline + soft shadow, or bare. ───── */
+:root{
+  --line:#1d1d1f14;--line2:#1d1d1f1f;
+  --sh:0 1px 2px #1d1d1f08,0 4px 16px #1d1d1f0a;--shh:0 2px 8px #1d1d1f0d,0 14px 36px #1d1d1f14;
+  --tile:var(--paper);--tilebd:#1d1d1f17;--tilesh:0 1px 2px #1d1d1f0f,0 2px 8px #1d1d1f0a;
+  --glass:#fffffff0;
+}
+:root[data-theme=dark]{--tile:#262521;--tilebd:#ffffff1c;--tilesh:0 1px 2px #0006,0 2px 8px #0004;--glass:#1c1b18eb}
+body{font-size:14.5px;letter-spacing:-.003em}
+.ph h1{font-size:1.85rem;font-weight:700;letter-spacing:-.025em}
+.card{padding:24px 26px}
+.card h3,.qcard h3{font-weight:600}
+
+/* top bar: frosted light instead of a solid green slab */
+.top,[data-theme=dark] .top{--cream:var(--ink);background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:var(--ink);box-shadow:none;border-bottom:1px solid var(--line)}
+.top .brand{color:var(--ink)}
+.top .bt small{color:var(--muted)}
+.top .tbtn{color:var(--ink2)}.top .tbtn:hover{background:var(--hover);color:var(--ink)}
+.top .gsearch{background:var(--paper);border-color:var(--line2);color:var(--muted);box-shadow:var(--tilesh)}
+.top .gsearch:hover{border-color:#1d1d1f33;background:var(--paper)}
+.top .gsearch kbd{background:var(--paper);border-color:var(--line2);color:var(--muted)}
+.top .tgrp,.top .tme{border-color:var(--line2)}
+.top .tme{color:var(--ink)}.top .tme:hover{background:var(--hover)}
+.top .tadd,[data-theme=dark] .top .tadd{background:var(--forest);color:var(--paper)}
+.top .tadd:hover{background:var(--forest2);box-shadow:0 4px 14px #23382c33}
+.badge,[data-theme=dark] .badge{border-color:var(--paper)}
+[data-theme=dark] .top .gsearch:hover{border-color:#ffffff33}
+
+/* icon tiles: white + hairline + soft shadow, icon carries the colour */
+.logo,.stat .i,.dic,.fic,.qic,.obi,.kic,.ricon,
+[data-theme=dark] .dic,[data-theme=dark] .fic,[data-theme=dark] .qic,[data-theme=dark] .obi,
+.ob.next .obi,.ob.is-done .obi,.qi:hover .qic,.lbox .logo,.gbox .logo,.logo.big{background:var(--tile);border:1px solid var(--tilebd);box-shadow:var(--tilesh)}
+.logo,.lbox .logo,.gbox .logo,.logo.big{color:var(--forest)}
+.stat .i{color:var(--forest);padding:9px}
+.dic,[data-theme=dark] .dic{color:color-mix(in srgb,var(--c,#23382c) 88%,#000)}
+[data-theme=dark] .dic{color:color-mix(in srgb,var(--c,#a4ad87) 60%,#fff)}
+.ricon{color:var(--forest)}
+.ob.next .obi{color:var(--forest)}
+.ob.is-done .obi{color:var(--ok)}
+.qi:hover .qic{color:var(--forest);transform:translateY(-1px);box-shadow:var(--shh)}
+.qic{transition:transform .18s var(--ease),box-shadow .18s}
+
+/* step numbers: outlined, not filled */
+.ob.next .obn{background:var(--paper);border-color:var(--forest);color:var(--forest)}
+.ob.is-done .obn{background:var(--paper);border-color:var(--ok);color:var(--ok)}
+
+/* surfaces that used tints become plain cards */
+.ob{background:var(--paper);border-color:var(--line);box-shadow:var(--sh)}
+.ob.next{border-color:#23382c4d;box-shadow:var(--shh)}
+[data-theme=dark] .ob.next{border-color:#b9c59d4d}
+.onboard,.qcard,.obp,[data-theme=dark] .onboard,[data-theme=dark] .qcard,[data-theme=dark] .obp{background:var(--paper);background-image:none}
+.qcard{border-color:var(--line)}
+.sbcard{background:var(--paper);border:1px solid var(--line);box-shadow:var(--sh)}
+.infobox,.tip,[data-theme=dark] .infobox,[data-theme=dark] .tip{background:var(--paper);border-color:var(--line);box-shadow:var(--sh);color:var(--ink2)}
+.infobox>.i,.tip>.i{color:var(--forest)}
+.tip .tbtn{color:var(--muted)}
+.card.decide,[data-theme=dark] .card.decide{background:var(--paper);border-color:var(--line)}
+.dhead{border-top:1px solid var(--line);box-shadow:var(--sh)}
+.dcard::before{display:none}
+.dcard:hover{border-color:var(--line2)}
+.totals>div{background:var(--paper);color:var(--ink);border:1px solid var(--line);box-shadow:var(--sh)}
+.chs{background:var(--paper);border:1px solid var(--line);box-shadow:var(--sh)}
+.tl li.cm .tli{background:var(--paper);color:var(--forest);border-color:var(--line2)}
+.top .tme small,.top .tme>.i{color:var(--muted)}
+.top .tme .av{border-color:var(--paper)}
+.totals span{color:var(--muted)}.totals b{color:var(--forest)}

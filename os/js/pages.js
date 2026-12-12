@@ -5,7 +5,7 @@
 
   // ───────── navigation ─────────
   const NAV = [
-    ['مساحة العمل', [['overview', 'نظرة عامة', 'home'], ['my', 'عملي', 'me'], ['flow', 'خط السير', 'stream'], ['departments', 'الأقسام', 'grid'], ['catalog', 'الكتالوج', 'box'], ['companies', 'الشركات', 'building'], ['markets', 'الأسواق والمصادر', 'globe'], ['sourcing', 'التوريد', 'route'], ['operations', 'العمليات', 'swap'], ['tasks', 'المهام', 'check'], ['documents', 'المستندات', 'doc']]],
+    ['مساحة العمل', [['overview', 'نظرة عامة', 'home'], ['my', 'عملي', 'me'], ['departments', 'الأقسام', 'grid'], ['catalog', 'الكتالوج', 'box'], ['companies', 'الشركات', 'building'], ['markets', 'الأسواق والمصادر', 'globe'], ['sourcing', 'التوريد', 'route'], ['operations', 'العمليات', 'swap'], ['tasks', 'المهام', 'check'], ['documents', 'المستندات', 'doc']]],
     ['الإدارة', [['team', 'الفريق', 'team'], ['settings', 'الإعدادات', 'settings']]]
   ];
   OS.routeGroup = r => ({ d: 'departments', categories: 'catalog' })[r.name] || r.name;
@@ -194,6 +194,7 @@
     ];
     page.innerHTML = `<header class="ph hello"><div><h1>${hour < 12 ? 'صباح الخير' : 'مساء الخير'}، ${h((me.name || '').split(' ')[0] || '')}</h1><p>هذه صورة سريعة عن عمل الفريق اليوم.</p></div>
         <div class="datechip">${OS.icon('calendar')}<span>${dateTxt}</span></div></header>
+      <section class="fstrip" id="fstrip"></section>
       ${onboard(total)}
       ${OS.can('create') ? `<section class="qcard"><div class="ch"><h3>الوصول السريع</h3><button class="link sm" data-import>استيراد من Excel</button></div>
         <div class="qrow">${[['product', 'منتج جديد'], ['company', 'شركة أو مورد'], ['sourcing', 'طلب توريد'], ['quotation', 'عرض سعر'], ['task', 'مهمة'], ['request', 'طلب داخلي']].filter(([t]) => OS.type(t)).map(([t, l]) => `<button class="qi" data-new="${t}"><span class="qic">${OS.icon(OS.type(t)?.icon)}</span><span>${l}</span></button>`).join('')}</div></section>` : ''}
@@ -208,6 +209,7 @@
       <section class="card"><div class="ch"><h3>الأقسام</h3><a class="link sm" href="#/departments">كل الأقسام</a></div><div class="dgrid">${OS.myDepts().map(d => deptCard(d, true)).join('') || '<div class="empty sm"><p>لم تُضف إلى أي قسم بعد.</p></div>'}</div></section>
       <section class="card"><div class="ch"><h3>آخر النشاط</h3></div>${acts.length ? `<ol class="tl">${acts.map(actRow).join('')}</ol>` : '<div class="empty sm"><p>لا يوجد نشاط بعد.</p></div>'}</section>`;
     bindCommon(page);
+    if (OS.flowStrip) OS.flowStrip(OS.$('#fstrip', page)); else OS.$('#fstrip', page)?.remove();
     kpis.forEach(o => bindKpi(OS.$(`[data-kpi=${o.t}]`, page), o));
     page.addEventListener('click', e => {
       const b = e.target.closest('[data-ob]'); if (b) return obAction(b.dataset.ob);

@@ -114,7 +114,7 @@
     const charter = d.charter || {};
     const planEmpty = !CHARTER.some(([k]) => (charter[k] || '').trim()) && !objs.length && !inDept(d, 'workstream').length;
     el.innerHTML = `
-      ${planEmpty && ctx.canManage ? `<div class="infobox">${OS.icon('target')}<span><b>ابدأ بخطة القسم التشغيلية.</b> اكتب غاية القسم ونطاقه، ثم أضف أهدافه ومجالات عمله، وبعدها اربط المهام بها.</span><button class="btn sm pri" data-go-tab="plan">فتح الخطة</button><a class="btn sm ghost" href="#/flow/plan/${d.id}">خط السير</a></div>` : ''}
+      ${planEmpty && ctx.canManage ? `<div class="infobox">${OS.icon('target')}<span><b>ابدأ بخطة القسم التشغيلية.</b> اكتب غاية القسم ونطاقه، ثم أضف أهدافه ومجالات عمله، وبعدها اربط المهام بها.</span><button class="btn sm pri" data-go-tab="plan">فتح الخطة</button></div>` : ''}
       <div class="stats sm">
         ${stat(tasks.length, 'مهمة مفتوحة', `#/d/${d.id}/tasks`, 'check')}
         ${stat(late.length, 'متأخرة', `#/d/${d.id}/tasks`, 'clock', late.length ? 'bad' : '')}

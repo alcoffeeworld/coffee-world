@@ -20,7 +20,7 @@
       q(sb().from('os_member_profiles').select('*')).catch(() => null) // null until migration 007 runs
     ]);
     const prev = OS.meta || {};
-    OS.meta = { me: prev.me, roles, members, departments, deptMembers, types, statuses, categories, fields, views, profiles: profiles || [], ops: !!profiles && statuses.some(x => x.base), exec: !!profiles && types.some(t => t.key === 'sop'), workspace: ws[0] || { name: 'Coffee OS' } };
+    OS.meta = { me: prev.me, roles, members, departments, deptMembers, types, statuses, categories, fields, views, profiles: profiles || [], ops: !!profiles && statuses.some(x => x.base), exec: !!profiles && types.some(t => t.key === 'sop'), coord: statuses.some(x => 'require_checklist' in x), workspace: ws[0] || { name: 'Coffee OS' } };
     if (OS.meta.me) OS.meta.me = members.find(m => m.id === OS.meta.me.id) || OS.meta.me;
     OS.meta.role = roles.find(r => r.key === OS.meta.me?.role) || { perms: {} };
   };
@@ -135,9 +135,15 @@
     if (depts) {
       const had = rec.id ? (S.depts.get(row.id) || []) : [];
       const add = depts.filter(d => !had.includes(d)), del = had.filter(d => !depts.includes(d));
-      if (add.length) await q(sb().from('os_record_departments').insert(add.map(d => ({ record_id: row.id, department_id: d }))));
+      // ignore rows a database trigger already added (internal requests are routed to both departments)
+      if (add.length) await q(sb().from('os_record_departments').upsert(add.map(d => ({ record_id: row.id, department_id: d })), { onConflict: 'record_id,department_id', ignoreDuplicates: true }));
       for (const d of del) await q(sb().from('os_record_departments').delete().eq('record_id', row.id).eq('department_id', d));
       S.depts.set(row.id, depts.slice());
+    }
+    if (row.type_key === 'request' && OS.meta.coord) {
+      const ds = S.depts.get(row.id) || [];
+      [row.data?.from_department, row.data?.to_department].flat().forEach(d => { if (d && OS.dept(d) && !ds.includes(d)) ds.push(d); });
+      S.depts.set(row.id, ds);
     }
     if (secure && Object.keys(secure).length && OS.can('view_costs')) {
       const merged = { ...(S.secure.get(row.id) || {}), ...secure };

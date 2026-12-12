@@ -21,7 +21,7 @@
         <label class="fld"><span>中文</span><input class="inp" id="rf-zh" dir="ltr" lang="zh" value="${h(v.title_zh || '')}"></label></div></details>
       <div class="row2">
         <label class="fld"><span>الحالة</span><select class="inp sel" id="rf-status">${OS.statusesOf(typeKey).map(s => `<option value="${s.id}"${s.id === (v.status_id || defs.status_id) ? ' selected' : ''}>${h(s.name)}${s.needs_approval ? ' (يحتاج اعتماد)' : ''}</option>`).join('')}</select></label>
-        <label class="fld"><span>المسؤول</span><select class="inp sel" id="rf-owner"><option value="">—</option>${OS.meta.members.filter(m => m.active || m.id === v.owner_id).map(m => `<option value="${m.id}"${m.id === (v.owner_id ?? defs.owner_id ?? (isNew ? OS.meta.me.id : null)) ? ' selected' : ''}>${h(m.name || m.email)}</option>`).join('')}</select></label>
+        <label class="fld"><span>المسؤول</span><select class="inp sel" id="rf-owner"><option value="">—</option>${OS.meta.members.filter(m => m.active || m.id === v.owner_id).map(m => `<option value="${m.id}"${m.id === (v.owner_id ?? defs.owner_id ?? (isNew && !(typeKey === 'request' && OS.meta.coord) ? OS.meta.me.id : null)) ? ' selected' : ''}>${h(m.name || m.email)}</option>`).join('')}</select></label>
       </div>
       ${T.has_category ? `<label class="fld"><span>التصنيف</span><select class="inp sel" id="rf-cat"><option value="">بدون تصنيف</option>${catOptions()}</select><small>حقول التصنيف وفروعه تظهر تلقائيًا.</small></label>` : ''}
       <div class="fld"><span class="lbl">الأقسام</span><div class="checks" id="rf-depts">${OS.activeDepts().map(d => `<label class="ck"><input type="checkbox" value="${d.id}"${depts0.includes(d.id) ? ' checked' : ''}><span><i class="dot" style="--c:${h(d.color)}"></i>${h(d.name)}</span></label>`).join('')}</div><small>يمكن أن يتبع السجل أكثر من قسم.</small></div>
@@ -160,7 +160,7 @@
   });
 
   // ───────── activity text ─────────
-  const ACT = { publish: 'اعتمد إصدارًا من الإجراء', reviewer: 'غيّر المراجع', accountable: 'غيّر صاحب القرار', profile: 'حدّث الملف التشغيلي', create: 'أنشأ السجل', update: 'عدّل البيانات', status: 'غيّر الحالة', owner: 'غيّر المسؤول', move: 'نقل التصنيف', archive: 'أرشف السجل', restore: 'استعاد السجل', link: 'أضاف ربطًا', unlink: 'أزال ربطًا', file: 'أرفق ملفًا', update_costs: 'عدّل بيانات التكلفة', move_category: 'نقل تصنيفًا' };
+  const ACT = { escalate: 'صعّد للإدارة', publish: 'اعتمد إصدارًا من الإجراء', reviewer: 'غيّر المراجع', accountable: 'غيّر صاحب القرار', profile: 'حدّث الملف التشغيلي', create: 'أنشأ السجل', update: 'عدّل البيانات', status: 'غيّر الحالة', owner: 'غيّر المسؤول', move: 'نقل التصنيف', archive: 'أرشف السجل', restore: 'استعاد السجل', link: 'أضاف ربطًا', unlink: 'أزال ربطًا', file: 'أرفق ملفًا', update_costs: 'عدّل بيانات التكلفة', move_category: 'نقل تصنيفًا' };
   OS.actText = (a, typeKey) => {
     const d = a.detail || {}; let s = ACT[a.action] || a.action;
     if (a.action === 'status') s += ` من «${h(d.from || '—')}» إلى «${h(d.to || '—')}»` + (d.approval ? ' <span class="tag ok">اعتماد</span>' : '');
@@ -237,7 +237,11 @@
     OS.$('.rh', page).onclick = async e => {
       const a = e.target.closest('[data-h]')?.dataset.h; if (!a) return; const btn = e.target.closest('[data-h]'); r = OS.store.get(id);
       if (a === 'status') OS.menu(btn, OS.statusesOf(r.type_key).map(s => ({ label: s.name, dot: s.color, on: s.id === r.status_id, hint: s.needs_approval ? 'يحتاج اعتماد' : '', disabled: s.needs_approval && !OS.can('approve'), onClick: async () => { try { await OS.patch(r, { status_id: s.id }); OS.toast('تم تغيير الحالة'); show(tab); } catch (er) { OS.fail(er); } } })), { align: 'end' });
-      if (a === 'owner') OS.menu(btn, [{ label: 'بدون مسؤول', icon: 'x', onClick: () => OS.patch(r, { owner_id: null }).catch(OS.fail) }, ...OS.meta.members.filter(m => m.active).map(m => ({ label: m.name || m.email, icon: 'user', on: m.id === r.owner_id, hint: OS.meta.ops && OS.ops?.loadHint ? OS.ops.loadHint(m.id) : '', onClick: () => OS.patch(r, { owner_id: m.id }).then(() => OS.toast('تم تعيين المسؤول')).catch(OS.fail) }))], { align: 'end' });
+      if (a === 'owner') {
+        const co = OS.meta.coord && OS.coord, pick = id => co ? co.assign(r, id) : OS.patch(r, { owner_id: id }).then(() => OS.toast(id ? 'تم تعيين المسؤول' : 'أُزيل المسؤول')).catch(OS.fail);
+        const pool = co ? co.pool(r) : OS.meta.members.filter(m => m.active);
+        OS.menu(btn, [{ label: 'بدون مسؤول', icon: 'x', onClick: () => pick(null) }, ...pool.map(m => ({ label: m.name || m.email, icon: 'user', on: m.id === r.owner_id, hint: OS.meta.ops && OS.ops?.loadHint ? OS.ops.loadHint(m.id) : '', onClick: () => pick(m.id) }))], { align: 'end' });
+      }
       if (a === 'edit') { if (await OS.editRecord(r)) show(tab); }
       if (a === 'more') OS.menu(btn, [
         { label: 'نسخ رابط السجل', icon: 'copy', onClick: () => { navigator.clipboard?.writeText(location.href.split('#')[0] + '#/r/' + id); OS.toast('تم نسخ الرابط'); } },

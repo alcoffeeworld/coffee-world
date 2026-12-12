@@ -145,6 +145,7 @@ language plpgsql security definer set search_path = public as $$
 declare r os_records; d date; claimed date; t uuid; n int := 0; ready uuid;
 begin
   if os_me() is null then return 0; end if;
+  perform set_config('os.system', '1', true);
   if p_today not between current_date - 1 and current_date + 1 then p_today := current_date; end if;
   select id into ready from os_statuses where type_key = 'task' and base = 'ready' and archived_at is null order by sort limit 1;
   for r in

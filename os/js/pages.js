@@ -160,7 +160,7 @@
         <section class="card"><div class="ch"><h3>مراحل التوريد</h3><a class="link sm" href="#/sourcing">التوريد</a></div>
           ${src.length ? `<ul class="bars">${stages.map(s => { const n = src.filter(r => r.status_id === s.id).length; return `<li><span>${h(s.name)}</span><i style="--w:${src.length ? n / src.length * 100 : 0}%;--c:${h(s.color)}"></i><b class="num">${n}</b></li>`; }).join('')}</ul>` : '<div class="empty sm"><p>لا توجد طلبات توريد مفتوحة.</p></div>'}</section>
       </div>
-      <section class="card"><div class="ch"><h3>الأقسام</h3><a class="link sm" href="#/departments">كل الأقسام</a></div><div class="dgrid">${OS.activeDepts().map(d => deptCard(d)).join('')}</div></section>
+      <section class="card"><div class="ch"><h3>الأقسام</h3><a class="link sm" href="#/departments">كل الأقسام</a></div><div class="dgrid">${OS.myDepts().map(d => deptCard(d)).join('') || '<div class="empty sm"><p>لم تُضف إلى أي قسم بعد.</p></div>'}</div></section>
       <section class="card"><div class="ch"><h3>آخر النشاط</h3></div>${acts.length ? `<ol class="tl">${acts.map(actRow).join('')}</ol>` : '<div class="empty sm"><p>لا يوجد نشاط بعد.</p></div>'}</section>`;
     bindCommon(page);
     page.addEventListener('click', e => {
@@ -218,15 +218,16 @@
   R.departments = async page => {
     await OS.store.ensure(['product', 'company', 'sourcing', 'task', 'request']);
     const arch = OS.meta.departments.filter(d => d.archived_at);
-    page.innerHTML = `${ph('الأقسام', 'كل قسم مساحة عمل مستقلة. السجل الواحد قد يتبع أكثر من قسم.', OS.can('manage_settings') ? `<button class="btn pri" data-a="add">${OS.icon('plus')}قسم جديد</button><a class="btn ghost" href="#/settings/departments">${OS.icon('settings')}إدارة الأقسام</a>` : '')}
-      <div class="dgrid big">${OS.activeDepts().map(deptCard).join('') || '<div class="empty"><p>لا توجد أقسام.</p></div>'}</div>
+    const all = OS.can('view_all_departments');
+    page.innerHTML = `${ph('الأقسام', all ? 'كل قسم مساحة عمل مستقلة. السجل الواحد قد يتبع أكثر من قسم.' : 'الأقسام التي تعمل فيها.', OS.can('manage_settings') ? `<button class="btn pri" data-a="add">${OS.icon('plus')}قسم جديد</button><a class="btn ghost" href="#/settings/departments">${OS.icon('settings')}إدارة الأقسام</a>` : '')}
+      <div class="dgrid big">${OS.myDepts().map(deptCard).join('') || `<div class="empty">${OS.icon('grid')}<h3>لم تُضف إلى أي قسم بعد</h3><p>اطلب من مسؤول الفريق إضافتك إلى قسمك.</p></div>`}</div>
       ${arch.length && OS.can('manage_settings') ? `<details class="more"><summary>أقسام مؤرشفة (${arch.length})</summary><div class="dgrid">${arch.map(deptCard).join('')}</div></details>` : ''}`;
     const a = OS.$('[data-a=add]', page); if (a) a.onclick = () => OS.deptDialog();
   };
 
   R.d = async (page, rt) => {
     const d = OS.dept(rt.args[0]);
-    if (!d) { page.innerHTML = `<div class="empty">${OS.icon('lock')}<h3>القسم غير متاح</h3></div>`; return; }
+    if (!d || !OS.deptVisible(d)) { page.innerHTML = `<div class="empty">${OS.icon('lock')}<h3>القسم غير متاح</h3><p>هذا القسم خاص بأعضائه.</p></div>`; return; }
     await OS.store.ensure(['product', 'company', 'sourcing', 'task', 'request']);
     const inD = r => r._depts.includes(d.id);
     const members = OS.meta.deptMembers.filter(x => x.department_id === d.id);

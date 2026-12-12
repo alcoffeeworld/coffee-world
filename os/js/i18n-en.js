@@ -254,3 +254,4 @@ Object.assign(window.OS_EN, {
   'رفض Gmail تسجيل الدخول. تأكد من GMAIL_USER ومن كلمة مرور التطبيقات (16 حرفًا) في أسرار Supabase.': 'Gmail refused the sign-in. Check GMAIL_USER and the 16-letter app password in Supabase secrets.',
   'لا يوجد مرسل بريد مُعد. أضف GMAIL_USER و GMAIL_APP_PASSWORD في أسرار Edge Functions.': 'No email sender is set up. Add GMAIL_USER and GMAIL_APP_PASSWORD to the Edge Function secrets.'
 });
+Object.assign(window.OS_EN, { 'الأقسام التي تعمل فيها.': 'The departments you work in.', 'لم تُضف إلى أي قسم بعد.': 'You have not been added to a department yet.', 'لم تُضف إلى أي قسم بعد': 'You have not been added to a department yet', 'اطلب من مسؤول الفريق إضافتك إلى قسمك.': 'Ask your team admin to add you to your department.', 'هذا القسم خاص بأعضائه.': 'This department is private to its members.' });

@@ -55,6 +55,9 @@
   OS.profileOf = (memberId, deptId = null) => OS.meta.profiles.find(p => p.member_id === memberId && (p.department_id || null) === (deptId || null));
   OS.canEditProfile = deptId => OS.meta.ops && (OS.can('manage_team') || (deptId && OS.isDeptManager(deptId)));
   OS.activeDepts = () => OS.meta.departments.filter(d => !d.archived_at);
+  // departments this person works in (everyone still sees department names, for requests and labels)
+  OS.deptVisible = d => !!d && (OS.can('view_all_departments') || d.access === 'all' || OS.meta.deptMembers.some(x => x.department_id === d.id && x.member_id === OS.meta.me?.id) || d.lead_id === OS.meta.me?.id);
+  OS.myDepts = () => OS.activeDepts().filter(OS.deptVisible);
   OS.activeTypes = () => OS.meta.types.filter(t => !t.archived_at);
   OS.memberName = id => OS.member(id)?.name || OS.member(id)?.email || '';
   OS.initials = m => { const n = (m?.name || m?.email || '?').trim(); const p = n.split(/\s+/); return (p[0][0] + (p[1] ? p[1][0] : '')).toUpperCase(); };

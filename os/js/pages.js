@@ -60,7 +60,7 @@
     const me = OS.meta.me;
     const d = OS.dialog({ title: 'ملفي الشخصي', body: `<label class="fld"><span>الاسم</span><input class="inp" id="pn" value="${h(me.name)}"></label><label class="fld"><span>المسمى الوظيفي</span><input class="inp" id="pt" value="${h(me.title)}"></label><p class="muted sm">البريد: ${h(me.email)} · الدور: ${h(OS.meta.role?.name || me.role)}</p>`, foot: '<button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>حفظ</button>' });
     OS.$('[data-c]', d.el).onclick = () => d.close();
-    OS.$('[data-ok]', d.el).onclick = async () => { try { await OS.q(OS.sb.from('os_members').update({ name: OS.$('#pn', d.el).value.trim(), title: OS.$('#pt', d.el).value.trim() }).eq('id', me.id)); await OS.loadMeta(); OS.buildShell(); d.close(); OS.toast('تم الحفظ'); } catch (e) { OS.fail(e); } };
+    OS.$('[data-ok]', d.el).onclick = async () => { try { await OS.q(OS.sb.from('os_members').update({ name: OS.$('#pn', d.el).value.trim(), title: OS.$('#pt', d.el).value.trim() }).eq('id', me.id)); await OS.loadMeta(); OS.buildShell(); OS.render(); d.close(); OS.toast('تم الحفظ'); } catch (e) { OS.fail(e); } };
   };
 
   // ───────── shared bits ─────────
@@ -166,7 +166,7 @@
       { t: 'sourcing', list: L('sourcing'), mode: 'open', unit: 'مفتوحة', n: src.length, label: 'طلبات توريد مفتوحة', href: '#/sourcing', icon: 'route', sub: () => `${open('quotation').length} عرض سعر قيد المراجعة` },
       { t: 'task', list: L('task'), mode: 'open', unit: 'مفتوحة', n: tasks.length, label: 'مهام مفتوحة', href: '#/tasks', icon: 'check', tone: late.length ? 'bad' : '', sub: () => late.length ? `<span class="kdn">${late.length} متأخرة</span>` : 'لا مهام متأخرة' }
     ];
-    page.innerHTML = `<header class="ph hello"><div><h1>${hour < 12 ? 'صباح الخير' : 'مساء الخير'}، ${h((me.name || '').split(' ')[0] || '')}</h1><p>هذه صورة سريعة عن عمل الفريق اليوم.</p></div>
+    page.innerHTML = `<header class="ph hello"><div><h1>${hour < 12 ? 'صباح الخير' : 'مساء الخير'}، ${h((me.name || '').trim().split(/\s+/)[0] || (me.email || '').split('@')[0])}</h1><p>هذه صورة سريعة عن عمل الفريق اليوم.</p></div>
         <div class="datechip">${OS.icon('calendar')}<span>${dateTxt}</span></div></header>
       <section class="fstrip" id="fstrip"></section>
       ${OS.can('create') ? `<section class="qcard"><div class="ch"><h3>الوصول السريع</h3><button class="link sm" data-import>استيراد من Excel</button></div>

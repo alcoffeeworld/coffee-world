@@ -358,7 +358,7 @@
     await OS.store.ensure(OS.activeTypes().map(t => t.key));
     const me = OS.meta.me;
     let tab = MY_TABS.some(t => t[0] === rt.args[0]) ? rt.args[0] : 'today';
-    page.innerHTML = `${OS.ph('عملي', new Date().toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' }), `<a class="btn ghost" href="#/p/${me.id}">${OS.icon('user')}ملفي التشغيلي</a>${OS.can('create') ? `<button class="btn pri" data-new="task">${OS.icon('plus')}مهمة</button>` : ''}`)}${OS.tabsHtml(MY_TABS, tab)}<div class="tabc"></div>`;
+    page.innerHTML = `${OS.ph('عملي', new Date().toLocaleDateString(OS.locale(), { weekday: 'long', day: 'numeric', month: 'long' }), `<a class="btn ghost" href="#/p/${me.id}">${OS.icon('user')}ملفي التشغيلي</a>${OS.can('create') ? `<button class="btn pri" data-new="task">${OS.icon('plus')}مهمة</button>` : ''}`)}${OS.tabsHtml(MY_TABS, tab)}<div class="tabc"></div>`;
     const tc = OS.$('.tabc', page);
     const show = async k => {
       tab = k; history.replaceState(null, '', '#/my' + (k === 'today' ? '' : '/' + k));

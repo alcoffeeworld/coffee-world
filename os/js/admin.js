@@ -411,11 +411,11 @@
 
   // ───────── notifications ─────────
   let notifs = [];
-  const pollNotifs = async () => { try { notifs = await OS.notifications.mine(); const n = notifs.filter(x => !x.read_at).length; const b = OS.$('#bellc'); if (b) { b.hidden = !n; b.textContent = n > 9 ? '9+' : n; } } catch { } };
+  const pollNotifs = OS.pollNotifs = async () => { try { notifs = await OS.notifications.mine(); const n = notifs.filter(x => !x.read_at).length; const b = OS.$('#bellc'); if (b) { b.hidden = !n; b.textContent = n > 9 ? '9+' : n; } } catch { } };
   OS.notifPanel = async btn => {
     await pollNotifs();
     const unread = notifs.filter(x => !x.read_at);
-    OS.menu(btn, notifs.length ? [{ head: 'الإشعارات' }, ...notifs.slice(0, 12).map(n => ({ label: ({ assigned: 'تعيين: ', comment: 'تعليق: ', review: 'مراجعة: ', revision: 'تعديل مطلوب: ', changed: 'تغيير في الخطة: ', request: 'طلب وارد: ', escalation: 'تصعيد: ' }[n.kind] || '') + (n.title || ''), hint: n.body + ' · ' + OS.fmt.rel(n.created_at), icon: n.read_at ? 'bell' : 'spark', onClick: async () => { if (!n.read_at) OS.notifications.read([n.id]).then(pollNotifs); if (n.record_id) OS.go('#/r/' + n.record_id); } })), ...(unread.length ? ['-', { label: 'تعليم الكل كمقروء', icon: 'check', onClick: () => OS.notifications.read(unread.map(x => x.id)).then(pollNotifs) }] : [])] : [{ head: 'لا توجد إشعارات' }]);
+    OS.menu(btn, notifs.length ? [{ head: 'الإشعارات' }, ...notifs.slice(0, 12).map(n => ({ label: ({ assigned: 'تعيين: ', comment: 'تعليق: ', review: 'مراجعة: ', revision: 'تعديل مطلوب: ', changed: 'تغيير في الخطة: ', request: 'طلب وارد: ', escalation: 'تصعيد: ', done: 'اكتمل: ', unblocked: 'جاهز للبدء: ', blocked: 'متوقف: ', due_soon: 'موعد قريب: ', overdue: 'متأخر: ' }[n.kind] || '') + (n.title || ''), hint: n.body + ' · ' + OS.fmt.rel(n.created_at), icon: n.read_at ? 'bell' : 'spark', onClick: async () => { if (!n.read_at) OS.notifications.read([n.id]).then(pollNotifs); if (n.record_id) OS.go('#/r/' + n.record_id); } })), ...(unread.length ? ['-', { label: 'تعليم الكل كمقروء', icon: 'check', onClick: () => OS.notifications.read(unread.map(x => x.id)).then(pollNotifs) }] : [])] : [{ head: 'لا توجد إشعارات' }]);
   };
 
   // ───────── command palette ─────────

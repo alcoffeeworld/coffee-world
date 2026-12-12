@@ -54,7 +54,7 @@
   };
   function accountMenu(btn) {
     const me = OS.meta.me;
-    OS.menu(btn, [{ head: me.email }, { label: 'ملفي الشخصي', icon: 'user', onClick: () => OS.profileDialog() }, { label: 'عملي', icon: 'me', onClick: () => OS.go('#/my') }, '-', { label: 'تسجيل الخروج', icon: 'logout', danger: true, onClick: async () => { await OS.sb.auth.signOut(); location.reload(); } }]);
+    OS.menu(btn, [{ head: me.email }, { label: 'ملفي الشخصي', icon: 'user', onClick: () => OS.profileDialog() }, { label: 'عملي', icon: 'me', onClick: () => OS.go('#/my') }, ...(OS.prefs ? OS.prefs.menuItems() : []), '-', { label: 'تسجيل الخروج', icon: 'logout', danger: true, onClick: async () => { await OS.sb.auth.signOut(); location.reload(); } }]);
   }
   OS.profileDialog = () => {
     const me = OS.meta.me;
@@ -136,7 +136,7 @@
     const acts = await OS.activity.recent(15).catch(() => []);
     const hour = new Date().getHours();
     const stages = OS.statusesOf('sourcing'), src = open('sourcing');
-    const dateTxt = new Date().toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const dateTxt = new Date().toLocaleDateString(OS.locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     const tipOff = OS.local.get('tip-k', false);
     const kpi = (t, n, label, href, icon, foot, tone = '') => `<a class="kpi ${tone}" href="${href}">
         <span class="kh"><span class="kl">${label}</span><span class="kic">${OS.icon(icon)}</span></span>

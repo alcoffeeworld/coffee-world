@@ -10,6 +10,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{direction:rtl;-webkit-text-size-adjust:100%}
+html[dir=ltr]{direction:ltr}
 body{margin:0;background:var(--canvas);color:var(--ink);font:14.5px/1.65 "IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3,h4,p{margin:0}
 h1,h2,h3,h4{font-weight:600;line-height:1.35;text-wrap:balance}
@@ -865,3 +866,85 @@ details.more{margin-top:16px}details.more>summary{cursor:pointer;color:var(--mut
 .card.decide .lr .btn{white-space:nowrap}
 .cosec p{line-height:1.7;margin:0 0 10px}.cosec p .i{width:15px;height:15px;vertical-align:-3px;margin-inline-end:4px}
 .cosec .btn{margin:0 0 6px 6px}
+
+/* results (Phase 4) */
+.stat small{grid-column:2;font-size:.74rem;line-height:1.4}
+.okt{color:var(--ok);font-weight:600}.warnt{color:var(--warn);font-weight:600}.badt{color:var(--bad);font-weight:600}
+.sumbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 18px}
+.sumnav{display:flex;align-items:center;gap:6px;flex:1;min-width:220px}.sumlbl{font-weight:600;font-size:.95rem}
+.sumnav .btn:disabled{opacity:.35;cursor:default}
+#sumdept{width:auto;min-width:160px}
+.sumh{font-size:.82rem!important;color:var(--muted);font-weight:600;margin:6px 0 10px!important;letter-spacing:.01em}
+.sumbody .stats{margin-bottom:18px}
+.sumbody h4{margin:10px 0 4px}
+.tbl.perf{table-layout:auto}.tbl.perf td,.tbl.perf th{white-space:nowrap}.tbl.perf tr[data-go]{cursor:pointer}.tbl.perf tr[data-go]:hover td{background:var(--hover)}
+.tbl.perf th{white-space:normal;vertical-align:bottom}
+
+/* ───── dark mode (Phase 4): tokens swap; filled "forest" surfaces become light sage with dark text ───── */
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --forest:#b9c59d;--forest2:#cad4b2;--forest3:#a4ad87;--cream:#16211a;--paper:#1f1e1b;--canvas:#151412;--soft:#2a2925;--sand:#5a4f40;
+  --ink:#ecebe6;--ink2:#cfcac0;--muted:#9a9487;--line:#ffffff14;--line2:#ffffff24;--hover:#ffffff0b;--sel:#a4ad8730;
+  --ok:#78b98c;--warn:#d9ab5e;--bad:#e8806c;--cherry:#c4533d;--roast:#efece4;--agri:#a4ad87;
+  --sh:0 1px 2px #0006,0 2px 10px #0003;--shh:0 2px 6px #0007,0 12px 32px #0005;--sh2:0 20px 60px #000a,0 2px 8px #0006;
+}
+[data-theme=dark] .top{--cream:#f5f2e9;background:#17241c;box-shadow:0 1px 0 #ffffff12}
+[data-theme=dark] .tadd{background:#a4ad87;color:#16211a}
+[data-theme=dark] .badge{border-color:#17241c}
+[data-theme=dark] .nil,[data-theme=dark] .empty>.i,[data-theme=dark] .grip,[data-theme=dark] .gimg .ph .i{color:#6f695f}
+[data-theme=dark] .btn:hover{border-color:#ffffff33}
+[data-theme=dark] .btn.pri:hover{box-shadow:0 4px 14px #0006}
+[data-theme=dark] .btn.danger{color:#fff}
+[data-theme=dark] .link{text-decoration-color:#b9c59d66}
+[data-theme=dark] .inp:disabled{background:#262521}
+[data-theme=dark] .inp:focus{box-shadow:0 0 0 4px #b9c59d22}
+[data-theme=dark] .switch span{background:#45423b}
+[data-theme=dark] kbd{background:#2a2925}
+[data-theme=dark] .tag{background:#ffffff10}
+[data-theme=dark] .tag.warn{background:#d9ab5e24;color:var(--warn)}
+[data-theme=dark] .pill,[data-theme=dark] .pillbtn,[data-theme=dark] .stepper li.cur{color:color-mix(in srgb,var(--c) 55%,#fff)}
+[data-theme=dark] .pill{background:color-mix(in srgb,var(--c) 24%,transparent)}
+[data-theme=dark] .chip{color:color-mix(in srgb,var(--c,#8a8273) 50%,#fff)}
+[data-theme=dark] .dic{color:color-mix(in srgb,var(--c,#a4ad87) 55%,#fff);background:color-mix(in srgb,var(--c,#a4ad87) 22%,transparent)}
+[data-theme=dark] .note{color:#e2c48e}[data-theme=dark] .warnbox,[data-theme=dark] .msg.bad{color:#f0a594}
+[data-theme=dark] .infobox{background:#b9c59d12;border-color:#b9c59d2e}
+[data-theme=dark] .wban.warn{color:#e2c48e}[data-theme=dark] .tsec.warn h3{color:var(--warn)}
+[data-theme=dark] .onboard{background:linear-gradient(135deg,var(--paper),#24231f)}
+[data-theme=dark] .bars i,[data-theme=dark] .prog,[data-theme=dark] .seg,[data-theme=dark] .stepper li,[data-theme=dark] .wsteps li,[data-theme=dark] .tl p,[data-theme=dark] .thumb,[data-theme=dark] .gimg,[data-theme=dark] .pv,[data-theme=dark] .kcol,[data-theme=dark] .cday.out{background:#ffffff09}
+[data-theme=dark] .stepper li span{background:#ffffff14}
+[data-theme=dark] .tbl thead th,[data-theme=dark] .cdh,[data-theme=dark] .ovf{background:#242320}
+[data-theme=dark] .tbl tr.gh td,[data-theme=dark] .tbl.cmp tbody th{background:#262521}
+[data-theme=dark] .tbl tbody tr:hover td{background:#ffffff08}
+[data-theme=dark] .ref,[data-theme=dark] .mi,[data-theme=dark] .fic,[data-theme=dark] .qic,[data-theme=dark] .obi{background:#ffffff0e}
+[data-theme=dark] .upi.img button{background:#1f1e1bdd}
+[data-theme=dark] .pv iframe{background:#fff}
+[data-theme=dark] .ov.in{background:#000000a0}
+[data-theme=dark] .login{background:radial-gradient(1200px 600px at 80% -10%,#a4ad8718,transparent),var(--canvas)}
+[data-theme=dark] .qcard,[data-theme=dark] .obp{background-image:linear-gradient(180deg,#a4ad870d,transparent 60%)}
+[data-theme=dark] .tip{background:#a4ad8714;border-color:#a4ad8740}
+[data-theme=dark] .loading span{border-color:#ffffff1f;border-top-color:var(--forest)}
+[data-theme=dark] .tlb.done{background:#6d685e}[data-theme=dark] .tlb.mute{background:#4a463f}
+[data-theme=dark] .card.decide{border-color:#d9ab5e55;background:linear-gradient(0deg,#d9ab5e0c,#d9ab5e0c),var(--paper)}
+[data-theme=dark] .card.decide h3 .i{color:var(--warn)}
+[data-theme=dark] .chipbtn.on{color:var(--cream)}
+[data-theme=dark] .sbseg a.on{box-shadow:0 1px 3px #0006}
+[data-theme=dark] img{opacity:.94}
+
+/* ───── English, left to right (Phase 4) ───── */
+[dir=ltr] body{font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif}
+[dir=ltr] .i.dir{transform:scaleX(-1)}[dir=ltr] .i.dir.flip{transform:none}
+[dir=ltr] .i.flip:not(.dir){transform:none}
+[dir=ltr] select.sel{background-position:right 9px center;padding-left:12px;padding-right:30px}
+[dir=ltr] .switch span::after{right:auto;left:3px}[dir=ltr] .switch input:checked+span::after{transform:translateX(16px)}
+[dir=ltr] .affix span{left:auto;right:11px}
+[dir=ltr] .badge{left:auto;right:2px}
+[dir=ltr] .bars b{text-align:right}
+[dir=ltr] .dcard small{text-align:left}
+[dir=ltr] .tl li::before{right:auto;left:13px}
+[dir=ltr] .tbl .rs{left:auto;right:0}
+[dir=ltr] .tbl.cmp tbody th{right:auto;left:0}
+[dir=ltr] .gimg .rk{right:auto;left:9px}
+[dir=ltr] .upi.img button{left:auto;right:3px}
+[dir=ltr] .tlh .tlt span{transform:translateX(-50%)}
+@media (max-width:860px){[dir=ltr] .sb{transform:translateX(-100%)}[dir=ltr] .nav-open .sb{transform:none}}
+[dir=ltr] .code{direction:ltr}

@@ -16,9 +16,10 @@
   OS.html = (strings, ...vals) => strings.reduce((a, s, i) => a + s + (i < vals.length ? vals[i] : ''), '');
 
   const LOCALE = 'ar-EG-u-nu-latn';
+  OS.locale = () => document.documentElement.lang === 'en' ? 'en-GB' : LOCALE;
   OS.fmt = {
-    date: v => v ? new Date(v).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' }) : '',
-    datetime: v => v ? new Date(v).toLocaleString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '',
+    date: v => v ? new Date(v).toLocaleDateString(OS.locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '',
+    datetime: v => v ? new Date(v).toLocaleString(OS.locale(), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '',
     num: (v, d = 2) => v == null || v === '' || isNaN(v) ? '' : Number(v).toLocaleString('en-US', { maximumFractionDigits: d }),
     money: (a, c) => a == null || a === '' ? '' : Number(a).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + (c ? ' ' + c : ''),
     rel(v) {
@@ -107,13 +108,14 @@
     compare: 'M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M12 2v20',
     info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01',
     trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+    moon: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z',
     help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',
     calc: 'M5 3h14v18H5zM8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18h4',
     file: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6',
     image: 'M4 4h16v16H4zM4 16l5-5 4 4 2-2 5 5M15 9h.01'
   };
-  OS.icon = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n] || P.doc}"/></svg>`;
-  OS.ICONS = Object.keys(P).filter(k => !['x', 'more', 'chev', 'chevd', 'plus', 'up', 'down', 'drag', 'logout', 'menu', 'side', 'info', 'help', 'trend'].includes(k));
+  OS.icon = (n, cls = '') => `<svg class="i ${cls}${n === 'chev' ? ' dir' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n] || P.doc}"/></svg>`;
+  OS.ICONS = Object.keys(P).filter(k => !['x', 'more', 'chev', 'chevd', 'plus', 'up', 'down', 'drag', 'logout', 'menu', 'side', 'info', 'help', 'trend', 'moon'].includes(k));
 
   // ───────── errors ─────────
   OS.errText = e => {

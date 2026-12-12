@@ -133,13 +133,24 @@
   OS.fail = e => { console.error(e); OS.toast(OS.errText(e), 'bad'); };
 
   // ───────── toast ─────────
+  // kinds: ok (green), bad (red), warn (amber), info (neutral); shown at the top, softly
+  const TICON = { ok: 'done', bad: 'alert', warn: 'alert', info: 'info' };
   OS.toast = (msg, kind = 'ok') => {
+    if (!TICON[kind]) kind = 'ok';
     let box = OS.$('#toasts');
-    if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.append(box); }
+    if (!box) { box = document.createElement('div'); box.id = 'toasts'; document.body.append(box); }
+    while (box.children.length >= 3) box.firstElementChild.remove();
     const t = document.createElement('div');
-    t.className = 'toast ' + kind; t.textContent = msg;
+    t.className = 'toast ' + kind; t.setAttribute('role', kind === 'bad' ? 'alert' : 'status');
+    t.innerHTML = `<span class="ti">${OS.icon(TICON[kind])}</span><p></p><button class="tx" aria-label="إغلاق">${OS.icon('x')}</button>`;
+    OS.$('p', t).textContent = msg;
     box.append(t);
-    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, kind === 'bad' ? 5200 : 2800);
+    let timer;
+    const close = () => { clearTimeout(timer); t.classList.add('out'); setTimeout(() => t.remove(), 320); };
+    const arm = () => { timer = setTimeout(close, kind === 'bad' ? 6000 : 3200); };
+    OS.$('.tx', t).onclick = close;
+    t.onmouseenter = () => clearTimeout(timer); t.onmouseleave = arm;
+    arm();
   };
 
   // ───────── overlays: dialog, sheet, menu ─────────

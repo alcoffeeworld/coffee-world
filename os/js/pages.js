@@ -72,17 +72,65 @@
   const actRow = a => `<li><span class="tli sm">${OS.icon('clock')}</span><div><header>${a.actor_id ? OS.avatar(a.actor_id, 'xs') + `<b>${h(OS.memberName(a.actor_id))}</b>` : '<b>النظام</b>'}<span>${OS.actText(a)}</span>${a.record_id ? `<a href="#/r/${a.record_id}">${h(a.record_title)}</a>` : ''}<time title="${h(OS.fmt.datetime(a.created_at))}">${OS.fmt.rel(a.created_at)}</time></header></div></li>`;
   OS.actRow = actRow;
 
-  // sparkline of cumulative records over the last 30 days (real created_at data only)
+  // growth chart: daily series built only from real created_at / completed_at data
   const DAY = 864e5;
-  const recent = list => list.filter(r => Date.now() - new Date(r.created_at) < 30 * DAY).length;
-  function spark(list) {
-    const N = 30, now = Date.now(), pts = [];
-    for (let i = N - 1; i >= 0; i--) { const t = now - i * DAY; pts.push(list.filter(r => new Date(r.created_at) <= t).length); }
-    const max = Math.max(...pts), min = Math.min(...pts), W = 240, H = 56, pad = 4;
-    const xy = pts.map((v, i) => [i / (N - 1) * W, max === min ? H - pad - (max ? (H - 2 * pad) / 2 : 0) : H - pad - (v - min) / (max - min) * (H - 2 * pad)]);
-    let d = `M${xy[0][0]},${xy[0][1].toFixed(1)}`;
-    for (let i = 1; i < xy.length; i++) { const [x0, y0] = xy[i - 1], [x1, y1] = xy[i], cx = (x0 + x1) / 2; d += ` C${cx.toFixed(1)},${y0.toFixed(1)} ${cx.toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`; }
-    return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="sa" d="${d} L${W},${H} L0,${H}Z"/><path class="sl" d="${d}"/></svg>`;
+  const PERIODS = [[7, '7 أيام'], [30, '30 يومًا'], [90, '90 يومًا'], [0, 'كل الأيام']];
+  const closedAt = r => OS.isClosed(r) ? new Date(r.completed_at || r.updated_at || r.created_at) : null;
+  function series(list, mode, days) {
+    const end = new Date(); end.setHours(23, 59, 59, 999);
+    if (!days) { const first = list.reduce((m, r) => Math.min(m, +new Date(r.created_at)), Date.now()); days = Math.min(365, Math.max(7, Math.ceil((end - first) / DAY))); }
+    const out = [];
+    for (let i = days - 1; i >= 0; i--) {
+      const t = new Date(end - i * DAY), t0 = new Date(t - DAY);
+      const v = list.filter(r => new Date(r.created_at) <= t && (mode !== 'open' || !(closedAt(r) && closedAt(r) <= t))).length;
+      out.push({ t, v, add: list.filter(r => { const c = new Date(r.created_at); return c <= t && c > t0; }).length });
+    }
+    return out;
+  }
+  function chart(pts) {
+    const W = 300, H = 100, top = 10, bot = 4, max = Math.max(...pts.map(p => p.v)), n = pts.length;
+    const y = v => max ? top + (1 - v / max) * (H - top - bot) : H - bot;
+    const xy = pts.map((p, i) => [n > 1 ? i / (n - 1) * W : W / 2, y(p.v)]);
+    // monotone cubic (no overshoot): smooth like a chart, never shows values that did not happen
+    const dx = [], sl = [], m = [];
+    for (let i = 0; i < n - 1; i++) { dx.push(xy[i + 1][0] - xy[i][0]); sl.push((xy[i + 1][1] - xy[i][1]) / dx[i]); }
+    for (let i = 0; i < n; i++) m.push(i === 0 ? sl[0] || 0 : i === n - 1 ? sl[n - 2] : sl[i - 1] * sl[i] <= 0 ? 0 : 3 * (dx[i - 1] + dx[i]) / ((2 * dx[i] + dx[i - 1]) / sl[i - 1] + (dx[i] + 2 * dx[i - 1]) / sl[i]));
+    const f = v => v.toFixed(1);
+    let d = `M${f(xy[0][0])},${f(xy[0][1])}`;
+    for (let i = 0; i < n - 1; i++) { const [x0, y0] = xy[i], [x1, y1] = xy[i + 1], k = dx[i] / 3; d += ` C${f(x0 + k)},${f(y0 + m[i] * k)} ${f(x1 - k)},${f(y1 - m[i + 1] * k)} ${f(x1)},${f(y1)}`; }
+    return { xy, W, H, svg: `<svg class="gch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="gfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="ga" d="${d} L${W},${H} L0,${H}Z" fill="url(#gfill)"/><path class="gl" d="${d}"/></svg>` };
+  }
+  // KPI card with an interactive growth chart and its own period picker
+  function kpiCard(o) {
+    const days = OS.local.get('kpi-days-' + o.t, 30);
+    return `<div class="kpi ${o.tone || ''}" data-kpi="${o.t}" data-href="${o.href}">
+      <div class="kh"><div><span class="kl">${o.label}</span><b class="kn num">${OS.fmt.num(o.n)}</b></div><span class="kic">${OS.icon(o.icon)}</span></div>
+      <div class="kch" tabindex="0" aria-label="${h(o.label)}"></div>
+      <div class="kf"><label class="kper">${OS.icon('calendar', 'sm')}<select aria-label="الفترة">${PERIODS.map(([v, l]) => `<option value="${v}"${v === days ? ' selected' : ''}>${l}</option>`).join('')}</select>${OS.icon('chevd', 'sm')}</label><a class="kgo" href="${o.href}">عرض الكل${OS.icon('chev', 'sm flip')}</a></div></div>`;
+  }
+  function bindKpi(card, o) {
+    const box = OS.$('.kch', card), sel = OS.$('select', card);
+    const draw = () => {
+      const days = +sel.value, pts = series(o.list, o.mode, days), c = chart(pts), last = pts[pts.length - 1].v, delta = last - pts[0].v;
+      const sub = o.sub ? o.sub() : (delta ? `<span class="${delta > 0 ? 'kup' : 'kdn'}">${delta > 0 ? '+' : ''}${delta}</span> خلال الفترة` : 'دون تغيير خلال الفترة');
+      box.innerHTML = `<div class="kpl">${c.svg}<span class="gdot" hidden></span><span class="gtip" hidden></span></div><span class="ksub">${sub}</span>`;
+      const dot = OS.$('.gdot', box), tip = OS.$('.gtip', box), svg = OS.$('svg', box), pl = OS.$('.kpl', box);
+      const show = i => {
+        const p = pts[i], [x, yv] = c.xy[i], lx = x / c.W * 100, ty = yv / c.H * 100;
+        dot.hidden = tip.hidden = false; dot.style.left = lx + '%'; dot.style.top = ty + '%';
+        tip.innerHTML = `<time>${h(OS.fmt.date(p.t))}</time><b>${o.unit}: <span class="num">${OS.fmt.num(p.v)}</span></b>${p.add ? `<small><span class="num">+${p.add}</span> جديد في هذا اليوم</small>` : ''}`;
+        tip.style.top = ty + '%'; tip.style.left = lx + '%'; tip.style.setProperty('--tx', lx > 70 ? '-88%' : lx < 30 ? '-12%' : '-50%'); tip.style.setProperty('--ax', lx > 70 ? '88%' : lx < 30 ? '12%' : '50%'); tip.classList.toggle('below', ty < 45);
+      };
+      const at = e => { const r = svg.getBoundingClientRect(); return Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * (pts.length - 1)); };
+      pl.onpointermove = e => show(at(e));
+      box.onpointerleave = box.onblur = () => { dot.hidden = tip.hidden = true; };
+      let ki = pts.length - 1;
+      box.onkeydown = e => { if (!/Arrow(Left|Right)/.test(e.key)) return; e.preventDefault(); ki = Math.min(pts.length - 1, Math.max(0, ki + (e.key === 'ArrowRight' ? 1 : -1))); show(ki); };
+      box.onfocus = () => show(ki);
+    };
+    sel.onchange = () => { OS.local.set('kpi-days-' + o.t, +sel.value); draw(); };
+    card.onclick = e => { if (!e.target.closest('select,label,a,.kch')) OS.go(o.href); };
+    draw();
   }
 
   // ───────── onboarding: horizontal step plan with direct actions ─────────
@@ -138,22 +186,19 @@
     const stages = OS.statusesOf('sourcing'), src = open('sourcing');
     const dateTxt = new Date().toLocaleDateString(OS.locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     const tipOff = OS.local.get('tip-k', false);
-    const kpi = (t, n, label, href, icon, foot, tone = '') => `<a class="kpi ${tone}" href="${href}">
-        <span class="kh"><span class="kl">${label}</span><span class="kic">${OS.icon(icon)}</span></span>
-        <b class="kn num">${n}</b>${spark(L(t))}
-        <span class="kf"><span>${foot}</span><span class="kgo">عرض الكل${OS.icon('chev', 'sm flip')}</span></span></a>`;
+    const kpis = [
+      { t: 'product', list: L('product'), mode: 'total', unit: 'الإجمالي', n: L('product').length, label: 'المنتجات والخدمات', href: '#/catalog', icon: 'box' },
+      { t: 'company', list: L('company'), mode: 'total', unit: 'الإجمالي', n: L('company').length, label: 'الشركات والموردون', href: '#/companies', icon: 'building' },
+      { t: 'sourcing', list: L('sourcing'), mode: 'open', unit: 'مفتوحة', n: src.length, label: 'طلبات توريد مفتوحة', href: '#/sourcing', icon: 'route', sub: () => `${open('quotation').length} عرض سعر قيد المراجعة` },
+      { t: 'task', list: L('task'), mode: 'open', unit: 'مفتوحة', n: tasks.length, label: 'مهام مفتوحة', href: '#/tasks', icon: 'check', tone: late.length ? 'bad' : '', sub: () => late.length ? `<span class="kdn">${late.length} متأخرة</span>` : 'لا مهام متأخرة' }
+    ];
     page.innerHTML = `<header class="ph hello"><div><h1>${hour < 12 ? 'صباح الخير' : 'مساء الخير'}، ${h((me.name || '').split(' ')[0] || '')}</h1><p>هذه صورة سريعة عن عمل الفريق اليوم.</p></div>
         <div class="datechip">${OS.icon('calendar')}<span>${dateTxt}</span></div></header>
       ${onboard(total)}
       ${OS.can('create') ? `<section class="qcard"><div class="ch"><h3>الوصول السريع</h3><button class="link sm" data-import>استيراد من Excel</button></div>
         <div class="qrow">${[['product', 'منتج جديد'], ['company', 'شركة أو مورد'], ['sourcing', 'طلب توريد'], ['quotation', 'عرض سعر'], ['task', 'مهمة'], ['request', 'طلب داخلي']].filter(([t]) => OS.type(t)).map(([t, l]) => `<button class="qi" data-new="${t}"><span class="qic">${OS.icon(OS.type(t)?.icon)}</span><span>${l}</span></button>`).join('')}</div></section>` : ''}
       ${!tipOff ? `<div class="tip" id="tip">${OS.icon('info')}<p>اضغط <kbd>${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd> في أي مكان للبحث في كل السجلات أو للانتقال بين الصفحات بسرعة. <button class="link" id="tipgo">جرّبه الآن</button></p><button class="tbtn sm" id="tipx" aria-label="إخفاء">${OS.icon('x')}</button></div>` : ''}
-      <div class="kpis">
-        ${kpi('product', L('product').length, 'المنتجات والخدمات', '#/catalog', 'box', `+${recent(L('product'))} آخر 30 يومًا`)}
-        ${kpi('company', L('company').length, 'الشركات والموردون', '#/companies', 'building', `+${recent(L('company'))} آخر 30 يومًا`)}
-        ${kpi('sourcing', src.length, 'طلبات توريد مفتوحة', '#/sourcing', 'route', `${open('quotation').length} عرض سعر قيد المراجعة`)}
-        ${kpi('task', tasks.length, 'مهام مفتوحة', '#/tasks', 'check', late.length ? `<span class="late">${late.length} متأخرة</span>` : 'لا مهام متأخرة', late.length ? 'bad' : '')}
-      </div>
+      <div class="kpis">${kpis.map(kpiCard).join('')}</div>
       <div class="grid2">
         <section class="card"><div class="ch"><h3>مهامي القادمة</h3><a class="link sm" href="#/my">كل عملي</a></div>
           ${mine.length ? `<ul class="lst">${mine.slice(0, 7).map(t => `<li data-go="${t.id}"><div class="lm"><b>${h(t.title)}</b><span class="sub">${t.due_at ? `<span class="${OS.isOverdue(t) ? 'late' : ''}">${OS.fmt.date(t.due_at)}</span>` : 'بدون موعد'}</span></div><div class="lr">${OS.pill(t.status_id)}</div></li>`).join('')}</ul>` : '<div class="empty sm"><p>لا توجد مهام مسندة إليك.</p></div>'}</section>
@@ -163,6 +208,7 @@
       <section class="card"><div class="ch"><h3>الأقسام</h3><a class="link sm" href="#/departments">كل الأقسام</a></div><div class="dgrid">${OS.myDepts().map(d => deptCard(d, true)).join('') || '<div class="empty sm"><p>لم تُضف إلى أي قسم بعد.</p></div>'}</div></section>
       <section class="card"><div class="ch"><h3>آخر النشاط</h3></div>${acts.length ? `<ol class="tl">${acts.map(actRow).join('')}</ol>` : '<div class="empty sm"><p>لا يوجد نشاط بعد.</p></div>'}</section>`;
     bindCommon(page);
+    kpis.forEach(o => bindKpi(OS.$(`[data-kpi=${o.t}]`, page), o));
     page.addEventListener('click', e => {
       const b = e.target.closest('[data-ob]'); if (b) return obAction(b.dataset.ob);
       if (e.target.closest('[data-ob-hide]')) { OS.local.set('ob-hide', true); OS.$('#obp', page)?.remove(); OS.toast('تم إخفاء خطوات البدء'); }

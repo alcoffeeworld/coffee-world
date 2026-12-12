@@ -1169,11 +1169,35 @@ body{font-size:14.5px;letter-spacing:-.003em}
 .fchips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .ph h1,.hello h1{color:var(--ink)}
 .ag.open .agd{border-color:var(--accent)}
-/* soft pearl boxes */
-:root{--pearl:linear-gradient(180deg,#ffffffb3 0,#ffffff00 42%),linear-gradient(165deg,#ffffff 0%,#fafcfc 45%,#f2f7f7 100%);--pearlsh:0 1px 0 #ffffffcc inset,0 0 0 1px #ffffff80 inset,0 1px 2px #2b3a450a,0 10px 28px -14px #2b3a4529}
-:root[data-theme=dark]{--pearl:linear-gradient(180deg,#ffffff0a 0,#ffffff00 40%),linear-gradient(165deg,#1e2a32 0%,#1a242b 50%,#172027 100%);--pearlsh:0 1px 0 #ffffff0d inset,0 1px 2px #0000002e,0 12px 30px -16px #00000066}
-.card,.kpi,.dcard,.fstrip,.qcard,.tip{background:var(--pearl);border-color:#2b3a4512;box-shadow:var(--pearlsh)}
-[data-theme=dark] :is(.card,.kpi,.dcard,.fstrip,.qcard,.tip){border-color:#ffffff12}
-:is(.kpi,.dcard){transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
-:is(.kpi,.dcard):hover{transform:translateY(-2px);box-shadow:0 1px 0 #ffffffcc inset,0 2px 4px #2b3a450d,0 16px 34px -16px #2b3a4538}
+/* glass boxes: same tone as the canvas, thin light rim + soft shadow */
+:root{--gbg:linear-gradient(180deg,#ffffff59 0%,#ffffff1f 100%);--grim:#ffffffb3;--gsh:inset 0 1px 0 #ffffffe6,0 0 0 1px #2b3a450d,0 1px 2px #2b3a450f,0 10px 30px -18px #2b3a4540;--gshh:inset 0 1px 0 #ffffffe6,0 0 0 1px #2b3a4514,0 2px 6px #2b3a4512,0 18px 40px -20px #2b3a4559;--soft:#2b3a450a}
+:root[data-theme=dark]{--gbg:linear-gradient(180deg,#ffffff0d 0%,#ffffff05 100%);--grim:#ffffff14;--gsh:inset 0 1px 0 #ffffff12,0 1px 2px #0000002e,0 12px 30px -18px #00000080;--gshh:inset 0 1px 0 #ffffff1a,0 2px 6px #00000040,0 18px 40px -18px #00000099;--soft:#ffffff0a}
+.card,.kpi,.dcard,.fstrip,.qcard,.tip{background:var(--gbg);border:1px solid var(--grim);box-shadow:var(--gsh);-webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px)}
+@media (min-width:861px){.sb{background:transparent;border-inline-end-color:#2b3a4512}[data-theme=dark] .sb{border-inline-end-color:#ffffff10}}
+.qa,.fnext{background:var(--soft)}
+:is(.kpi,.dcard){transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+:is(.kpi,.dcard):hover{transform:translateY(-2px);box-shadow:var(--gshh);border-color:var(--grim)}
 @media (prefers-reduced-motion:reduce){:is(.kpi,.dcard):hover{transform:none}}
+/* compact KPI: icon+label row, number with the chart beside it */
+.kpi{padding:14px 16px;gap:8px}
+.kpi .kh{align-items:center;justify-content:flex-start;gap:9px}
+.kpi .kic{width:30px;height:30px;border-radius:9px;background:var(--soft)}
+.kpi .kic .i{width:16px;height:16px}
+.kpi .kl{flex:1;min-width:0;font-size:.86rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .kgo{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;color:var(--muted)}
+.kpi:hover .kgo{color:var(--accent);background:var(--accentsoft)}
+.kpi .kbx{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:14px}
+.kpi .kvx{display:grid;gap:4px;justify-items:start}
+.kpi .kn{font-size:1.9rem;margin:0;line-height:1.05}
+.kpi .kper{font-size:.74rem;color:var(--muted)}
+.kpi .kch{margin:0}
+.kpi .gch{height:46px}
+.kpi .ksub{margin-top:4px;font-size:.74rem;text-align:end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpis{gap:12px}
+.qrow,.datechip,.sbcard{background:var(--gbg);border-color:var(--grim);box-shadow:var(--gsh)}
+.qcard .qrow{box-shadow:none;background:var(--soft);border-color:transparent}
+:root{--tile:#ffffff80;--tilebd:#ffffffcc;--tilesh:inset 0 1px 0 #fff,0 1px 2px #2b3a4512}
+:root[data-theme=dark]{--tile:#ffffff0f;--tilebd:#ffffff14;--tilesh:inset 0 1px 0 #ffffff10,0 1px 2px #0000003d}
+.sbseg a.on{background:var(--tile);box-shadow:var(--tilesh)}
+:root:root :is(.card,.card.decide,.kpi,.dcard,.fstrip,.qcard,.tip,.infobox,.stat,.dhead,.ccard,.tblw,.gcard,.kcard,.cal,.ocard,.pcard,.wsec,.lbox,.gbox,.totals>div,.datechip,.sbcard){background:var(--gbg);border-color:var(--grim);box-shadow:var(--gsh);-webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px)}
+:root:root :is(.subtabs button.on,.seg button.on){background:var(--tile);box-shadow:var(--tilesh)}

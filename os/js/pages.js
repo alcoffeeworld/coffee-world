@@ -121,9 +121,9 @@
   function kpiCard(o) {
     const days = OS.local.get('kpi-days-' + o.t, 30);
     return `<div class="kpi ${o.tone || ''}" data-kpi="${o.t}" data-href="${o.href}">
-      <div class="kh"><div><span class="kl">${o.label}</span><b class="kn num">${OS.fmt.num(o.n)}</b></div><span class="kic">${OS.icon(o.icon)}</span></div>
-      <div class="kch" tabindex="0" aria-label="${h(o.label)}"></div>
-      <div class="kf"><label class="kper">${OS.icon('calendar', 'sm')}<select aria-label="الفترة">${PERIODS.map(([v, l]) => `<option value="${v}"${v === days ? ' selected' : ''}>${l}</option>`).join('')}</select>${OS.icon('chevd', 'sm')}</label><a class="kgo" href="${o.href}">عرض الكل${OS.icon('chev', 'sm flip')}</a></div></div>`;
+      <div class="kh"><span class="kic">${OS.icon(o.icon)}</span><span class="kl">${o.label}</span><a class="kgo" href="${o.href}" aria-label="عرض الكل">${OS.icon('chev', 'sm flip')}</a></div>
+      <div class="kbx"><div class="kvx"><b class="kn num">${OS.fmt.num(o.n)}</b><label class="kper">${OS.icon('calendar', 'sm')}<select aria-label="الفترة">${PERIODS.map(([v, l]) => `<option value="${v}"${v === days ? ' selected' : ''}>${l}</option>`).join('')}</select>${OS.icon('chevd', 'sm')}</label></div>
+      <div class="kch" tabindex="0" aria-label="${h(o.label)}"></div></div></div>`;
   }
   function bindKpi(card, o) {
     const box = OS.$('.kch', card), sel = OS.$('select', card);

@@ -857,3 +857,11 @@ details.more{margin-top:16px}details.more>summary{cursor:pointer;color:var(--mut
   .tll small{display:none}
   .wcard-sheet .sheet{width:100vw}
 }
+
+/* coordination (Phase 3) */
+.card.decide{border-color:#b8873a55;background:linear-gradient(0deg,#b8873a08,#b8873a08),var(--card,#fff);margin-bottom:16px}
+.card.decide h3{display:flex;align-items:center;gap:7px}.card.decide h3 .i{width:18px;height:18px;color:#a0702a}
+.card.decide h4{margin:12px 0 4px;font-weight:600}
+.card.decide .lr .btn{white-space:nowrap}
+.cosec p{line-height:1.7;margin:0 0 10px}.cosec p .i{width:15px;height:15px;vertical-align:-3px;margin-inline-end:4px}
+.cosec .btn{margin:0 0 6px 6px}

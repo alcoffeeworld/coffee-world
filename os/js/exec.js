@@ -163,13 +163,19 @@
       try {
         if (k === 'start') await setBase('in_progress', '');
         if (k === 'submit' || k === 'finish') {
+          const tgt = OS.statusByBase(st.r.type_key, k === 'submit' ? 'in_review' : 'completed');
+          if (OS.meta.coord && tgt?.require_checklist && cl.length && clDone < cl.length) return OS.toast(`أكمل قائمة التحقق أولًا (${clDone} من ${cl.length}). هذه المرحلة تتطلب قائمة مكتملة.`, 'bad');
           if (cl.length && clDone < cl.length && !await OS.confirm(`قائمة التحقق غير مكتملة (${clDone} من ${cl.length}). ${k === 'submit' ? 'تسليم' : 'إنهاء'} رغم ذلك؟`, { ok: k === 'submit' ? 'تسليم' : 'إنهاء' })) return;
           await setBase(k === 'submit' ? 'in_review' : 'completed', '');
           OS.toast(k === 'submit' ? 'سُلّمت للمراجعة' : 'أُنجزت المهمة');
         }
         if (k === 'wait' || k === 'block') { const v = await OS.ask(k === 'wait' ? 'ماذا تنتظر؟' : 'ما الذي يوقف العمل؟', { label: 'السبب يظهر للمدير وللفريق', textarea: true }); if (v == null) return; await setBase(k === 'wait' ? 'waiting' : 'blocked', v); }
         if (k === 'resume') await setBase('in_progress', '');
-        if (k === 'approve') { await setBase('completed', ''); OS.toast('تم الاعتماد'); }
+        if (k === 'approve') {
+          const tgt = OS.statusByBase(st.r.type_key, 'completed');
+          if (OS.meta.coord && tgt?.require_checklist && cl.length && clDone < cl.length) return OS.toast(`قائمة التحقق غير مكتملة (${clDone} من ${cl.length}). اطلب تعديلًا بدل الاعتماد.`, 'bad');
+          await setBase('completed', ''); OS.toast('تم الاعتماد');
+        }
         if (k === 'revise') { const v = await OS.ask('ما المطلوب تعديله؟', { label: 'ملاحظات المراجعة', textarea: true }); if (v == null) return; await setBase('revision', v); }
         draw();
       } catch (er) { OS.fail(er); }

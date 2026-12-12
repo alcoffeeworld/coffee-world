@@ -1,0 +1,383 @@
+/* Coffee OS: shell + workspace pages */
+(function () {
+  'use strict';
+  const OS = window.OS, h = OS.h, R = OS.routes;
+
+  // ───────── navigation ─────────
+  const NAV = [
+    ['مساحة العمل', [['overview', 'نظرة عامة', 'home'], ['my', 'عملي', 'me'], ['departments', 'الأقسام', 'grid'], ['catalog', 'الكتالوج', 'box'], ['companies', 'الشركات', 'building'], ['markets', 'الأسواق والمصادر', 'globe'], ['sourcing', 'التوريد', 'route'], ['operations', 'العمليات', 'swap'], ['tasks', 'المهام', 'check'], ['documents', 'المستندات', 'doc']]],
+    ['الإدارة', [['team', 'الفريق', 'team'], ['settings', 'الإعدادات', 'settings']]]
+  ];
+  OS.routeGroup = r => ({ d: 'departments', categories: 'catalog' })[r.name] || r.name;
+  OS.NAV = NAV;
+
+  OS.buildShell = () => {
+    const ws = OS.meta.workspace, me = OS.meta.me;
+    OS.$('#sb').innerHTML = `
+      <div class="sbtop"><a class="brand" href="#/overview"><span class="logo">${OS.icon('bean')}</span><span class="bt"><b>${h(ws.name || 'Coffee OS')}</b><small>نظام التشغيل الداخلي</small></span></a>
+        <button class="btn icon ghost sbtog" id="sbtog" aria-label="طي القائمة الجانبية">${OS.icon('side')}</button></div>
+      <nav class="snav" aria-label="القائمة الرئيسية">${NAV.map(([g, items]) => `<p class="ngrp">${g}</p>${items.map(([k, l, ic]) => `<a href="#/${k}" data-r="${k}" title="${l}">${OS.icon(ic)}<span>${l}</span>${k === 'tasks' ? '<b class="count" id="nav-late"></b>' : ''}</a>`).join('')}`).join('')}</nav>
+      <div class="sbfoot"><button class="me" id="mebtn">${OS.avatar(me.id, 'sm')}<span><b>${h(me.name || me.email)}</b><small>${h(OS.meta.role?.name || me.role)}</small></span></button></div>`;
+    OS.$('#sbtog').onclick = () => { const c = !document.body.classList.contains('sb-mini'); document.body.classList.toggle('sb-mini', c); OS.local.set('sbmini', c); };
+    if (OS.local.get('sbmini', false)) document.body.classList.add('sb-mini');
+    OS.$('#mebtn').onclick = e => accountMenu(e.currentTarget);
+    OS.$('#top').innerHTML = `
+      <button class="btn icon ghost mnav" id="mnav" aria-label="فتح القائمة">${OS.icon('menu')}</button>
+      <button class="gsearch" id="gsearch">${OS.icon('search')}<span>ابحث عن أي شيء…</span><kbd>${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd></button>
+      <div class="topr">
+        ${OS.can('create') ? `<button class="btn pri sm" id="qcreate">${OS.icon('plus')}<span>إضافة</span></button>` : ''}
+        <button class="btn icon ghost" id="bell" aria-label="الإشعارات">${OS.icon('bell')}<b class="badge" id="bellc" hidden></b></button>
+        <button class="btn ghost sm wsbtn" id="wsbtn">${OS.icon('grid')}<span>${h(ws.name || 'Coffee OS')}</span>${OS.icon('chevd', 'sm')}</button>
+        <button class="btn icon ghost acct" id="acct" aria-label="الحساب">${OS.avatar(me.id, 'sm')}</button>
+      </div>`;
+    OS.$('#mnav').onclick = () => document.body.classList.toggle('nav-open');
+    OS.$('#scrim').onclick = () => document.body.classList.remove('nav-open');
+    OS.$('#gsearch').onclick = () => OS.palette();
+    OS.$('#acct').onclick = e => accountMenu(e.currentTarget);
+    OS.$('#bell').onclick = e => OS.notifPanel(e.currentTarget);
+    OS.$('#wsbtn').onclick = e => OS.menu(e.currentTarget, [{ head: 'مساحات العمل' }, { label: ws.name || 'Coffee OS', icon: 'check', on: true }, '-', { label: 'لوحة الموقع العام', icon: 'link', onClick: () => window.open('../admin/', '_blank') }, { label: 'الموقع العام', icon: 'globe', onClick: () => window.open('../', '_blank') }]);
+    const qc = OS.$('#qcreate'); if (qc) qc.onclick = e => OS.menu(e.currentTarget, [{ head: 'إضافة سريعة' }, ...OS.activeTypes().map(t => ({ label: t.name, icon: t.icon, onClick: () => OS.quickCreate(t.key) }))]);
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); OS.palette(); }
+    });
+  };
+  function accountMenu(btn) {
+    const me = OS.meta.me;
+    OS.menu(btn, [{ head: me.email }, { label: 'ملفي الشخصي', icon: 'user', onClick: () => OS.profileDialog() }, { label: 'عملي', icon: 'me', onClick: () => OS.go('#/my') }, '-', { label: 'تسجيل الخروج', icon: 'logout', danger: true, onClick: async () => { await OS.sb.auth.signOut(); location.reload(); } }]);
+  }
+  OS.profileDialog = () => {
+    const me = OS.meta.me;
+    const d = OS.dialog({ title: 'ملفي الشخصي', body: `<label class="fld"><span>الاسم</span><input class="inp" id="pn" value="${h(me.name)}"></label><label class="fld"><span>المسمى الوظيفي</span><input class="inp" id="pt" value="${h(me.title)}"></label><p class="muted sm">البريد: ${h(me.email)} · الدور: ${h(OS.meta.role?.name || me.role)}</p>`, foot: '<button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>حفظ</button>' });
+    OS.$('[data-c]', d.el).onclick = () => d.close();
+    OS.$('[data-ok]', d.el).onclick = async () => { try { await OS.q(OS.sb.from('os_members').update({ name: OS.$('#pn', d.el).value.trim(), title: OS.$('#pt', d.el).value.trim() }).eq('id', me.id)); await OS.loadMeta(); OS.buildShell(); d.close(); OS.toast('تم الحفظ'); } catch (e) { OS.fail(e); } };
+  };
+
+  // ───────── shared bits ─────────
+  const ph = (title, sub, actions = '') => `<header class="ph"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${actions ? `<div class="acts">${actions}</div>` : ''}</header>`;
+  OS.ph = ph;
+  const tabsHtml = (tabs, cur) => `<div class="tabs" role="tablist">${tabs.map(([k, l, n]) => `<button role="tab" data-tab="${k}" class="${k === cur ? 'on' : ''}" aria-selected="${k === cur}">${l}${n != null ? ` <small>${n}</small>` : ''}</button>`).join('')}</div>`;
+  OS.tabsHtml = tabsHtml;
+  const stat = (n, l, href, icon, tone = '') => `<a class="stat ${tone}" href="${href}">${OS.icon(icon)}<b class="num">${n}</b><span>${l}</span></a>`;
+  const actRow = a => `<li><span class="tli sm">${OS.icon('clock')}</span><div><header>${a.actor_id ? OS.avatar(a.actor_id, 'xs') + `<b>${h(OS.memberName(a.actor_id))}</b>` : '<b>النظام</b>'}<span>${OS.actText(a)}</span>${a.record_id ? `<a href="#/r/${a.record_id}">${h(a.record_title)}</a>` : ''}<time title="${h(OS.fmt.datetime(a.created_at))}">${OS.fmt.rel(a.created_at)}</time></header></div></li>`;
+  OS.actRow = actRow;
+
+  // ───────── overview ─────────
+  R.overview = async page => {
+    await OS.store.ensure(['product', 'company', 'sourcing', 'quotation', 'task', 'request']);
+    const L = t => OS.store.list(t), open = t => L(t).filter(r => !OS.isClosed(r));
+    const me = OS.meta.me, tasks = open('task'), late = tasks.filter(OS.isOverdue), mine = tasks.filter(t => t.owner_id === me.id).sort(OS.by(t => t.due_at || '9999'));
+    const total = ['product', 'company', 'sourcing', 'task'].reduce((n, t) => n + L(t).length, 0);
+    const acts = await OS.activity.recent(15).catch(() => []);
+    const hour = new Date().getHours();
+    const stages = OS.statusesOf('sourcing'), src = open('sourcing');
+    page.innerHTML = `${ph(`${hour < 12 ? 'صباح الخير' : 'مساء الخير'}، ${h((me.name || '').split(' ')[0] || '')}`, new Date().toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}
+      ${OS.can('create') ? `<div class="quick">${[['product', 'منتج'], ['company', 'شركة'], ['sourcing', 'طلب توريد'], ['task', 'مهمة'], ['request', 'طلب داخلي']].map(([t, l]) => `<button class="qa" data-new="${t}">${OS.icon(OS.type(t)?.icon)}<span>${l}</span></button>`).join('')}<button class="qa" data-import>${OS.icon('upload')}<span>استيراد</span></button></div>` : ''}
+      ${!total ? `<section class="card onboard"><h3>ابدأ ببناء نظامك</h3><p class="muted">النظام فارغ عمدًا: لا منتجات ولا تصنيفات جاهزة. هذه الخطوات تبني المحرك حسب عملكم.</p>
+        <ol class="steps"><li><a href="#/departments">راجع الأقسام الستة</a> وعدّل أسماءها ومسؤوليها.</li><li><a href="#/categories">أنشئ شجرة التصنيفات</a> لكل قسم.</li><li><a href="#/settings/fields">عرّف الحقول</a> التي تحتاجونها لكل نوع وتصنيف.</li><li><a href="#/team">أضف الفريق</a> وحدد الأدوار والصلاحيات.</li><li>أضف أول منتج أو شركة، أو <button class="link" data-import>استورد ملف Excel</button>.</li></ol></section>` : ''}
+      <div class="stats">
+        ${stat(L('product').length, 'منتج وخدمة', '#/catalog', 'box')}
+        ${stat(L('company').length, 'شركة ومورد', '#/companies', 'building')}
+        ${stat(src.length, 'طلب توريد مفتوح', '#/sourcing', 'route')}
+        ${stat(open('quotation').length, 'عرض سعر قيد المراجعة', '#/sourcing/quotes', 'receipt')}
+        ${stat(tasks.length, 'مهمة مفتوحة', '#/tasks', 'check')}
+        ${stat(late.length, 'مهمة متأخرة', '#/tasks/late', 'clock', late.length ? 'bad' : '')}
+      </div>
+      <div class="grid2">
+        <section class="card"><div class="ch"><h3>مهامي القادمة</h3><a class="link sm" href="#/my">كل عملي</a></div>
+          ${mine.length ? `<ul class="lst">${mine.slice(0, 7).map(t => `<li data-go="${t.id}"><div class="lm"><b>${h(t.title)}</b><span class="sub">${t.due_at ? `<span class="${OS.isOverdue(t) ? 'late' : ''}">${OS.fmt.date(t.due_at)}</span>` : 'بدون موعد'}</span></div><div class="lr">${OS.pill(t.status_id)}</div></li>`).join('')}</ul>` : '<div class="empty sm"><p>لا توجد مهام مسندة إليك.</p></div>'}</section>
+        <section class="card"><div class="ch"><h3>مراحل التوريد</h3><a class="link sm" href="#/sourcing">التوريد</a></div>
+          ${src.length ? `<ul class="bars">${stages.map(s => { const n = src.filter(r => r.status_id === s.id).length; return `<li><span>${h(s.name)}</span><i style="--w:${src.length ? n / src.length * 100 : 0}%;--c:${h(s.color)}"></i><b class="num">${n}</b></li>`; }).join('')}</ul>` : '<div class="empty sm"><p>لا توجد طلبات توريد مفتوحة.</p></div>'}</section>
+      </div>
+      <section class="card"><div class="ch"><h3>الأقسام</h3><a class="link sm" href="#/departments">كل الأقسام</a></div><div class="dgrid">${OS.activeDepts().map(d => deptCard(d)).join('')}</div></section>
+      <section class="card"><div class="ch"><h3>آخر النشاط</h3></div>${acts.length ? `<ol class="tl">${acts.map(actRow).join('')}</ol>` : '<div class="empty sm"><p>لا يوجد نشاط بعد.</p></div>'}</section>`;
+    bindCommon(page);
+  };
+  function deptCard(d) {
+    const ids = [...OS.store.recs.values()].filter(r => !r.archived_at && r._depts.includes(d.id));
+    const tasks = ids.filter(r => r.type_key === 'task' && !OS.isClosed(r)).length;
+    return `<a class="dcard" href="#/d/${d.id}" style="--c:${h(d.color)}"><span class="dic">${OS.icon(d.icon)}</span><b>${h(d.name)}</b><small>${h(d.name_en)}</small>
+      <span class="dmeta"><span>${ids.filter(r => r.type_key !== 'task').length} سجل</span><span>${tasks} مهمة مفتوحة</span>${d.lead_id ? OS.avatar(d.lead_id, 'xs') : ''}</span></a>`;
+  }
+  function bindCommon(el) {
+    el.addEventListener('click', async e => {
+      const n = e.target.closest('[data-new]'); if (n) { const r = await OS.quickCreate(n.dataset.new); if (r) OS.render(); return; }
+      if (e.target.closest('[data-import]')) return OS.importWizard();
+      if (e.target.closest('a,button,input,select,label')) return;
+      const g = e.target.closest('[data-go]'); if (g) OS.go('#/r/' + g.dataset.go);
+    });
+  }
+  OS.bindCommon = bindCommon;
+
+  // ───────── my work ─────────
+  R.my = async page => {
+    await OS.store.ensure(OS.activeTypes().map(t => t.key));
+    const me = OS.meta.me, all = [...OS.store.recs.values()].filter(r => !r.archived_at);
+    const tasks = all.filter(r => r.type_key === 'task' && !OS.isClosed(r) && (r.owner_id === me.id || OS.F.arr(r.data?.participants).includes(me.id)));
+    const t0 = OS.today(), t1 = new Date(t0); t1.setDate(t1.getDate() + 1); const t7 = new Date(t0); t7.setDate(t7.getDate() + 7);
+    const grp = [['متأخرة', tasks.filter(OS.isOverdue), 'bad'], ['اليوم', tasks.filter(t => t.due_at && new Date(t.due_at) >= t0 && new Date(t.due_at) < t1)], ['هذا الأسبوع', tasks.filter(t => t.due_at && new Date(t.due_at) >= t1 && new Date(t.due_at) < t7)], ['لاحقًا', tasks.filter(t => t.due_at && new Date(t.due_at) >= t7)], ['بدون موعد', tasks.filter(t => !t.due_at)]];
+    const myDepts = OS.meta.deptMembers.filter(x => x.member_id === me.id).map(x => x.department_id).concat(OS.meta.departments.filter(d => d.lead_id === me.id).map(d => d.id));
+    const reqs = all.filter(r => r.type_key === 'request' && !OS.isClosed(r) && (myDepts.includes(r.data?.to_department) || r.owner_id === me.id));
+    const fol = all.filter(r => r.type_key === 'company' && r.owner_id === me.id && r.data?.next_followup && new Date(r.data.next_followup) < t7).sort(OS.by(r => r.data.next_followup));
+    const owned = all.filter(r => !['task', 'request'].includes(r.type_key) && r.owner_id === me.id && !OS.isClosed(r)).sort(OS.by('updated_at', -1));
+    const review = all.filter(r => r.type_key === 'task' && OS.F.arr(r.data?.reviewer).includes(me.id) && /مراجعة/.test(OS.status(r.status_id)?.name || ''));
+    const list = (rs, ex = () => '') => `<ul class="lst">${rs.map(t => `<li data-go="${t.id}"><div class="lm"><b>${h(t.title)}</b><span class="sub"><span class="code">${h(t.code)}</span>${ex(t)}</span></div><div class="lr">${OS.pill(t.status_id)}</div></li>`).join('')}</ul>`;
+    page.innerHTML = `${ph('عملي', 'كل ما يخصك في مكان واحد')}
+      <div class="stats sm">${stat(tasks.length, 'مهمة مفتوحة لي', '#/tasks/mine', 'check')}${stat(grp[0][1].length, 'متأخرة', '#/tasks/late', 'clock', grp[0][1].length ? 'bad' : '')}${stat(reqs.length, 'طلب لأقسامي', '#/operations', 'swap')}${stat(fol.length, 'متابعة مستحقة', '#/companies', 'phone')}</div>
+      <div class="grid2">
+        <section class="card"><div class="ch"><h3>مهامي</h3>${OS.can('create') ? `<button class="btn sm ghost" data-new="task">${OS.icon('plus')}مهمة</button>` : ''}</div>
+          ${tasks.length ? grp.filter(g => g[1].length).map(([l, rs, tone]) => `<h4 class="gh2 ${tone || ''}">${l} <small>${rs.length}</small></h4>${list(rs.sort(OS.by(t => t.due_at || '9')), t => t.due_at ? ' · ' + OS.fmt.date(t.due_at) : '')}`).join('') : '<div class="empty sm"><p>لا توجد مهام مفتوحة لك. 👌</p></div>'}</section>
+        <div class="col">
+          ${review.length ? `<section class="card"><h3>بانتظار مراجعتك</h3>${list(review)}</section>` : ''}
+          <section class="card"><h3>طلبات واردة لأقسامي</h3>${reqs.length ? list(reqs, r => { const f = OS.dept(r.data?.from_department); return f ? ' · من ' + h(f.name) : ''; }) : '<p class="muted sm">لا توجد طلبات مفتوحة.</p>'}</section>
+          <section class="card"><h3>متابعات الشركات</h3>${fol.length ? list(fol, r => ' · <span class="' + (new Date(r.data.next_followup) < t0 ? 'late' : '') + '">' + OS.fmt.date(r.data.next_followup) + '</span>') : '<p class="muted sm">لا توجد متابعات خلال الأسبوع.</p>'}</section>
+          <section class="card"><h3>سجلات أنا مسؤول عنها</h3>${owned.length ? list(owned.slice(0, 12), r => ' · ' + h(OS.type(r.type_key)?.name || '')) : '<p class="muted sm">لا شيء بعد.</p>'}</section>
+        </div>
+      </div>`;
+    bindCommon(page);
+  };
+
+  // ───────── departments ─────────
+  R.departments = async page => {
+    await OS.store.ensure(['product', 'company', 'sourcing', 'task', 'request']);
+    const arch = OS.meta.departments.filter(d => d.archived_at);
+    page.innerHTML = `${ph('الأقسام', 'كل قسم مساحة عمل مستقلة. السجل الواحد قد يتبع أكثر من قسم.', OS.can('manage_settings') ? `<button class="btn pri" data-a="add">${OS.icon('plus')}قسم جديد</button><a class="btn ghost" href="#/settings/departments">${OS.icon('settings')}إدارة الأقسام</a>` : '')}
+      <div class="dgrid big">${OS.activeDepts().map(deptCard).join('') || '<div class="empty"><p>لا توجد أقسام.</p></div>'}</div>
+      ${arch.length && OS.can('manage_settings') ? `<details class="more"><summary>أقسام مؤرشفة (${arch.length})</summary><div class="dgrid">${arch.map(deptCard).join('')}</div></details>` : ''}`;
+    const a = OS.$('[data-a=add]', page); if (a) a.onclick = () => OS.deptDialog();
+  };
+
+  R.d = async (page, rt) => {
+    const d = OS.dept(rt.args[0]);
+    if (!d) { page.innerHTML = `<div class="empty">${OS.icon('lock')}<h3>القسم غير متاح</h3></div>`; return; }
+    await OS.store.ensure(['product', 'company', 'sourcing', 'task', 'request']);
+    const inD = r => r._depts.includes(d.id);
+    const members = OS.meta.deptMembers.filter(x => x.department_id === d.id);
+    const canManage = OS.can('manage_settings') || members.some(m => m.member_id === OS.meta.me.id && m.role === 'manager') || d.lead_id === OS.meta.me.id;
+    const tabs = [['overview', 'نظرة عامة'], ['categories', 'التصنيفات'], ['products', 'المنتجات'], ['companies', 'الشركات'], ['sourcing', 'التوريد'], ['tasks', 'المهام'], ['operations', 'العمليات'], ['files', 'الملفات'], ['activity', 'النشاط']];
+    let tab = tabs.some(t => t[0] === rt.args[1]) ? rt.args[1] : 'overview';
+    page.innerHTML = `<header class="dhead" style="--c:${h(d.color)}"><span class="dic lg">${OS.icon(d.icon)}</span><div><nav class="crumbs"><a href="#/departments">الأقسام</a></nav><h1>${h(d.name)}</h1><p>${h(d.description)}${d.name_en ? ` · <span dir="ltr">${h(d.name_en)}</span>` : ''}</p>
+      <div class="rmeta">${d.lead_id ? `<span class="who">${OS.avatar(d.lead_id, 'xs')}المسؤول: ${h(OS.memberName(d.lead_id))}</span>` : ''}<span class="avs">${members.slice(0, 8).map(m => OS.avatar(m.member_id, 'xs')).join('')}</span><span class="tag">${d.access === 'team' ? OS.icon('lock', 'sm') + 'خاص بأعضائه' : 'مرئي للجميع'}</span>${d.archived_at ? '<span class="tag warn">مؤرشف</span>' : ''}</div></div>
+      ${canManage ? `<button class="btn ghost" data-a="edit">${OS.icon('edit')}تعديل القسم</button>` : ''}</header>
+      ${tabsHtml(tabs, tab)}<div class="tabc"></div>`;
+    const tc = OS.$('.tabc', page);
+    const show = async k => {
+      tab = k; history.replaceState(null, '', '#/d/' + d.id + (k === 'overview' ? '' : '/' + k));
+      OS.$$('[data-tab]', page).forEach(b => { b.classList.toggle('on', b.dataset.tab === k); b.setAttribute('aria-selected', b.dataset.tab === k); });
+      tc.innerHTML = '<div class="loading"><span></span></div>';
+      const defs = { depts: [d.id] };
+      try {
+        if (k === 'overview') {
+          const rs = [...OS.store.recs.values()].filter(r => !r.archived_at && inD(r));
+          const acts = await OS.activity.forDept(d.id).catch(() => []);
+          const c = t => rs.filter(r => r.type_key === t).length;
+          tc.innerHTML = `<div class="stats sm">${stat(c('product'), 'منتج', `#/d/${d.id}/products`, 'box')}${stat(c('company'), 'شركة', `#/d/${d.id}/companies`, 'building')}${stat(rs.filter(r => r.type_key === 'sourcing' && !OS.isClosed(r)).length, 'توريد مفتوح', `#/d/${d.id}/sourcing`, 'route')}${stat(rs.filter(r => r.type_key === 'task' && !OS.isClosed(r)).length, 'مهمة مفتوحة', `#/d/${d.id}/tasks`, 'check')}${stat(OS.meta.categories.filter(x => x.department_id === d.id && !x.archived_at).length, 'تصنيف', `#/d/${d.id}/categories`, 'folder')}</div>
+            <div class="grid2"><section class="card"><h3>الفريق</h3>${members.length ? `<ul class="lst">${members.map(m => `<li><div class="lm"><span class="who">${OS.avatar(m.member_id, 'sm')}<b>${h(OS.memberName(m.member_id))}</b></span></div><div class="lr"><span class="tag">${{ manager: 'مدير القسم', member: 'عضو', viewer: 'مشاهد' }[m.role]}</span></div></li>`).join('')}</ul>` : '<p class="muted sm">لم يُضف أعضاء لهذا القسم بعد.</p>'}</section>
+            <section class="card"><h3>آخر النشاط</h3>${acts.length ? `<ol class="tl">${acts.slice(0, 12).map(actRow).join('')}</ol>` : '<p class="muted sm">لا يوجد نشاط بعد.</p>'}</section></div>`;
+        }
+        else if (k === 'categories') await OS.categoryExplorer(tc, { dept: d.id });
+        else if (k === 'products') await OS.collection(tc, { type: 'product', key: 'd:' + d.id + ':product', base: inD, defaults: defs, dept: d.id });
+        else if (k === 'companies') await OS.collection(tc, { type: 'company', key: 'd:' + d.id + ':company', base: inD, defaults: defs, dept: d.id });
+        else if (k === 'sourcing') await OS.collection(tc, { type: 'sourcing', key: 'd:' + d.id + ':sourcing', base: inD, defaults: defs, dept: d.id, layout: 'kanban' });
+        else if (k === 'tasks') await OS.collection(tc, { type: 'task', key: 'd:' + d.id + ':task', base: inD, defaults: defs, dept: d.id, layout: 'kanban' });
+        else if (k === 'operations') {
+          tc.innerHTML = `<div class="subtabs"><button class="on" data-st="in">واردة إلى القسم</button><button data-st="out">صادرة من القسم</button></div><div class="sc"></div>`;
+          const sc = OS.$('.sc', tc);
+          const sub = async w => { OS.$$('[data-st]', tc).forEach(b => b.classList.toggle('on', b.dataset.st === w)); await OS.collection(sc, { type: 'request', key: 'd:' + d.id + ':req:' + w, base: r => w === 'in' ? r.data?.to_department === d.id : r.data?.from_department === d.id, defaults: { depts: [d.id], data: w === 'in' ? { to_department: d.id } : { from_department: d.id } }, dept: d.id, layout: 'kanban' }); };
+          OS.$('.subtabs', tc).onclick = e => { const b = e.target.closest('[data-st]'); if (b) sub(b.dataset.st); };
+          await sub('in');
+        }
+        else if (k === 'files') await OS.fileList(tc, { dept: d, canEdit: OS.can('create'), refresh: () => show('files') });
+        else if (k === 'activity') { const acts = await OS.activity.forDept(d.id); tc.innerHTML = `<section class="card">${acts.length ? `<ol class="tl">${acts.map(actRow).join('')}</ol>` : '<div class="empty sm"><p>لا يوجد نشاط بعد.</p></div>'}</section>`; }
+        OS.F.hydrate(tc);
+      } catch (e) { console.error(e); tc.innerHTML = `<div class="empty bad"><p>${h(OS.errText(e))}</p></div>`; }
+    };
+    OS.$('.tabs', page).onclick = e => { const b = e.target.closest('[data-tab]'); if (b) show(b.dataset.tab); };
+    const ed = OS.$('[data-a=edit]', page); if (ed) ed.onclick = () => OS.deptDialog(d);
+    show(tab);
+  };
+
+  // ───────── category explorer ─────────
+  R.categories = async (page, rt) => {
+    page.innerHTML = ph('مستكشف التصنيفات', 'شجرة غير محدودة العمق لكل قسم. الحقول تُورَّث من التصنيف إلى فروعه.') + '<div class="cx-host"></div>';
+    await OS.categoryExplorer(OS.$('.cx-host', page), { selected: rt.args[0] || null });
+  };
+  OS.categoryExplorer = async (el, { dept = null, selected = null } = {}) => {
+    const catTypes = OS.activeTypes().filter(t => t.has_category);
+    await OS.store.ensure(catTypes.map(t => t.key));
+    const canCat = OS.can('manage_categories');
+    let sel = selected && OS.cat(selected) ? selected : null, showArch = false, q = '', open = new Set(OS.local.get('cx-open', [])), ctype = catTypes[0]?.key;
+    if (sel) OS.catPath(sel).forEach(c => open.add(c.id));
+    if (!dept && sel) dept = null;
+    const depts = dept ? [OS.dept(dept)] : OS.activeDepts();
+    const counts = new Map(); [...OS.store.recs.values()].forEach(r => { if (r.category_id && !r.archived_at && catTypes.some(t => t.key === r.type_key)) counts.set(r.category_id, (counts.get(r.category_id) || 0) + 1); });
+    const subCount = id => OS.catDescendants(id).reduce((n, c) => n + (counts.get(c) || 0), 0);
+    el.innerHTML = `<div class="cx"><aside class="cxt card"><div class="cxh"><label class="srch">${OS.icon('search')}<input type="search" placeholder="بحث في التصنيفات" aria-label="بحث في التصنيفات"></label>
+      <div class="cxa"><label class="ck sm"><input type="checkbox" data-arch><span>المؤرشف</span></label><button class="link sm" data-a="collapse">طي الكل</button></div></div><div class="cxtree" role="tree"></div></aside><section class="cxc"></section></div>`;
+    const tree = OS.$('.cxtree', el), content = OS.$('.cxc', el);
+    const node = (c, depth) => {
+      const kids = OS.catChildren(c.id, null, showArch), isOpen = open.has(c.id) || !!q;
+      const self = !q || OS.norm(c.name + ' ' + c.name_en).includes(OS.norm(q));
+      const kidHtml = kids.map(k => node(k, depth + 1)).join('');
+      if (!self && !kidHtml) return '';
+      return `<div class="cn${c.archived_at ? ' arch' : ''}" role="treeitem" aria-expanded="${kids.length ? isOpen : ''}"><div class="cnr${c.id === sel ? ' on' : ''}" data-c="${c.id}" style="--d:${depth}">
+        ${kids.length ? `<button class="tog" data-t="${c.id}" aria-label="${isOpen ? 'طي' : 'توسيع'}">${OS.icon(isOpen ? 'chevd' : 'chev', 'sm')}</button>` : '<span class="tog"></span>'}
+        ${OS.icon(c.icon || 'folder', 'sm')}<span class="cnn">${h(c.name)}</span><small>${subCount(c.id) || ''}</small></div>${kids.length && isOpen ? `<div role="group">${kidHtml}</div>` : ''}</div>`;
+    };
+    const drawTree = () => {
+      tree.innerHTML = depts.map(d => `<div class="cxd"><div class="cxdh" style="--c:${h(d.color)}"><span class="dot"></span><b>${h(d.name)}</b>${canCat ? `<button class="btn icon sm ghost" data-root="${d.id}" aria-label="تصنيف جديد في ${h(d.name)}">${OS.icon('plus')}</button>` : ''}</div>
+        ${OS.catChildren(null, d.id, showArch).map(c => node(c, 0)).join('') || `<p class="muted sm pad">لا توجد تصنيفات.</p>`}</div>`).join('');
+      OS.local.set('cx-open', [...open]);
+    };
+    const drawContent = async () => {
+      const c = OS.cat(sel);
+      if (!c) {
+        content.innerHTML = `<div class="empty">${OS.icon('folder')}<h3>اختر تصنيفًا</h3><p>اختر تصنيفًا من الشجرة لعرض محتواه وحقوله، أو أنشئ تصنيفًا جديدًا.</p>${canCat ? `<button class="btn pri" data-root="${depts[0]?.id}">${OS.icon('plus')}تصنيف جديد</button>` : ''}</div>`;
+        return;
+      }
+      const path = OS.catPath(c.id), kids = OS.catChildren(c.id, null, showArch), sib = OS.catChildren(c.parent_id, c.department_id);
+      const ownF = OS.meta.fields.filter(f => f.category_id === c.id), inh = OS.meta.fields.filter(f => f.category_id && f.category_id !== c.id && path.some(p => p.id === f.category_id) && !f.archived_at);
+      content.innerHTML = `<div class="card cxhead">${c.image_url ? `<img class="cximg" src="${h(c.image_url)}" alt="">` : `<span class="dic">${OS.icon(c.icon || 'folder')}</span>`}
+        <div><nav class="crumbs"><span>${h(OS.dept(c.department_id)?.name || '')}</span>${path.map(p => `${OS.icon('chev', 'sm')}<button class="link" data-c="${p.id}">${h(p.name)}</button>`).join('')}</nav>
+        <h2>${h(c.name)}${c.archived_at ? ' <span class="tag warn">مؤرشف</span>' : ''}</h2>${c.name_en ? `<p class="sub" dir="ltr">${h(c.name_en)}</p>` : ''}${c.description ? `<p>${h(c.description)}</p>` : ''}
+        <p class="muted sm">${subCount(c.id)} سجل في هذا التصنيف وفروعه · ${kids.length} تصنيف فرعي</p></div>
+        ${canCat ? `<div class="acts"><button class="btn sm pri" data-a="child">${OS.icon('plus')}فرعي</button><button class="btn sm ghost" data-a="edit">${OS.icon('edit')}تعديل</button><button class="btn sm ghost icon" data-a="more" aria-label="المزيد">${OS.icon('more')}</button></div>` : ''}</div>
+        ${kids.length ? `<div class="subcats">${kids.map(k => `<button class="subcat${k.archived_at ? ' arch' : ''}" data-c="${k.id}">${OS.icon(k.icon || 'folder')}<b>${h(k.name)}</b><small>${subCount(k.id)}</small></button>`).join('')}</div>` : ''}
+        <div class="card"><div class="ch"><h3>الحقول الخاصة بهذا التصنيف</h3>${OS.can('manage_fields') ? `<div class="acts"><button class="btn sm ghost" data-a="field">${OS.icon('plus')}حقل</button></div>` : ''}</div>
+          ${ownF.length ? `<ul class="flist">${ownF.sort(OS.by('sort')).map(f => `<li class="${f.archived_at ? 'arch' : ''}"><b>${h(f.label)}</b><span class="tag">${h(OS.F.KINDS[f.kind])}</span>${f.required ? '<span class="tag">مطلوب</span>' : ''}${f.archived_at ? '<span class="tag warn">مؤرشف</span>' : ''}<code>${h(f.key)}</code>${OS.can('manage_fields') ? `<button class="btn icon sm ghost" data-f="${f.id}" aria-label="تعديل">${OS.icon('edit')}</button>` : ''}</li>`).join('')}</ul>` : '<p class="muted sm">لا توجد حقول خاصة. الحقول التي تضيفها هنا تظهر لكل سجل في هذا التصنيف وكل فروعه.</p>'}
+          ${inh.length ? `<p class="muted sm">موروثة من التصنيفات الأعلى: ${inh.map(f => h(f.label) + ' <small>(' + h(OS.cat(f.category_id)?.name) + ')</small>').join('، ')}</p>` : ''}</div>
+        ${catTypes.length > 1 ? `<div class="subtabs">${catTypes.map(t => `<button data-ct="${t.key}" class="${t.key === ctype ? 'on' : ''}">${h(t.name_plural)}</button>`).join('')}</div>` : ''}<div class="cxrec"></div>`;
+      const ids = OS.catDescendants(c.id);
+      await OS.collection(OS.$('.cxrec', content), { type: ctype, key: 'cat:' + ctype, base: r => ids.includes(r.category_id), defaults: { category_id: c.id, depts: [c.department_id] }, layouts: ['table', 'gallery', 'list', 'kanban'] });
+    };
+    const draw = () => { drawTree(); drawContent(); };
+    const save = async (patch, id) => { try { const row = await OS.q(OS.sb.from('os_categories').update(patch).eq('id', id).select().single()); Object.assign(OS.cat(id), row); await OS.loadMeta(); draw(); return true; } catch (e) { OS.fail(e); return false; } };
+    OS.$('.srch input', el).oninput = OS.debounce(e => { q = e.target.value; drawTree(); }, 150);
+    OS.$('[data-arch]', el).onchange = e => { showArch = e.target.checked; draw(); };
+    el.addEventListener('click', async e => {
+      const t = e.target.closest('[data-t]'); if (t) { e.stopPropagation(); open.has(t.dataset.t) ? open.delete(t.dataset.t) : open.add(t.dataset.t); return drawTree(); }
+      const ct = e.target.closest('[data-ct]'); if (ct) { ctype = ct.dataset.ct; return drawContent(); }
+      const root = e.target.closest('[data-root]'); if (root) { const c = await OS.catDialog({ department_id: root.dataset.root }); if (c) { sel = c.id; draw(); } return; }
+      const fe = e.target.closest('[data-f]'); if (fe) { const f = OS.meta.fields.find(x => x.id === fe.dataset.f); if (await OS.fieldDialog({ field: f })) drawContent(); return; }
+      const cc = e.target.closest('[data-c]'); if (cc && !e.target.closest('.cxrec')) { sel = cc.dataset.c; OS.catPath(sel).forEach(x => open.add(x.id)); if (location.hash.startsWith('#/categories')) history.replaceState(null, '', '#/categories/' + sel); return draw(); }
+      const a = e.target.closest('[data-a]')?.dataset.a; const c = OS.cat(sel);
+      if (a === 'collapse') { open.clear(); return drawTree(); }
+      if (!c) return;
+      if (a === 'child') { const n = await OS.catDialog({ department_id: c.department_id, parent_id: c.id }); if (n) { open.add(c.id); sel = n.id; draw(); } }
+      if (a === 'edit') { if (await OS.catDialog(c)) draw(); }
+      if (a === 'field') { if (await OS.fieldDialog({ type_key: ctype, category_id: c.id })) drawContent(); }
+      if (a === 'more') {
+        const sib = OS.catChildren(c.parent_id, c.department_id), i = sib.findIndex(x => x.id === c.id);
+        const swap = async j => { const o = sib[j]; const a1 = c.sort, b1 = o.sort === c.sort ? o.sort + (j > i ? 1 : -1) : o.sort; await save({ sort: b1 }, c.id); await save({ sort: a1 }, o.id); };
+        OS.menu(e.target.closest('[data-a]'), [
+          { label: 'نقل إلى أعلى', icon: 'up', disabled: i <= 0, onClick: () => swap(i - 1) },
+          { label: 'نقل إلى أسفل', icon: 'down', disabled: i >= sib.length - 1, onClick: () => swap(i + 1) },
+          { label: 'نقل إلى تصنيف أو قسم آخر', icon: 'move', onClick: () => moveDialog(c) },
+          '-', { label: c.archived_at ? 'استعادة التصنيف' : 'أرشفة التصنيف', icon: c.archived_at ? 'restore' : 'archive', onClick: async () => {
+            if (!c.archived_at && !await OS.confirm(`أرشفة «${c.name}»؟ السجلات المرتبطة به تبقى كما هي، ويمكن استعادته لاحقًا.`, { ok: 'أرشفة' })) return;
+            if (await save({ archived_at: c.archived_at ? null : new Date().toISOString() }, c.id)) OS.toast(c.archived_at ? 'تمت الأرشفة' : 'تمت الاستعادة');
+          } }
+        ]);
+      }
+    });
+    async function moveDialog(c) {
+      const bad = new Set(OS.catDescendants(c.id));
+      const opts = OS.activeDepts().map(d => { const out = [`<option value="root:${d.id}">— جذر قسم «${h(d.name)}»</option>`]; const walk = (p, dep) => OS.catChildren(p, d.id).forEach(x => { if (bad.has(x.id)) return; out.push(`<option value="${x.id}">${'  '.repeat(dep + 1)}${h(x.name)}</option>`); walk(x.id, dep + 1); }); walk(null, 0); return `<optgroup label="${h(d.name)}">${out.join('')}</optgroup>`; }).join('');
+      const d = OS.dialog({ title: 'نقل «' + c.name + '»', body: `<label class="fld"><span>الوجهة</span><select class="inp sel" id="mv">${opts}</select></label><p class="muted sm">ينتقل التصنيف مع كل فروعه وكل السجلات المرتبطة به. لا يمكن نقله داخل أحد فروعه.</p>`, foot: '<button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>نقل</button>' });
+      OS.$('[data-c]', d.el).onclick = () => d.close();
+      OS.$('[data-ok]', d.el).onclick = async () => { const v = OS.$('#mv', d.el).value; const patch = v.startsWith('root:') ? { parent_id: null, department_id: v.slice(5) } : { parent_id: v }; if (await save(patch, c.id)) { d.close(); OS.toast('تم النقل'); } };
+    }
+    draw();
+  };
+
+  OS.iconPicker = (cur) => `<div class="icons" role="radiogroup">${OS.ICONS.map(i => `<label title="${i}"><input type="radio" name="ic" value="${i}"${i === cur ? ' checked' : ''}><span>${OS.icon(i)}</span></label>`).join('')}</div>`;
+  OS.catDialog = (c = {}) => new Promise(res => {
+    const isNew = !c.id; let done = null;
+    const d = OS.dialog({
+      title: isNew ? 'تصنيف جديد' + (c.parent_id ? ' داخل «' + (OS.cat(c.parent_id)?.name || '') + '»' : '') : 'تعديل التصنيف',
+      body: `<div class="row2"><label class="fld"><span>الاسم</span><input class="inp" id="cn" value="${h(c.name || '')}" required></label><label class="fld"><span>الاسم بالإنجليزية</span><input class="inp" id="ce" dir="ltr" value="${h(c.name_en || '')}"></label></div>
+        <label class="fld"><span>الوصف</span><textarea class="inp" id="cd" rows="2">${h(c.description || '')}</textarea></label>
+        <label class="fld"><span>رابط صورة (اختياري)</span><input class="inp" id="ci" dir="ltr" value="${h(c.image_url || '')}" placeholder="https://"></label>
+        <div class="fld"><span class="lbl">الأيقونة</span>${OS.iconPicker(c.icon || 'folder')}</div>`,
+      foot: '<button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>حفظ</button>', onClose: () => res(done)
+    });
+    OS.$('[data-c]', d.el).onclick = () => d.close();
+    OS.$('[data-ok]', d.el).onclick = async () => {
+      const name = OS.$('#cn', d.el).value.trim(); if (!name) return OS.$('#cn', d.el).focus();
+      const row = { name, name_en: OS.$('#ce', d.el).value.trim(), description: OS.$('#cd', d.el).value.trim(), image_url: OS.$('#ci', d.el).value.trim(), icon: OS.$('input[name=ic]:checked', d.el)?.value || 'folder' };
+      try {
+        if (isNew) { row.department_id = c.department_id; row.parent_id = c.parent_id || null; row.sort = OS.catChildren(row.parent_id, row.department_id, true).length; done = await OS.q(OS.sb.from('os_categories').insert(row).select().single()); }
+        else done = await OS.q(OS.sb.from('os_categories').update(row).eq('id', c.id).select().single());
+        await OS.loadMeta(); d.close(); OS.toast('تم الحفظ');
+      } catch (e) { OS.fail(e); }
+    };
+  });
+
+  // ───────── hubs built on the views engine ─────────
+  const hub = (title, sub, tabs, def) => async (page, rt) => {
+    let cur = tabs.some(t => t[0] === rt.args[0]) ? rt.args[0] : def;
+    page.innerHTML = ph(title, sub) + tabsHtml(tabs.map(t => [t[0], t[1]]), cur) + '<div class="hubnote"></div><div class="tabc"></div>';
+    const show = async k => {
+      cur = k; history.replaceState(null, '', '#/' + rt.name + (k === def ? '' : '/' + k));
+      OS.$$('[data-tab]', page).forEach(b => { b.classList.toggle('on', b.dataset.tab === k); b.setAttribute('aria-selected', b.dataset.tab === k); });
+      const t = tabs.find(x => x[0] === k); OS.$('.hubnote', page).innerHTML = t[3] || '';
+      const tc = OS.$('.tabc', page); tc.innerHTML = '<div class="loading"><span></span></div>';
+      try { if (typeof t[2] === 'function') await t[2](tc); else await OS.collection(tc, t[2]); } catch (e) { console.error(e); tc.innerHTML = `<div class="empty bad"><p>${h(OS.errText(e))}</p></div>`; }
+    };
+    OS.$('.tabs', page).onclick = e => { const b = e.target.closest('[data-tab]'); if (b) show(b.dataset.tab); };
+    show(cur);
+  };
+  const me = () => OS.meta.me.id;
+  R.catalog = hub('الكتالوج', 'كل المنتجات والخدمات والآلات والمحاصيل والحلول في مكان واحد.', [
+    ['all', 'كل السجلات', { type: 'product', key: 'catalog' }],
+    ['explorer', 'حسب التصنيف', el => OS.categoryExplorer(el, {})]
+  ], 'all');
+  R.companies = hub('الشركات والموردون', 'شركة واحدة قد تكون مصنعًا ومصدرًا ومورّدًا في الوقت نفسه.', [
+    ['companies', 'الشركات', { type: 'company', key: 'companies' }, `<div class="note">${OS.icon('alert')}<span>وجود شركة على منصة تجارية ليس دليلًا كافيًا على موثوقيتها. سجّل مصادر التحقق في كل شركة.</span></div>`],
+    ['contacts', 'جهات الاتصال', { type: 'contact', key: 'contacts' }]
+  ], 'companies');
+  R.markets = hub('الأسواق والمصادر', 'دول ومدن ومناطق صناعية ومعارض، ومصادر البحث المرجعية.', [
+    ['markets', 'الأسواق', { type: 'market', key: 'markets', layouts: ['table', 'gallery', 'list', 'kanban'] }],
+    ['sources', 'المصادر والمنصات', el => sourcesTab(el), `<div class="note">${OS.icon('alert')}<span>المنصات مثل Alibaba و1688 وMade-in-China وGlobal Sources وBaidu وQichacha وWeChat مراجع اختيارية فقط. لا يجمع النظام بياناتها آليًا ولا يرسل رسائل نيابة عنكم.</span></div>`]
+  ], 'markets');
+  async function sourcesTab(el) {
+    el.innerHTML = '<div class="srcbar"></div><div class="sc"></div>';
+    await OS.collection(OS.$('.sc', el), { type: 'source', key: 'sources' });
+    if (!OS.can('create')) return;
+    const known = [['Alibaba', 'https://www.alibaba.com', 'منصة تجارية'], ['1688', 'https://www.1688.com', 'منصة تجارية'], ['Made-in-China', 'https://www.made-in-china.com', 'منصة تجارية'], ['Global Sources', 'https://www.globalsources.com', 'منصة تجارية'], ['Baidu', 'https://www.baidu.com', 'مصدر إخباري'], ['Qichacha', 'https://www.qcc.com', 'دليل شركات'], ['WeChat', 'https://www.wechat.com', 'حساب تجاري']];
+    const have = new Set(OS.store.list('source', { archived: true }).map(r => OS.norm(r.title)));
+    const left = known.filter(k => !have.has(OS.norm(k[0])));
+    if (!left.length) return;
+    OS.$('.srcbar', el).innerHTML = `<button class="btn sm ghost">${OS.icon('plus')}إضافة منصات مرجعية معروفة</button>`;
+    OS.$('.srcbar button', el).onclick = () => {
+      const d = OS.dialog({ title: 'إضافة منصات مرجعية', body: `<p class="muted sm">اختر ما تستخدمونه فعلًا. تُضاف كسجلات مصادر يمكن تعديلها أو أرشفتها.</p><div class="checks col">${left.map((k, i) => `<label class="ck"><input type="checkbox" value="${i}"><span>${h(k[0])} <small dir="ltr">${h(k[1])}</small></span></label>`).join('')}</div>`, foot: '<button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>إضافة</button>' });
+      OS.$('[data-c]', d.el).onclick = () => d.close();
+      OS.$('[data-ok]', d.el).onclick = async () => {
+        const pick = OS.$$('input:checked', d.el).map(x => left[+x.value]); if (!pick.length) return d.close();
+        try { for (const [n, u, k] of pick) await OS.saveRecord({ type_key: 'source', title: n }, { data: { url: u, source_kind: k } }); OS.toast('تمت الإضافة'); d.close(); sourcesTab(el); } catch (e) { OS.fail(e); }
+      };
+    };
+  }
+  R.sourcing = hub('مركز التوريد', 'من الاحتياج إلى الاستلام: الموردون، عروض الأسعار، العينات، والتكلفة الواصلة.', [
+    ['requests', 'طلبات التوريد', { type: 'sourcing', key: 'sourcing', layout: 'kanban' }],
+    ['quotes', 'عروض الأسعار', { type: 'quotation', key: 'quotes' }, `<p class="muted sm hubhint">حدّد عرضين أو أكثر من الجدول ثم اختر «مقارنة» لعرضها جنبًا إلى جنب.</p>`],
+    ['samples', 'العينات', { type: 'sample', key: 'samples', layout: 'kanban' }]
+  ], 'requests');
+  R.operations = hub('مركز العمليات', 'طلبات داخلية بين الأقسام: إنشاء ← تعيين ← تنفيذ ← مراجعة ← تسليم ← اعتماد ← إغلاق.', [
+    ['all', 'كل الطلبات', { type: 'request', key: 'ops', layout: 'kanban' }],
+    ['mine', 'طلبات أنا مسؤول عنها', { type: 'request', key: 'ops-mine', base: r => r.owner_id === me() }],
+    ['sent', 'طلبات أرسلتها', { type: 'request', key: 'ops-sent', base: r => r.created_by === me() || OS.F.arr(r.data?.requester).includes(me()) }]
+  ], 'all');
+  R.tasks = hub('المهام', 'كل مهام الفريق مع قوائم التحقق والمهام الفرعية والاعتماديات.', [
+    ['all', 'كل المهام', { type: 'task', key: 'tasks', layouts: ['table', 'kanban', 'calendar', 'list'] }],
+    ['mine', 'مهامي', { type: 'task', key: 'tasks-mine', base: r => r.owner_id === me() || OS.F.arr(r.data?.participants).includes(me()), defaults: {}, layouts: ['list', 'table', 'kanban', 'calendar'] }],
+    ['late', 'المتأخرة', { type: 'task', key: 'tasks-late', base: r => OS.isOverdue(r), layouts: ['table', 'list'] }],
+    ['calendar', 'التقويم', { type: 'task', key: 'tasks-cal', layouts: ['calendar', 'table'] }],
+    ['dept', 'حسب القسم', el => { const k = 'view:tasks-dept'; const s = OS.local.get(k, null); if (!s) OS.local.set(k, { group: 'departments', layout: 'table' }); return OS.collection(el, { type: 'task', key: 'tasks-dept', layouts: ['table', 'list'] }); }]
+  ], 'all');
+  R.t = async (page, rt) => {
+    const t = OS.type(rt.args[0]);
+    if (!t) { page.innerHTML = `<div class="empty"><h3>نوع غير موجود</h3></div>`; return; }
+    page.innerHTML = ph(h(t.name_plural), '') + '<div class="tabc"></div>';
+    await OS.collection(OS.$('.tabc', page), { type: t.key, key: 't:' + t.key });
+  };
+})();

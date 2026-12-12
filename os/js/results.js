@@ -69,7 +69,7 @@
     let anchor = rt.args[1] && !isNaN(new Date(rt.args[1])) ? new Date(rt.args[1] + 'T00:00:00') : OS.today();
     let dept = OS.local.get('sum-dept', '');
     if (dept && !OS.dept(dept)) dept = '';
-    const depts = OS.meta.departments.filter(d => !d.archived_at);
+    const depts = OS.myDepts ? OS.myDepts() : OS.meta.departments.filter(d => !d.archived_at);
     page.innerHTML = `${OS.ph('الملخصات', 'ما أُنجز وما يحتاج انتباهًا، محسوبًا من السجلات نفسها', `<button class="btn ghost" data-a="copy">${OS.icon('copy')}نسخ كنص</button>`)}
       <div class="sumbar"><div class="chips">${PERIODS.map(([k, l]) => `<button class="chipbtn" data-k="${k}">${l}</button>`).join('')}</div>
         <div class="sumnav"><button class="btn icon sm ghost" data-a="prev" aria-label="الفترة السابقة">${OS.icon('chev', 'sm')}</button><b class="sumlbl"></b><button class="btn icon sm ghost" data-a="next" aria-label="الفترة التالية">${OS.icon('chev', 'sm flip')}</button><button class="link sm" data-a="now">الحالية</button></div>

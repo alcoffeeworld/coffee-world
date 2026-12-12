@@ -29,7 +29,7 @@
         <label class="fld"><span>الوصف</span><textarea class="inp" id="dd" rows="2">${h(d.description || '')}</textarea></label>
         <div class="row3"><label class="fld"><span>المسؤول</span><select class="inp sel" id="dlead"><option value="">—</option>${OS.meta.members.filter(m => m.active).map(m => `<option value="${m.id}"${m.id === d.lead_id ? ' selected' : ''}>${h(m.name || m.email)}</option>`).join('')}</select></label>
           <label class="fld"><span>الوصول</span><select class="inp sel" id="dacc"><option value="team"${d.access !== 'all' ? ' selected' : ''}>خاص بأعضاء القسم</option><option value="all"${d.access === 'all' ? ' selected' : ''}>مرئي لكل الأعضاء</option></select></label>
-          <label class="fld"><span>اللون</span><input class="inp" type="color" id="dcol" value="${h(d.color || '#23382c')}"></label></div>
+          <label class="fld"><span>اللون</span><input class="inp" type="color" id="dcol" value="${h(d.color || '#2b3a45')}"></label></div>
         <div class="fld"><span class="lbl">الصورة الرمزية</span>
           <div class="avpick"><span id="avprev"></span><div class="subtabs" role="tablist"><button type="button" data-avm="icon">أيقونة</button><button type="button" data-avm="image">صورة</button></div></div>
           <div data-avp="icon">${OS.iconPicker(d.icon || 'grid')}</div>

@@ -188,8 +188,8 @@
     ];
     page.innerHTML = `<header class="ph hello"><div><h1>${hour < 12 ? 'صباح الخير' : 'مساء الخير'}، ${h((me.name || '').trim().split(/\s+/)[0] || (me.email || '').split('@')[0])}</h1><p>هذه صورة سريعة عن عمل الفريق اليوم.</p></div>
         <div class="datechip">${OS.icon('calendar')}<span>${dateTxt}</span></div></header>
-      ${OS.home ? `<div class="hgrid"><section class="card hcard" id="hatt"><div class="loading"><span></span></div></section><section class="card hcard" id="hpath"><div class="loading"><span></span></div></section></div>` : ''}
       <section class="fstrip" id="fstrip"></section>
+      ${OS.home ? `<div class="hgrid"><section class="card hcard" id="hatt"><div class="loading"><span></span></div></section><section class="card hcard" id="hpath"><div class="loading"><span></span></div></section></div>` : ''}
       ${OS.can('create') ? `<section class="qcard"><div class="ch"><h3>الوصول السريع</h3><button class="link sm" data-import>استيراد من Excel</button></div>
         <div class="qrow">${[['product', 'منتج جديد'], ['company', 'شركة أو مورد'], ['sourcing', 'طلب توريد'], ['quotation', 'عرض سعر'], ['task', 'مهمة'], ['request', 'طلب داخلي']].filter(([t]) => OS.type(t)).map(([t, l]) => `<button class="qi" data-new="${t}"><span class="qic">${OS.icon(OS.type(t)?.icon)}</span><span>${l}</span></button>`).join('')}</div></section>` : ''}
       ${!tipOff ? `<div class="tip" id="tip">${OS.icon('info')}<p>اضغط <kbd>${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd> في أي مكان للبحث في كل السجلات أو للانتقال بين الصفحات بسرعة. <button class="link" id="tipgo">جرّبه الآن</button></p><button class="tbtn sm" id="tipx" aria-label="إخفاء">${OS.icon('x')}</button></div>` : ''}

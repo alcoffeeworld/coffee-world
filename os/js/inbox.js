@@ -220,7 +220,7 @@
         const btn = e.currentTarget; btn.disabled = true;
         try {
           const note = text(m);
-          const co = await OS.saveRecord({ type_key: 'company', title, tags: ['من الموقع'] }, { data: { roles: ['عميل محتمل'], country: cn || undefined, notes: note, first_contact: m.created_at.slice(0, 10) }, depts });
+          const co = await OS.saveRecord({ type_key: 'company', title, tags: ['من الموقع'] }, { data: { roles: ['عميل محتمل'], relations: ['عميل'], customer_stage: 'تواصل', sector: D(m).business || D(m).facility_type || (m.site === 'hospitality' ? 'ضيافة' : m.site === 'packaging' ? undefined : D(m).cafe ? 'مقاهي' : undefined), country: cn || undefined, notes: note, first_contact: m.created_at.slice(0, 10), last_contact: m.created_at.slice(0, 10) }, depts });
           const ph = phoneOf(m);
           await OS.saveRecord({ type_key: 'contact', title: m.name }, { data: { company: co.id, email: emailOf(m) || undefined, phone: ph || undefined, whatsapp: m.via === 'whatsapp' ? ph : undefined }, depts });
           if (mk) await OS.links.add(mk, co.id, 'related');

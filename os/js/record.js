@@ -242,7 +242,7 @@
         <div class="ricon">${OS.icon(T.icon)}</div>
         <div class="rtitle"><h1>${h(r.title)}</h1>${r.title_en || r.title_zh ? `<p class="alt"><span dir="ltr">${h(r.title_en)}</span>${r.title_zh ? `<span lang="zh">${h(r.title_zh)}</span>` : ''}</p>` : ''}
           <div class="rmeta">
-            <button class="pillbtn" data-h="status" ${canEdit ? '' : 'disabled'} style="--c:${h(st?.color || '#8a8273')}"><span class="dot"></span>${h(st?.name || 'بدون حالة')}${canEdit ? OS.icon('chevd', 'sm') : ''}</button>
+            ${r.type_key === 'company' && OS.network ? OS.network.chips(r) : `<button class="pillbtn" data-h="status" ${canEdit ? '' : 'disabled'} style="--c:${h(st?.color || '#8a8273')}"><span class="dot"></span>${h(st?.name || 'بدون حالة')}${canEdit ? OS.icon('chevd', 'sm') : ''}</button>`}
             <button class="metabtn" data-h="owner" ${canEdit ? '' : 'disabled'}>${r.owner_id ? OS.avatar(r.owner_id, 'xs') + h(OS.memberName(r.owner_id)) : OS.icon('user', 'sm') + 'بدون مسؤول'}</button>
             <span class="pri" style="--c:${OS.PRI[r.priority]?.[1]}">${OS.icon('flag')}${OS.PRI[r.priority]?.[0]}</span>
             ${r.due_at ? `<span class="${OS.isOverdue(r) ? 'late' : 'muted'}">${OS.icon('clock', 'sm')}${OS.fmt.date(r.due_at)}</span>` : ''}
@@ -307,11 +307,12 @@
   const refIs = (x, key, id) => F().arr(x.data?.[key]).includes(id);
 
   const TAB = {};
+  OS.recTab = TAB;
   TAB.overview = async (el, r, ctx) => {
     const fs = OS.fieldsFor(r.type_key, r.category_id);
     const base = r.type_key === 'product' ? fs.filter(f => !f.category_id) : fs;
     let extra = '';
-    if (r.type_key === 'company') extra = `<div class="note">${OS.icon('alert')}<span>وجود الشركة على منصة تجارية ليس دليلًا كافيًا على موثوقيتها. وثّق مصادر التحقق في حقولها.</span></div>`;
+    if (r.type_key === 'company' && !OS.network) extra = `<div class="note">${OS.icon('alert')}<span>وجود الشركة على منصة تجارية ليس دليلًا كافيًا على موثوقيتها. وثّق مصادر التحقق في حقولها.</span></div>`;
     if (r.type_key === 'source' && /alibaba|1688|made-in-china|globalsources|qcc|qichacha|baidu|wechat/i.test(JSON.stringify(r.data))) extra = `<div class="note">${OS.icon('alert')}<span>هذا مصدر مرجعي فقط. لا يجمع النظام بيانات من المنصات تلقائيًا ولا يرسل رسائل نيابة عن الفريق.</span></div>`;
     el.innerHTML = `<div class="split"><div class="main-col"><div class="otop"></div>${extra}<section class="card"><h3>البيانات</h3>${fieldsBlock(r, base, 'لا توجد حقول معرّفة لهذا النوع بعد. أضفها من الإعدادات ← الحقول.')}</section><div class="xtra"></div></div>${sideInfo(r)}</div>`;
     const x = OS.$('.xtra', el);
@@ -343,7 +344,7 @@
       const a = e.target.closest('[data-a]')?.dataset.a, un = e.target.closest('[data-un]');
       if (un) { e.stopPropagation(); if (await OS.confirm('إلغاء ربط هذا المورد بالمنتج؟ لن يُحذف المورد.', { ok: 'إلغاء الربط' })) { await OS.links.remove(un.dataset.un).catch(OS.fail); ctx.refresh(); } return; }
       if (a === 'link') { const c = await OS.pickRecord({ type: 'company', exclude: sup.map(s => s.rec.id), title: 'ربط مورد' }); if (c) { await OS.links.add(r.id, c.id, 'supplier').catch(OS.fail); ctx.refresh(); } }
-      if (a === 'new') { const c = await OS.quickCreate('company', { data: { roles: ['مورد'] }, depts: r._depts, noDraft: true }); if (c) { await OS.links.add(r.id, c.id, 'supplier').catch(OS.fail); ctx.refresh(); } }
+      if (a === 'new') { const c = await OS.quickCreate('company', { data: { roles: ['مورد'], relations: ['مورد'], supplier_stage: 'مكتشف' }, depts: r._depts, noDraft: true }); if (c) { await OS.links.add(r.id, c.id, 'supplier').catch(OS.fail); ctx.refresh(); } }
     };
   };
   TAB.ssuppliers = async (el, r, ctx) => {
@@ -358,7 +359,7 @@
       const a = e.target.closest('[data-a]')?.dataset.a, un = e.target.closest('[data-un]');
       if (un) { e.stopPropagation(); return setS(ids.filter(x => x !== un.dataset.un)); }
       if (a === 'link') { const c = await OS.pickRecord({ type: 'company', exclude: ids }); if (c) setS([...ids, c.id]); }
-      if (a === 'new') { const c = await OS.quickCreate('company', { data: { roles: ['مورد'] }, depts: r._depts, noDraft: true }); if (c) setS([...ids, c.id]); }
+      if (a === 'new') { const c = await OS.quickCreate('company', { data: { roles: ['مورد'], relations: ['مورد'], supplier_stage: 'مكتشف' }, depts: r._depts, noDraft: true }); if (c) setS([...ids, c.id]); }
     };
   };
   TAB.quotes = async (el, r, ctx) => {

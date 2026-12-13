@@ -5,7 +5,7 @@
 
   // ───────── navigation ─────────
   const NAV = [
-    ['مساحة العمل', [['overview', 'نظرة عامة', 'home'], ['my', 'عملي', 'me'], ['inbox', 'الطلبات الواردة', 'mail'], ['departments', 'الأقسام', 'grid'], ['catalog', 'الكتالوج', 'box'], ['companies', 'الشركات', 'building'], ['markets', 'الأسواق والمصادر', 'globe'], ['sourcing', 'التوريد', 'route'], ['operations', 'العمليات', 'swap'], ['tasks', 'المهام', 'check'], ['documents', 'المستندات', 'doc']]],
+    ['مساحة العمل', [['overview', 'نظرة عامة', 'home'], ['my', 'عملي', 'me'], ['inbox', 'الطلبات الواردة', 'mail'], ['departments', 'الأقسام', 'grid'], ['catalog', 'الكتالوج', 'box'], ['companies', 'العلاقات التجارية', 'building'], ['markets', 'الأسواق والمصادر', 'globe'], ['sourcing', 'التوريد', 'route'], ['operations', 'العمليات', 'swap'], ['tasks', 'المهام', 'check'], ['documents', 'المستندات', 'doc']]],
     ['الإدارة', [['team', 'الفريق', 'team'], ['settings', 'الإعدادات', 'settings']]]
   ];
   OS.routeGroup = r => ({ d: 'departments', categories: 'catalog' })[r.name] || r.name;
@@ -182,7 +182,7 @@
     const tipOff = OS.local.get('tip-k', false);
     const kpis = [
       { t: 'product', list: L('product'), mode: 'total', unit: 'الإجمالي', n: L('product').length, label: 'المنتجات والخدمات', href: '#/catalog', icon: 'box' },
-      { t: 'company', list: L('company'), mode: 'total', unit: 'الإجمالي', n: L('company').length, label: 'الشركات والموردون', href: '#/companies', icon: 'building' },
+      { t: 'company', list: L('company'), mode: 'total', unit: 'الإجمالي', n: L('company').length, label: 'العلاقات التجارية', href: '#/companies', icon: 'building' },
       { t: 'sourcing', list: L('sourcing'), mode: 'open', unit: 'مفتوحة', n: src.length, label: 'طلبات توريد مفتوحة', href: '#/sourcing', icon: 'route', sub: () => `${open('quotation').length} عرض سعر قيد المراجعة` },
       { t: 'task', list: L('task'), mode: 'open', unit: 'مفتوحة', n: tasks.length, label: 'مهام مفتوحة', href: '#/tasks', icon: 'check', tone: late.length ? 'bad' : '', sub: () => late.length ? `<span class="kdn">${late.length} متأخرة</span>` : 'لا مهام متأخرة' }
     ];
@@ -473,10 +473,7 @@
     ['all', 'كل السجلات', { type: 'product', key: 'catalog' }],
     ['explorer', 'حسب التصنيف', el => OS.categoryExplorer(el, {})]
   ], 'all');
-  R.companies = hub('الشركات والموردون', 'شركة واحدة قد تكون مصنعًا ومصدرًا ومورّدًا في الوقت نفسه.', [
-    ['companies', 'الشركات', { type: 'company', key: 'companies' }, `<div class="note">${OS.icon('alert')}<span>وجود شركة على منصة تجارية ليس دليلًا كافيًا على موثوقيتها. سجّل مصادر التحقق في كل شركة.</span></div>`],
-    ['contacts', 'جهات الاتصال', { type: 'contact', key: 'contacts' }]
-  ], 'companies');
+  // R.companies: «العلاقات التجارية» lives in network.js
   R.markets = hub('الأسواق والمصادر', 'أين نعمل، ماذا نعمل في كل سوق، ومن المسؤول، وإلى أين وصل العمل.', [
     ['hub', 'مركز الأسواق', el => OS.marketsHub(el)],
     ['sources', 'المصادر والمنصات', el => sourcesTab(el), `<div class="note">${OS.icon('alert')}<span>المنصات مثل Alibaba و1688 وMade-in-China وGlobal Sources وBaidu وQichacha وWeChat مراجع اختيارية فقط. لا يجمع النظام بياناتها آليًا ولا يرسل رسائل نيابة عنكم.</span></div>`]

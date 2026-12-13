@@ -112,22 +112,26 @@
     const team = OS.deptMembersOf(d.id);
     const loads = team.map(m => ({ m, l: OPS.load(m.id) })).sort((a, b) => b.l.pct - a.l.pct);
     const charter = d.charter || {};
+    const who = r => r.owner_id ? OS.memberName(r.owner_id) : 'بدون منفّذ';
+    // with coordination on, unassigned incoming requests sit in «قرارات مطلوبة» (with the assign button)
+    const reqIn = OS.meta?.coord ? [] : recs().filter(r => r.type_key === 'request' && r.data?.to_department === d.id && open(r) && !r.owner_id);
+    const dfiles = await (OS.files?.forDept ? OS.files.forDept(d.id).catch(() => []) : []);
+    const seen = new Set(), att = [], add = (r, ...x) => { if (seen.has(r.id)) return; seen.add(r.id); att.push(['#/r/' + r.id, r.title, ...x]); };
+    late.forEach(r => add(r, `${who(r)} · ${OS.fmt.date(r.due_at)}`, 'متأخرة', 'bad'));
+    stuck.forEach(r => add(r, `${openDeps(ls, r).length ? 'ينتظر: ' + openDeps(ls, r).map(x => x.title).join('، ') : (r.data?._reason || OS.status(r.status_id)?.name || '')} · ${since(r.updated_at)}`, 'متوقفة', 'warn'));
+    review.forEach(r => add(r, `${who(r)} · ${since(r.updated_at)}`, 'مراجعة', 'warn'));
+    reqIn.forEach(r => add(r, `${OS.dept(r.data?.from_department)?.name ? 'من ' + OS.dept(r.data.from_department).name : 'طلب وارد'} · ${since(r.created_at)}`, 'بدون منفّذ', 'warn'));
+    dfiles.filter(f => !f.archived_at && OS.files.expiry?.(f)).forEach(f => att.push(['#/documents/attn', f.name, f.expires_at ? 'ينتهي في ' + OS.fmt.date(f.expires_at) : '', OS.files.expiry(f) === 'expired' ? 'منتهٍ' : 'ينتهي قريبًا', OS.files.expiry(f) === 'expired' ? 'bad' : 'warn']));
     const planEmpty = !CHARTER.some(([k]) => (charter[k] || '').trim()) && !objs.length && !inDept(d, 'workstream').length;
     el.innerHTML = `
       ${planEmpty && ctx.canManage ? `<div class="infobox">${OS.icon('target')}<span><b>ابدأ بخطة القسم التشغيلية.</b> اكتب غاية القسم ونطاقه، ثم أضف أهدافه ومجالات عمله، وبعدها اربط المهام بها.</span><button class="btn sm pri" data-go-tab="plan">فتح الخطة</button></div>` : ''}
-      <div class="stats sm">
-        ${stat(tasks.length, 'مهمة مفتوحة', `#/d/${d.id}/tasks`, 'check')}
-        ${stat(late.length, 'متأخرة', `#/d/${d.id}/tasks`, 'clock', late.length ? 'bad' : '')}
-        ${stat(stuck.length, 'متوقفة أو منتظرة', `#/d/${d.id}/tasks`, 'alert', stuck.length ? 'warn' : '')}
-        ${stat(review.length, 'بانتظار المراجعة', `#/d/${d.id}/tasks`, 'eye')}
-        ${stat(unlinked.length, 'مهمة غير مرتبطة بهدف أو مجال', `#/d/${d.id}/tasks`, 'link', unlinked.length ? 'warn' : '')}
-      </div>
+      <div class="card dsum">${[[tasks.length, 'مهمة مفتوحة', ''], [late.length, 'متأخرة', 'bad'], [stuck.length, 'متوقفة أو منتظرة', 'warn'], [review.length, 'بانتظار المراجعة', ''], [unlinked.length, 'غير مرتبطة بهدف', 'warn']]
+        .filter(([n], i) => n || !i).map(([n, l, t]) => `<a href="#/d/${d.id}/tasks" class="${n ? t : ''}"><b class="num">${n}</b> ${l}</a>`).join('<i></i>')}</div>
       <div class="grid2">
         <div class="col">
-          <section class="card"><div class="ch"><h3>تحتاج قرارًا أو مراجعة</h3><small class="muted">${review.length}</small></div>
-            ${review.length ? `<ul class="lst">${review.slice(0, 8).map(r => row(r, ` · ${r.owner_id ? h(OS.memberName(r.owner_id)) : 'بدون منفّذ'} · ${since(r.updated_at)}`, r.reviewer_id ? OS.avatar(r.reviewer_id, 'xs') : '')).join('')}</ul>` : '<p class="muted sm">لا يوجد عمل بانتظار المراجعة.</p>'}</section>
-          <section class="card"><div class="ch"><h3>متوقفة ومنتظرة</h3><small class="muted">${stuck.length}</small></div>
-            ${stuck.length ? `<ul class="lst">${stuck.slice(0, 10).map(r => row(r, ' · ' + reason(r, ls), r.owner_id ? OS.avatar(r.owner_id, 'xs') : '')).join('')}</ul>` : '<p class="muted sm">لا شيء متوقف الآن.</p>'}</section>
+          <section class="card hcard datt"><div class="ch"><h3>يحتاج انتباه القسم${att.length ? ` <span class="hsum num">${att.length}</span>` : ''}</h3></div>
+            ${att.length ? `<ul class="hatt">${att.map(([href, t, hint, tag, tone], i) => `<li${i >= 6 ? ' class="more" hidden' : ''}><a href="${href}" class="${tone}"><i class="hd"></i><span class="htx"><b>${h(t)}</b>${hint ? `<small>${h(hint)}</small>` : ''}</span><span class="hn">${tag}</span></a></li>`).join('')}</ul>${att.length > 6 ? `<button class="hmore" type="button">عرض ${att.length - 6} أخرى</button>` : ''}`
+              : `<div class="hok">${OS.icon('check')}<span><b>لا شيء ينتظر القسم الآن</b> <small>لا تأخير ولا توقف ولا مراجعات معلّقة</small></span></div>`}</section>
         </div>
         <div class="col">
           <section class="card"><div class="ch"><h3>تقدّم الخطة</h3><button class="link sm" data-go-tab="objectives">كل الأهداف</button></div>
@@ -137,6 +141,7 @@
               <p class="muted sm">الحِمل = مجموع الساعات التقديرية للأعمال المستحقة خلال 7 أيام (ومنها المتأخرة) مقابل الطاقة الأسبوعية في الملف التشغيلي.</p>` : '<p class="muted sm">لم يُضف أعضاء لهذا القسم بعد.</p>'}</section>
         </div>
       </div>`;
+    el.querySelector('.hmore')?.addEventListener('click', e => { el.querySelectorAll('.datt .more').forEach(x => x.hidden = false); e.currentTarget.remove(); });
     goRows(el, ctx);
   };
 

@@ -334,3 +334,9 @@ Object.assign(window.OS_EN, { 'خط السير': 'Workflow', 'خطة القسم'
   'من الطلب إلى الصفقة': 'From request to deal', 'طلبات واردة جديدة': 'New incoming requests', 'عملاء محتملون': 'Prospects', 'طلبات توريد مفتوحة': 'Open sourcing requests', 'عروض موردين قيد المراجعة': 'Supplier quotes in review',
   'عروضنا عند العملاء': 'Our offers with customers', 'صفقات مقبولة': 'Accepted deals', 'التوريد': 'Sourcing'
 });
+// department page groups + summary (keeps any existing translation of the same text)
+(o => { for (const k in o) if (!(k in window.OS_EN)) window.OS_EN[k] = o[k]; })({
+  'الخطة': 'Plan', 'العمل': 'Work', 'السجلات': 'Records', 'الملخص': 'Summary', 'الميثاق والخطة': 'Charter & plan', 'غير مرتبطة بهدف': 'not linked to an objective',
+  'يحتاج انتباه القسم': 'Needs the department’s attention', 'لا شيء ينتظر القسم الآن': 'Nothing is waiting for the department', 'لا تأخير ولا توقف ولا مراجعات معلّقة': 'Nothing late, blocked or awaiting review',
+  'متوقفة': 'Blocked', 'منتهٍ': 'Expired', 'ينتهي قريبًا': 'Expiring soon', 'طلب وارد': 'Incoming request'
+});

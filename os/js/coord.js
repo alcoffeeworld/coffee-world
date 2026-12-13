@@ -176,7 +176,7 @@
     OS.ops.dept.render.overview = async (el, d, ctx) => {
       await ov(el, d, ctx);
       const html = decisions(d, ctx);
-      if (html) { const box = document.createElement('div'); box.innerHTML = html; el.prepend(box.firstElementChild); }
+      if (html) { const box = document.createElement('div'); box.innerHTML = html; const sum = el.querySelector('.dsum'); sum ? sum.after(box.firstElementChild) : el.prepend(box.firstElementChild); }
       if (!el._coBound) { el._coBound = true; el.addEventListener('click', coClick); }
       el._coCtx = ctx;
     };

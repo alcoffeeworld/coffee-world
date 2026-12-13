@@ -163,21 +163,34 @@
   const loadWorld = () => window.OS_WORLD ? Promise.resolve(window.OS_WORLD) : (M._world = M._world || new Promise((res, rej) => {
     const sc = document.createElement('script'); sc.src = 'js/worldmap.js?v=1'; sc.onload = () => res(window.OS_WORLD); sc.onerror = () => { M._world = null; rej(new Error('map')); }; document.head.appendChild(sc);
   }));
-  const isoOf = m => ISO[(m?.data?.country || '').trim()] || '';
+  // country name (any common Arabic spelling) → ISO code; the official names come from the browser
+  const norm = s => (s || '').trim().replace(/[أإآ]/g, 'ا').replace(/ة$/,'ه').replace(/ى$/,'ي').replace(/\s+/g, ' ');
+  let byName = null, arName = null;
+  const names = W => {
+    if (byName) return;
+    byName = {}; arName = {};
+    let dn = null; try { dn = new Intl.DisplayNames(['ar'], { type: 'region' }); } catch { }
+    Object.keys(W.geo).forEach(c => { const n = dn?.of(c); if (n && n !== c) { arName[c] = n; byName[norm(n)] = c; } });
+    Object.entries(ISO).forEach(([n, c]) => { byName[norm(n)] = c; });
+    Object.entries(ISO).forEach(([n, c]) => { if (!arName[c]) arName[c] = n; });
+  };
+  const isoOf = m => { const n = (m?.data?.country || '').trim(); return ISO[n] || byName?.[norm(n)] || ''; };
+  const flagC = c => c && /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map(x => 0x1F1E6 + x.charCodeAt(0) - 65)) : '';
   M.map = async (box, ms, ls, state) => {
     let W;
     try { W = await loadWorld(); } catch { box.innerHTML = empty('تعذّر تحميل الخريطة. أعد تحميل الصفحة.'); return; }
+    names(W);
     const by = {}; ms.forEach(m => { const c = isoOf(m); if (c && W.geo[c]) (by[c] = by[c] || []).push(m); });
     const noC = ms.filter(m => !isoOf(m) || !W.geo[isoOf(m)]);
     const cs = Object.keys(by).sort((a, b) => by[b].length - by[a].length);
     const colorOf = c => { const act = by[c].find(open) || by[c][0]; return OS.status(act.status_id)?.color || '#7aa7ad'; };
     box.innerHTML = `<div class="mmw"><svg class="msvg" viewBox="0 0 ${W.w} ${W.h}" role="img" aria-label="خريطة الأسواق">
         <rect class="msea" x="-2000" y="-2000" width="${W.w + 4000}" height="${W.h + 4000}"></rect>
-        <g class="mland">${W.paths.map(p => `<path d="${p.d}"${p.a && by[p.a] ? ` class="on" data-c="${p.a}" style="--mc:${h(colorOf(p.a))}"` : ''}></path>`).join('')}</g>
+        <g class="mland">${W.paths.map(p => `<path d="${p.d}"${p.a && by[p.a] ? ` class="on" data-c="${p.a}" style="--mc:${h(colorOf(p.a))}"` : p.a && W.geo[p.a] ? ` class="ct" data-c="${p.a}"` : ''}></path>`).join('')}</g>
         <g class="mpins">${cs.map(c => `<g class="mpin" data-c="${c}" tabindex="0" role="button" aria-label="${h(by[c].map(m => m.title).join('، '))}"><circle r="11" style="--mc:${h(colorOf(c))}"></circle><text dy="4">${by[c].length}</text></g>`).join('')}</g>
       </svg>
       <div class="mzoom"><button data-z="in" aria-label="تكبير">${OS.icon('plus')}</button><button data-z="out" aria-label="تصغير"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button data-z="home" aria-label="العالم">${OS.icon('globe')}</button></div>
-      <p class="mhint">${cs.length ? 'اضغط على دولة لتكبيرها ومعرفة ما نعمل فيها' : 'حدّد «الدولة» في كل سوق ليظهر على الخريطة'}</p></div>
+      <p class="mhint">${cs.length ? 'اضغط على أي دولة للانتقال إليها ومعرفة ما نعمل فيها' : 'اضغط على أي دولة للانتقال إليها، أو حدّد «الدولة» في كل سوق ليظهر على الخريطة'}</p></div>
       <aside class="mpanel" aria-live="polite"></aside>`;
     const svg = OS.$('svg', box), panel = OS.$('.mpanel', box), pins = OS.$$('.mpin', box);
     const full = [0, 0, W.w, W.h]; let vb = state.vb || full.slice(), anim = 0;
@@ -205,16 +218,24 @@
 
     const list = () => {
       state.sel = '';
-      OS.$$('.mland .on, .mpin', box).forEach(x => x.classList.remove('sel'));
+      OS.$$('.mland [data-c], .mpin', box).forEach(x => x.classList.remove('sel'));
       panel.innerHTML = `<h3>${OS.icon('globe')}الأسواق على الخريطة</h3>
         ${cs.length ? `<ul class="mplist">${cs.map(c => `<li><button data-c="${c}"><span class="mfl">${flagOf(by[c][0])}</span><b>${h(by[c][0].data.country)}</b><small>${by[c].length === 1 ? h(by[c][0].title) : by[c].length + ' أسواق'}</small>${OS.pill((by[c].find(open) || by[c][0]).status_id)}</button></li>`).join('')}</ul>` : `<p class="muted sm">لا توجد أسواق بدولة محددة بعد.</p>`}
         ${noC.length ? `<p class="muted sm mnoc">بدون دولة: ${noC.map(m => `<a href="#/r/${m.id}">${h(m.title)}</a>`).join('، ')}</p>` : ''}`;
     };
     const pick = c => {
-      if (!by[c]) return;
+      if (!W.geo[c]) return;
       state.sel = c;
-      OS.$$('.mland .on, .mpin', box).forEach(x => x.classList.toggle('sel', x.dataset.c === c));
+      OS.$$('.mland [data-c], .mpin', box).forEach(x => x.classList.toggle('sel', x.dataset.c === c));
       go(fit(W.geo[c].b));
+      if (!by[c]) {
+        const n = arName[c] || c;
+        panel.innerHTML = `<button class="mback" data-back>${OS.icon('chev', 'sm')}كل الأسواق</button>
+          <div class="mph"><span class="mfl lg">${flagC(c)}</span><div><b>${h(n)}</b><small>لا يوجد لنا سوق هنا بعد</small></div></div>
+          <p class="muted sm">إذا كنا نعمل أو ندرس العمل في ${h(n)}، أضفه كسوق ليظهر هنا بكل تفاصيله.</p>
+          ${!OS.can('create') ? '' : `<button class="btn sm pri" data-newc="${c}">${OS.icon('plus', 'sm')}سوق جديد في ${h(n)}</button>`}`;
+        return;
+      }
       panel.innerHTML = `<button class="mback" data-back>${OS.icon('chev', 'sm')}كل الأسواق</button>
         <div class="mph"><span class="mfl lg">${flagOf(by[c][0])}</span><div><b>${h(by[c][0].data.country)}</b><small>${by[c].length === 1 ? 'سوق واحد' : by[c].length + ' أسواق'}</small></div></div>
         ${by[c].map(m => {
@@ -232,6 +253,8 @@
     box.onclick = e => {
       const z = e.target.closest('[data-z]'); if (z) { if (z.dataset.z === 'home') { go(full); return list(); } return zoomBy(z.dataset.z === 'in' ? .6 : 1.6); }
       if (e.target.closest('[data-back]')) { go(full); return list(); }
+      const nc = e.target.closest('[data-newc]');
+      if (nc) { const n = arName[nc.dataset.newc] || ''; return (async () => { const r = await OS.quickCreate('market', { title: 'السوق ' + n, data: { country: n }, depts: OS.local.get('mk-dept', '') ? [OS.local.get('mk-dept', '')] : undefined, noDraft: true }); if (r) OS.go('#/r/' + r.id); })(); }
       const c = e.target.closest('[data-c]'); if (c && !svg.classList.contains('drag')) return pick(c.dataset.c);
     };
     box.onkeydown = e => { const c = e.target.closest?.('.mpin'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(c.dataset.c); } };

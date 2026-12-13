@@ -1370,3 +1370,5 @@ body{font-size:14.5px;letter-spacing:-.003em}
 .mpw .av,.mwork .av,.mcd .av{flex:none}
 .mch b{white-space:normal;overflow:visible;line-height:1.35}
 @media (max-width:700px){.mdist thead{display:none}.mdist,.mdist tbody{display:block}.mdist tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px;border-bottom:1px solid var(--line)}.mdist td{display:block;padding:0;border:0;background:none!important}.mdist td:first-child{flex-basis:100%}.mdist td:last-child{margin-inline-start:auto}}
+.mland path.ct{cursor:pointer}.mland path.ct:hover{fill:#b9cbcf}.mland path.ct.sel{fill:#a9bfc4}
+[data-theme=dark] .mland path.ct:hover{fill:#30424d}[data-theme=dark] .mland path.ct.sel{fill:#3a4f5b}

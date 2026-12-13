@@ -212,13 +212,13 @@
   const BUCKET = 'os-files', signed = new Map();
   OS.FILE_KINDS = ['كتالوج', 'عرض سعر', 'فاتورة', 'عقد', 'شهادة', 'صورة', 'تقرير', 'دراسة', 'مواصفات فنية', 'ملف تصميم', 'أخرى'];
   OS.files = {
-    async upload(file, { kind = 'أخرى', prev = null, links = [] } = {}) {
+    async upload(file, { kind = 'أخرى', prev = null, links = [], expires_at = null } = {}) {
       if (file.size > 50 * 1024 * 1024) throw new Error('الحد الأقصى لحجم الملف 50MB');
       const safe = file.name.replace(/[^\w.\-؀-ۿ]+/g, '_').slice(-80);
       const path = new Date().toISOString().slice(0, 7) + '/' + OS.uid() + '-' + safe;
       const { error } = await sb().storage.from(BUCKET).upload(path, file, { contentType: file.type || 'application/octet-stream', upsert: false });
       if (error) throw error;
-      const row = await q(sb().from('os_files').insert({ name: file.name, path, mime: file.type || '', size: file.size, kind, version: prev ? prev.version + 1 : 1, prev_id: prev?.id || null, uploaded_by: OS.meta.me.id }).select().single());
+      const row = await q(sb().from('os_files').insert({ name: file.name, path, mime: file.type || '', size: file.size, kind, version: prev ? prev.version + 1 : 1, prev_id: prev?.id || null, uploaded_by: OS.meta.me.id, ...(expires_at ? { expires_at } : {}) }).select().single());
       if (links.length) await q(sb().from('os_file_links').insert(links.map(l => ({ file_id: row.id, ...l }))));
       return row;
     },
@@ -245,6 +245,9 @@
     allLinks: () => q(sb().from('os_file_links').select('*')),
     link: (file_id, l) => q(sb().from('os_file_links').insert({ file_id, ...l })),
     unlink: id => q(sb().from('os_file_links').delete().eq('id', id)),
+    update: (id, patch) => q(sb().from('os_files').update(patch).eq('id', id)),
+    // expiry state: 'expired' | 'soon' (≤ 30 days) | '' — certificates, contracts, licences
+    expiry: f => { if (!f?.expires_at) return ''; const d = (new Date(f.expires_at) - OS.today()) / 864e5; return d < 0 ? 'expired' : d <= 30 ? 'soon' : ''; },
     size: n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(1) + ' MB'
   };
 

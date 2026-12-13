@@ -145,7 +145,8 @@
         body.innerHTML = `<div class="nmode"><button class="link sm" data-n="simple">${OS.icon('chev', 'sm')}العرض المبسط</button><p class="muted sm">العرض المتقدم: تجميع وأعمدة وطرق عرض وتصدير وتعديل جماعي.</p></div><div class="nadv"></div>`;
         return OS.collection(OS.$('.nadv', body), { type: 'company', key: 'net-' + tab, base: c => inTab(c) });
       }
-      body.innerHTML = `${tab !== 'all' ? `<p class="nabout muted sm">${h(REL[tab].about)}</p>` : ''}${stats()}${bar()}<div class="nl">${list()}</div>`;
+      const nl = OS.leads?.loaded && OS.leads.visible?.() ? OS.leads.rows.filter(x => x.lead_status === 'new' && !x.converted_record && (tab === 'all' || (tab === 'supplier' ? x.purpose === 'export' : tab === 'customer' && x.purpose !== 'export'))).length : 0;
+      body.innerHTML = `${nl ? `<a class="nleads" href="#/inbox">${OS.icon('mail', 'sm')}<span><b>${nl}</b> ${nl === 1 ? 'طلب جديد' : 'طلبات جديدة'} من المواقع بانتظار الإضافة</span>${OS.icon('chev', 'sm')}</a>` : ''}${tab !== 'all' ? `<p class="nabout muted sm">${h(REL[tab].about)}</p>` : ''}${stats()}${bar()}<div class="nl">${list()}</div>`;
       const qi = OS.$('#nq', body);
       qi.oninput = OS.debounce(() => { q = qi.value.trim(); OS.$('.nl', body).innerHTML = list(); }, 150);
       OS.$('#nm', body).onchange = e => { market = e.target.value; keep(); draw(); };
@@ -175,10 +176,21 @@
     draw();
   };
 
+  // one place to change a stage: at the last stage, the website requests that became this company are closed
+  N.setStage = async (c, k, s) => {
+    const r = await OS.patchData(c, { [REL[k].field]: s });
+    if (s === REL[k].stages[REL[k].stages.length - 1]) {
+      try {
+        const { data } = await OS.sb.from('messages').update({ lead_status: 'done' }).eq('converted_record', c.id).in('lead_status', ['new', 'working']).select('id');
+        if (data?.length) { if (OS.leads?.loaded) await OS.leads.load(); OS.toast(data.length === 1 ? 'أُغلق طلب الموقع المرتبط' : `أُغلقت ${data.length} طلبات مرتبطة`); }
+      } catch (e) { console.warn(e); }
+    }
+    return r;
+  };
   // stage picker, used on the list and in the company file
   N.stageMenu = (btn, c, k, after) => {
     const cur = N.stage(c, k);
-    OS.menu(btn, [...REL[k].stages, '-', STOP].map(s => s === '-' ? '-' : { label: s, dot: stColor(k, s), on: s === cur, onClick: async () => { try { await OS.patchData(c, { [REL[k].field]: s }); OS.toast(`${REL[k].one}: ${s}`); after?.(); } catch (er) { OS.fail(er); } } }), { align: 'end' });
+    OS.menu(btn, [...REL[k].stages, '-', STOP].map(s => s === '-' ? '-' : { label: s, dot: stColor(k, s), on: s === cur, onClick: async () => { try { await N.setStage(c, k, s); OS.toast(`${REL[k].one}: ${s}`); after?.(); } catch (er) { OS.fail(er); } } }), { align: 'end' });
   };
 
   // ───────── short add form: the essentials first, the rest on demand ─────────
@@ -267,7 +279,7 @@
     const re = () => ctx.refresh();
     el.onclick = async e => {
       const s = e.target.closest('[data-set]');
-      if (s) { try { await OS.patchData(c, { [REL[s.dataset.set].field]: s.dataset.v }); OS.toast(`${REL[s.dataset.set].one}: ${s.dataset.v}`); re(); } catch (er) { OS.fail(er); } return; }
+      if (s) { try { await N.setStage(c, s.dataset.set, s.dataset.v); OS.toast(`${REL[s.dataset.set].one}: ${s.dataset.v}`); re(); } catch (er) { OS.fail(er); } return; }
       const ad = e.target.closest('[data-addrel]');
       if (ad) { const k = ad.dataset.addrel; try { await OS.patchData(c, { relations: [...N.rels(c), k].map(x => REL[x].key), [REL[k].field]: c.data?.[REL[k].field] || REL[k].stages[0] }); OS.toast(`أُضيفت كـ${REL[k].one}`); re(); } catch (er) { OS.fail(er); } return; }
       const rm = e.target.closest('[data-rm]');

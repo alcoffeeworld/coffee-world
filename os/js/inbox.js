@@ -162,10 +162,10 @@
           <label class="fld"><span>ملاحظة داخلية</span><textarea class="inp" id="ld-n" rows="3" placeholder="ما الذي تم؟ ما الخطوة التالية؟">${h(m.lead_note || '')}</textarea></label>
           <div class="lsave"><button class="btn pri sm" data-a="save">${OS.icon('check', 'sm')}حفظ المتابعة</button></div>
         </section>
-        <section class="lsec lconv"><h4>التحويل</h4>
+        <section class="lsec lconv"><h4>العلاقات التجارية</h4>
           ${conv ? `<p>${OS.icon('check', 'sm')} حُوّل إلى <a href="#/r/${conv.id}">${h(conv.title)}</a>.</p>`
             : m.converted_record ? `<p class="muted sm">حُوّل إلى سجل لم يعد متاحًا لك.</p>`
-            : OS.can('create') ? `<p class="muted sm">أنشئ من هذا الطلب: شركة «عميل محتمل» مع جهة اتصال، مربوطة بسوق دولتها، ومعها فرصة ومهمة متابعة إذا أردت.</p><button class="btn sm" data-a="conv">${OS.icon('swap', 'sm')}تحويل لعميل محتمل</button>` : '<p class="muted sm">التحويل يحتاج صلاحية الإضافة.</p>'}
+            : OS.can('create') ? `<p class="muted sm">${m.purpose === 'export' ? 'أضفه كمورد' : 'أضفه كعميل'} في العلاقات التجارية: الشركة وجهة الاتصال ونص الطلب في سجل التواصل، مع السوق ومهمة متابعة. إذا كان موجودًا يُضاف الطلب لملفه.</p><button class="btn sm pri" data-a="conv">${OS.icon('plus', 'sm')}${m.purpose === 'export' ? 'إضافة كمورد' : 'إضافة كعميل'}</button>` : '<p class="muted sm">التحويل يحتاج صلاحية الإضافة.</p>'}
         </section>`,
       onClose: () => redraw()
     });
@@ -181,60 +181,126 @@
     };
   }
 
-  // ───────── request → prospect (company + contact), market link, opportunity, follow-up task ─────────
-  function convert(m) {
+  // ───────── request → business network: an existing company or a new one, the request in its log ─────────
+  // who sent it: customers for supply / packaging / hospitality / content; a supplier for «عرض للتصدير»
+  const relOf = m => m.purpose === 'export' ? 'supplier' : 'customer';
+  const RELS = { customer: ['عميل', 'store', 'customer_stage', 'عميل محتمل'], supplier: ['مورد', 'factory', 'supplier_stage', 'مصدر'], partner: ['شريك', 'team', 'partner_stage', 'شريك تجاري'] };
+  const tail = s => digits(s).slice(-8);
+  // the same person or company already in the system (email, phone, or the same name)
+  const matchesOf = m => {
+    const em = (emailOf(m) || '').toLowerCase(), ph = tail(phoneOf(m)), d = D(m);
+    const names = [d.company, m.name].filter(Boolean).map(OS.norm);
+    const out = new Map(), add = (c, why) => { if (c && !c.archived_at && c.type_key === 'company' && !out.has(c.id)) out.set(c.id, { c, why }); };
+    OS.store.list('contact').filter(x => !x.archived_at).forEach(x => {
+      const xe = String(x.data?.email || '').toLowerCase(), xp = [x.data?.phone, x.data?.whatsapp].map(tail).filter(v => v.length >= 7);
+      const co = OS.store.get(F.arr(x.data?.company)[0]);
+      if (em && xe === em) add(co, 'نفس البريد عند ' + x.title);
+      else if (ph.length >= 7 && xp.includes(ph)) add(co, 'نفس الهاتف عند ' + x.title);
+    });
+    OS.store.list('company').forEach(c => { if (names.includes(OS.norm(c.title))) add(c, 'نفس الاسم'); });
+    return [...out.values()];
+  };
+  const F = { arr: v => (v == null || v === '' ? [] : Array.isArray(v) ? v : [v]) };
+
+  async function convert(m) {
+    await OS.store.ensure(['company', 'contact', 'market', 'sourcing', 'task']);
     return new Promise(res => {
       OS.F.lists?.();
-      const d = D(m), c = country(m), ms = marketsFor(c), deps = myDepts();
+      const d = D(m), c = country(m), ms = marketsFor(c), deps = myDepts(), found = matchesOf(m);
       const allMk = OS.store.list('market').filter(x => !x.archived_at);
       const dkey = 'ld-dept-' + m.site, dep0 = OS.local.get(dkey, '') || deps[0] || '';
       const due = new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10);
-      let done = false;
+      const sector = d.facility_type || d.business || (m.site === 'hospitality' ? 'ضيافة' : d.cafe ? 'مقاهي' : '');
+      let rel = relOf(m), done = false;
+      const members = OS.meta.members.filter(x => x.active !== false), who0 = m.assigned_to || OS.meta.me.id;
       const dl = OS.dialog({
-        title: 'تحويل لعميل محتمل', wide: true,
-        body: `<div class="lgrid">
-            <label class="fld"><span>اسم الشركة أو العميل</span><input class="inp" id="cv-t" value="${h(d.company || m.name)}"></label>
-            <label class="fld"><span>الدولة</span><input class="inp" id="cv-c" list="countries-dl" value="${h(c)}"></label>
-            <label class="fld"><span>القسم</span><select class="inp" id="cv-d">${deps.map(id => `<option value="${id}"${id === dep0 ? ' selected' : ''}>${h(OS.dept(id)?.name || '')}</option>`).join('')}</select></label>
-            <label class="fld"><span>السوق</span><select class="inp" id="cv-m"><option value="">— بدون ربط —</option>${allMk.map(x => `<option value="${x.id}"${ms[0]?.id === x.id ? ' selected' : ''}>${h(x.title)}${x.data?.country ? ' · ' + h(x.data.country) : ''}</option>`).join('')}</select></label>
-          </div>
-          <div class="cvopts">
-            <label class="ck"><input type="checkbox" checked disabled> شركة بدور «عميل محتمل» + جهة اتصال (${h(m.name)})</label>
-            <label class="ck"><input type="checkbox" id="cv-o"${m.purpose === 'supply' || m.purpose === 'export' ? ' checked' : ''}> فرصة توريد بتفاصيل الطلب</label>
-            <label class="ck"><input type="checkbox" id="cv-k" checked> مهمة متابعة</label>
-            <div class="lgrid cvtask">
-              <label class="fld"><span>مسؤول المتابعة</span><select class="inp" id="cv-u">${OS.meta.members.filter(x => x.active !== false).map(x => `<option value="${x.id}"${x.id === (m.assigned_to || OS.meta.me.id) ? ' selected' : ''}>${h(x.name || x.email)}</option>`).join('')}</select></label>
-              <label class="fld"><span>موعد المتابعة</span><input class="inp" type="date" id="cv-due" value="${due}"></label>
+        title: 'إضافة إلى العلاقات التجارية', wide: true,
+        body: `<div class="cvx">
+          ${found.length ? `<div class="cvfound"><b>${OS.icon('alert', 'sm')}قد يكون موجودًا عندكم</b>
+            ${found.map((x, i) => `<label class="cvpick"><input type="radio" name="cvw" value="${x.c.id}"${i === 0 ? ' checked' : ''}><span><b>${h(x.c.title)}</b><small class="muted">${h(x.why)}${x.c.data?.country ? ' · ' + h(x.c.data.country) : ''}</small></span><em>أضف الطلب لملفها</em></label>`).join('')}
+            <label class="cvpick"><input type="radio" name="cvw" value=""><span><b>شركة جديدة</b><small class="muted">ليست أيًّا مما سبق</small></span></label></div>` : ''}
+          <div class="fld"><span class="lbl">نوع العلاقة</span><div class="nrels">${Object.entries(RELS).map(([k, [n, ic]]) => `<label class="nrelck" style="--c:${OS.network?.REL[k]?.color || '#2f7f86'}"><input type="radio" name="cvr" value="${k}"${k === rel ? ' checked' : ''}><span>${OS.icon(ic, 'sm')}${n}</span></label>`).join('')}</div></div>
+          <div class="cvnew">
+            <div class="lgrid">
+              <label class="fld"><span>اسم الشركة أو العميل</span><input class="inp" id="cv-t" value="${h(d.company || m.name)}"></label>
+              <label class="fld"><span>الدولة</span><input class="inp" id="cv-c" list="countries-dl" value="${h(c)}"></label>
+              <label class="fld"><span>القطاع</span><input class="inp" id="cv-s" value="${h(sector)}" placeholder="مثال: فنادق، مقاهي"></label>
+              <label class="fld"><span>القسم</span><select class="inp" id="cv-d">${deps.map(id => `<option value="${id}"${id === dep0 ? ' selected' : ''}>${h(OS.dept(id)?.name || '')}</option>`).join('')}</select></label>
             </div>
           </div>
-          ${ms.length ? '' : c ? `<p class="muted sm">لا يوجد سوق بدولة «${h(c)}» بعد؛ يمكنك اختيار سوق آخر أو إضافته لاحقًا من الخريطة.</p>` : ''}`,
-        foot: `<button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>${OS.icon('swap', 'sm')}تحويل</button>`,
+          <div class="lgrid">
+            <label class="fld"><span>السوق</span><select class="inp" id="cv-m"><option value="">— بدون ربط —</option>${allMk.map(x => `<option value="${x.id}"${ms[0]?.id === x.id ? ' selected' : ''}>${h(x.title)}${x.data?.country ? ' · ' + h(x.data.country) : ''}</option>`).join('')}</select></label>
+            <label class="fld"><span>المسؤول</span><select class="inp" id="cv-u">${members.map(x => `<option value="${x.id}"${x.id === who0 ? ' selected' : ''}>${h(x.name || x.email)}</option>`).join('')}</select></label>
+          </div>
+          <div class="cvopts">
+            <label class="ck"><input type="checkbox" id="cv-k" checked> مهمة متابعة يوم <input class="inp sm" type="date" id="cv-due" value="${due}"></label>
+            <label class="ck cvo"><input type="checkbox" id="cv-o"${m.purpose === 'supply' ? ' checked' : ''}> طلب توريد بتفاصيل الطلب</label>
+          </div>
+          <div class="cvsum"><b>سيحدث الآتي</b><ul></ul></div>
+        </div>`,
+        foot: `<button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok></button>`,
         onClose: () => { if (!done) res(null); }
       });
-      OS.$('#cv-k', dl.el).onchange = e => { OS.$('.cvtask', dl.el).hidden = !e.target.checked; };
-      OS.$('[data-c]', dl.el).onclick = () => dl.close();
-      OS.$('[data-ok]', dl.el).onclick = async e => {
-        const title = OS.$('#cv-t', dl.el).value.trim(); if (!title) return OS.toast('اكتب اسم الشركة أو العميل', 'bad');
-        const cn = OS.$('#cv-c', dl.el).value.trim(), dep = OS.$('#cv-d', dl.el).value, mk = OS.$('#cv-m', dl.el).value;
-        const depts = dep ? [dep] : null; if (dep) OS.local.set(dkey, dep);
+      const $ = s => OS.$(s, dl.el);
+      const pick = () => OS.$('input[name=cvw]:checked', dl.el)?.value || '';
+      const sum = () => {
+        rel = OS.$('input[name=cvr]:checked', dl.el).value;
+        const ex = pick() && OS.store.get(pick()), n = RELS[rel][0];
+        $('.cvnew').hidden = !!ex;
+        $('.cvo').hidden = rel !== 'customer';
+        const mk = $('#cv-m').value && OS.store.get($('#cv-m').value), who = OS.memberName($('#cv-u').value);
+        const li = [
+          ex ? `يُضاف الطلب إلى ملف <b>${h(ex.title)}</b>${OS.network && !OS.network.rels(ex).includes(rel) ? ` وتُضاف لها صفة «${n}»` : ''}` : `شركة جديدة <b>${h($('#cv-t').value.trim() || '…')}</b> كـ«${n}» في مرحلة «تواصل»`,
+          `جهة اتصال: ${h(m.name)}${emailOf(m) ? ' · ' + h(emailOf(m)) : ''}${phoneOf(m) ? ' · ' + h(phoneOf(m)) : ''}`,
+          `نص الطلب كاملًا في «سجل التواصل» بتاريخ ${h(OS.fmt.date(m.created_at))}`,
+          mk ? `ربط بسوق <b>${h(mk.title)}</b>` : '',
+          `المسؤول: ${h(who)}`,
+          $('#cv-k').checked ? `مهمة «متابعة طلب …» يوم ${h(OS.fmt.date($('#cv-due').value))}` : '',
+          rel === 'customer' && $('#cv-o').checked ? 'طلب توريد مربوط بالعميل' : '',
+          'يصبح الطلب «قيد المتابعة»، ويُغلق تلقائيًا حين يصل العميل إلى آخر مرحلة'
+        ].filter(Boolean);
+        $('.cvsum ul').innerHTML = li.map(x => `<li>${x}</li>`).join('');
+        $('[data-ok]').innerHTML = `${OS.icon('check', 'sm')}${ex ? 'أضف الطلب للملف' : 'إضافة كـ' + n}`;
+      };
+      dl.el.addEventListener('input', sum); dl.el.addEventListener('change', sum); sum();
+      $('[data-c]').onclick = () => dl.close();
+      $('[data-ok]').onclick = async e => {
+        const exId = pick(), ex = exId && OS.store.get(exId);
+        const title = ex ? ex.title : $('#cv-t').value.trim(); if (!title) return OS.toast('اكتب اسم الشركة أو العميل', 'bad');
+        const dep = $('#cv-d').value, mk = $('#cv-m').value, owner = $('#cv-u').value || OS.meta.me.id;
+        const depts = ex ? (ex._depts?.length ? ex._depts : (dep ? [dep] : null)) : (dep ? [dep] : null); if (dep) OS.local.set(dkey, dep);
+        const [rn, , field, role] = RELS[rel], day = m.created_at.slice(0, 10);
         const btn = e.currentTarget; btn.disabled = true;
         try {
-          const note = text(m);
-          const co = await OS.saveRecord({ type_key: 'company', title, tags: ['من الموقع'] }, { data: { roles: ['عميل محتمل'], relations: ['عميل'], customer_stage: 'تواصل', sector: D(m).business || D(m).facility_type || (m.site === 'hospitality' ? 'ضيافة' : m.site === 'packaging' ? undefined : D(m).cafe ? 'مقاهي' : undefined), country: cn || undefined, notes: note, first_contact: m.created_at.slice(0, 10), last_contact: m.created_at.slice(0, 10) }, depts });
-          const ph = phoneOf(m);
-          await OS.saveRecord({ type_key: 'contact', title: m.name }, { data: { company: co.id, email: emailOf(m) || undefined, phone: ph || undefined, whatsapp: m.via === 'whatsapp' ? ph : undefined }, depts });
-          if (mk) await OS.links.add(mk, co.id, 'related');
-          if (OS.$('#cv-o', dl.el).checked) {
-            const op = await OS.saveRecord({ type_key: 'sourcing', title: d.item ? d.item + ' · ' + title : 'طلب ' + title, tags: ['من الموقع'] }, { data: { need: note, ...(mk ? { target_market: [mk] } : {}) }, depts });
+          let co;
+          if (ex) {
+            const rels = F.arr(ex.data?.relations).length || ex.data?.relations ? F.arr(ex.data?.relations) : (OS.network ? OS.network.rels(ex).map(k => RELS[k][0]) : []);
+            const patch = {};
+            if (!rels.includes(rn)) { patch.relations = [...rels, rn]; if (!ex.data?.[field]) patch[field] = 'تواصل'; }
+            if (!ex.data?.last_contact || ex.data.last_contact < day) patch.last_contact = day;
+            co = Object.keys(patch).length ? await OS.patchData(ex, patch) : ex;
+            if (!co.owner_id) co = await OS.patch(co, { owner_id: owner });
+          } else {
+            co = await OS.saveRecord({ type_key: 'company', title, owner_id: owner, tags: ['من الموقع'] }, { data: { relations: [rn], [field]: 'تواصل', roles: [role], sector: $('#cv-s').value.trim() || undefined, country: $('#cv-c').value.trim() || undefined, first_contact: day, last_contact: day }, depts });
+          }
+          // contact: only when this person is not already on the company
+          const em = (emailOf(m) || '').toLowerCase(), ph = phoneOf(m), pt = tail(ph);
+          const have = OS.store.list('contact').filter(x => F.arr(x.data?.company).includes(co.id)).some(x => (em && String(x.data?.email || '').toLowerCase() === em) || (pt.length >= 7 && [x.data?.phone, x.data?.whatsapp].map(tail).includes(pt)));
+          if (!have) await OS.saveRecord({ type_key: 'contact', title: m.name }, { data: { company: co.id, email: emailOf(m) || undefined, phone: ph || undefined, whatsapp: m.via === 'whatsapp' ? ph : undefined }, depts });
+          if (mk) { const ls = await OS.links.of(co.id); if (!ls.some(l => l.from_id === mk || l.to_id === mk)) await OS.links.add(mk, co.id, 'related'); }
+          // the request itself, dated, in the communication log
+          await OS.comments.add(co.id, `طلب من موقع ${SITES[m.site]?.[0] || ''}\n\n${text(m)}`, m.via === 'email' ? 'email' : m.via === 'whatsapp' ? 'whatsapp' : 'note', m.created_at);
+          if (rel === 'customer' && $('#cv-o').checked) {
+            const op = await OS.saveRecord({ type_key: 'sourcing', title: d.item ? d.item + ' · ' + title : 'طلب ' + title, owner_id: owner, tags: ['من الموقع'] }, { data: { need: text(m), customer: co.id, ...(mk ? { target_market: [mk] } : {}) }, depts });
             await OS.links.add(op.id, co.id, 'related');
           }
-          if (OS.$('#cv-k', dl.el).checked) {
-            const dv = OS.$('#cv-due', dl.el).value;
-            const tk = await OS.saveRecord({ type_key: 'task', title: 'متابعة طلب ' + title, owner_id: OS.$('#cv-u', dl.el).value || OS.meta.me.id, due_at: dv ? new Date(dv + 'T12:00:00').toISOString() : null }, { depts });
+          if ($('#cv-k').checked) {
+            const dv = $('#cv-due').value;
+            const tk = await OS.saveRecord({ type_key: 'task', title: 'متابعة طلب ' + title, owner_id: owner, due_at: dv ? new Date(dv + 'T12:00:00').toISOString() : null }, { depts });
             await OS.links.add(tk.id, co.id, 'task');
           }
-          await L.save(m.id, { converted_record: co.id, lead_status: m.lead_status === 'new' ? 'working' : m.lead_status, ...(m.assigned_to || !OS.can('view_leads') ? {} : { assigned_to: OS.meta.me.id }) });
-          done = true; OS.toast('تم التحويل: ' + title); res(co); dl.close();
+          await L.save(m.id, { converted_record: co.id, lead_status: m.lead_status === 'new' ? 'working' : m.lead_status, ...(m.assigned_to || !OS.can('view_leads') ? {} : { assigned_to: owner }) });
+          done = true; OS.toast(ex ? 'أُضيف الطلب إلى ' + title : 'أُضيف ' + title + ' كـ' + rn); res(co); dl.close();
         } catch (er) { btn.disabled = false; OS.fail(er); }
       };
     });

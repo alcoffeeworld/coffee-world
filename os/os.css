@@ -1537,3 +1537,20 @@ html[dir=ltr] .nmode .link .i{transform:none}
   .nhead h1{font-size:1.4rem}
   .npath ol{min-width:0;width:100%}
 }
+/* inbox → business network */
+.nleads{display:flex;align-items:center;gap:8px;padding:10px 14px;margin-bottom:12px;border-radius:12px;background:color-mix(in srgb,var(--cherry) 7%,var(--paper));border:1px solid color-mix(in srgb,var(--cherry) 22%,transparent);color:var(--ink);font-size:.88rem}
+.nleads:hover{text-decoration:none;border-color:var(--cherry)}
+.nleads span{flex:1}.nleads b{color:var(--cherry)}
+.nleads .i:last-child{transform:scaleX(-1)}html[dir=ltr] .nleads .i:last-child{transform:none}
+.cvx{display:grid;gap:14px}
+.cvfound{display:grid;gap:6px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--warn) 8%,var(--paper));border:1px solid color-mix(in srgb,var(--warn) 25%,transparent)}
+.cvfound>b{display:flex;align-items:center;gap:6px;font-size:.84rem;color:var(--warn)}
+.cvpick{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--paper);border:1px solid var(--line2);cursor:pointer}
+.cvpick span{flex:1;display:grid}
+.cvpick em{font-style:normal;font-size:.76rem;color:var(--muted)}
+.cvpick:has(input:checked){border-color:var(--forest)}
+.cvopts .ck{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cvopts .inp.sm{width:auto;padding:4px 8px}
+.cvsum{padding:12px 14px;border-radius:12px;background:var(--soft)}
+.cvsum b{font-size:.8rem;color:var(--muted)}
+.cvsum ul{margin:6px 0 0;padding-inline-start:18px;display:grid;gap:3px;font-size:.86rem}

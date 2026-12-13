@@ -19,6 +19,45 @@
     im.src = url;
   });
   // ───────── department dialog ─────────
+  // permanent delete (owner only, enforced by os_department_delete in 026): shows what the department holds,
+  // moves it to a department you pick, and asks for the department's name before anything is removed
+  OS.deptDelete = async d => {
+    if (!d) return false;
+    let p;
+    try { p = await q(sb().rpc('os_department_delete_preview', { p_dept: d.id })); } catch (e) { OS.fail(e); return false; }
+    const n = k => Number(p?.[k] || 0), need = n('records_only') + n('categories') + n('social') + n('files') + n('mentions') > 0;
+    const others = OS.meta.departments.filter(x => x.id !== d.id && !x.archived_at).sort(OS.by('sort'));
+    if (need && !others.length) { OS.toast('لا يوجد قسم آخر تُنقل إليه محتوياته', 'bad'); return false; }
+    const rows = [['records_only', 'سجلات تخص هذا القسم وحده', 'تُنقل'], ['records_shared', 'سجلات مشتركة مع أقسام أخرى', 'تبقى في أقسامها الأخرى'], ['categories', 'تصنيفات', 'تُنقل'],
+      ['social', 'حسابات ومنافسون في الإعلام', 'تُنقل'], ['files', 'ملفات مرتبطة', 'تُنقل'], ['mentions', 'سجلات تشير إلى القسم', 'تُحوَّل إلى القسم الجديد'], ['members', 'أعضاء', 'يُزالون من القسم فقط، ولا تُحذف حساباتهم']].filter(([k]) => n(k));
+    return new Promise(res => {
+      let ok = false;
+      const dl = OS.dialog({
+        title: 'حذف القسم نهائيًا',
+        body: `<div class="ddel"><div class="ddhead">${OS.deptMark(d, 'lg')}<div><b>${h(d.name)}</b><small class="muted">${h(d.description || '')}</small></div></div>
+          ${rows.length ? `<ul class="ddlist">${rows.map(([k, l, w]) => `<li><b class="num">${n(k)}</b><span>${l}</span><small class="muted">${w}</small></li>`).join('')}</ul>` : '<p class="muted">القسم فارغ، لا شيء فيه يُنقل.</p>'}
+          ${need ? `<label class="fld"><span>انقل محتوياته إلى</span><select class="inp sel" id="ddto"><option value="">اختر قسمًا…</option>${others.map(x => `<option value="${x.id}">${h(x.name)}</option>`).join('')}</select></label>` : ''}
+          <div class="infobox sm bad">${OS.icon('alert')}<span>الحذف لا يمكن التراجع عنه. إن أردت إخفاء القسم فقط مع إمكانية استعادته فاختر «أرشفة القسم» من تعديل القسم.</span></div>
+          <label class="fld"><span>اكتب اسم القسم للتأكيد</span><input class="inp" id="ddname" autocomplete="off" placeholder="${h(d.name)}"></label></div>`,
+        foot: `<span class="sp"></span><button class="btn ghost" data-c>إلغاء</button><button class="btn danger" data-ok disabled>حذف نهائيًا</button>`, onClose: () => res(ok)
+      });
+      const $ = s => OS.$(s, dl.el), go = $('[data-ok]');
+      const check = () => { go.disabled = $('#ddname').value.trim() !== d.name.trim() || (need && !$('#ddto').value); };
+      $('#ddname').oninput = check; if ($('#ddto')) $('#ddto').onchange = check;
+      $('[data-c]').onclick = () => dl.close();
+      go.onclick = async () => {
+        go.disabled = true;
+        try {
+          const to = need ? $('#ddto').value : null;
+          await q(sb().rpc('os_department_delete', { p_dept: d.id, p_move_to: to }));
+          await reloadMeta(); ok = true; dl.close();
+          OS.toast('حُذف القسم' + (to ? ' ونُقلت محتوياته إلى «' + OS.dept(to)?.name + '»' : ''));
+          if (location.hash.includes(d.id)) OS.go('#/departments'); else OS.render();
+        } catch (e) { go.disabled = false; OS.fail(e); }
+      };
+    });
+  };
+
   OS.deptDialog = (d = {}) => new Promise(res => {
     const isNew = !d.id; let done = false;
     const mem = OS.meta.deptMembers.filter(x => x.department_id === d.id);
@@ -37,7 +76,7 @@
           <div data-avp="icon">${OS.iconPicker(d.icon || 'grid')}</div>
           <div data-avp="image" class="avimg"><label class="btn ghost">${OS.icon('upload')}<span id="avlbl">اختيار صورة</span><input type="file" id="avfile" accept="image/png,image/jpeg,image/webp" hidden></label><button type="button" class="btn ghost danger" id="avrm">إزالة الصورة</button><small class="muted">تُقصّ مربعة وتُصغَّر تلقائيًا. الأفضل شعار أو صورة واضحة.</small></div></div>
         ${canTeam ? `<div class="fld"><span class="lbl">أعضاء القسم</span><table class="tbl mini"><tbody>${OS.meta.members.filter(m => m.active).map(m => { const x = mem.find(y => y.member_id === m.id); return `<tr><td><span class="who">${OS.avatar(m.id, 'xs')}${h(m.name || m.email)}</span></td><td><select class="inp sel sm" data-m="${m.id}"><option value="">ليس عضوًا</option><option value="manager"${x?.role === 'manager' ? ' selected' : ''}>مدير القسم</option><option value="member"${x?.role === 'member' ? ' selected' : ''}>عضو</option><option value="viewer"${x?.role === 'viewer' ? ' selected' : ''}>مشاهد</option></select></td></tr>`; }).join('')}</tbody></table></div>` : ''}`,
-      foot: `${!isNew && OS.can('manage_settings') ? `<button class="btn ghost" data-arch>${d.archived_at ? 'استعادة القسم' : 'أرشفة القسم'}</button>` : ''}<span class="sp"></span><button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>حفظ</button>`, onClose: () => res(done)
+      foot: `${!isNew && OS.can('manage_settings') ? `<button class="btn ghost" data-arch>${d.archived_at ? 'استعادة القسم' : 'أرشفة القسم'}</button>` : ''}${!isNew && OS.meta.me.role === 'owner' ? '<button class="btn ghost danger" data-deld>حذف القسم</button>' : ''}<span class="sp"></span><button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>حفظ</button>`, onClose: () => res(done)
     });
     OS.$('[data-c]', dl.el).onclick = () => dl.close();
     // picture or icon
@@ -59,6 +98,8 @@
       try { avatar = await OS.squareImage(f, 192); mode = 'image'; prev(); } catch (er) { OS.toast('تعذّر قراءة الصورة', 'bad'); }
     };
     prev();
+    const deld = OS.$('[data-deld]', dl.el);
+    if (deld) deld.onclick = async () => { if (await OS.deptDelete(d)) { done = true; dl.close(); } };
     const arch = OS.$('[data-arch]', dl.el);
     if (arch) arch.onclick = async () => {
       if (!d.archived_at && !await OS.confirm('أرشفة القسم «' + d.name + '»؟ تبقى كل بياناته ويمكن استعادته.', { ok: 'أرشفة' })) return;
@@ -180,10 +221,11 @@
     el.innerHTML = `${can ? '' : locked('الأقسام')}<section class="card"><div class="ch"><h3>الأقسام <small>${ds.length}</small></h3>${can ? `<button class="btn sm pri" data-a="add">${OS.icon('plus')}قسم جديد</button>` : ''}</div>
       <ul class="slist">${ds.map((d, i) => `<li class="${d.archived_at ? 'arch' : ''}">${OS.deptMark(d)}<div><b>${h(d.name)}</b><small>${h(d.description || d.name_en)}</small></div>
         <span class="tag">${d.access === 'team' ? 'خاص' : 'عام'}</span>${d.archived_at ? '<span class="tag warn">مؤرشف</span>' : ''}${d.lead_id ? OS.avatar(d.lead_id, 'xs') : ''}
-        ${can ? `<button class="btn icon sm ghost" data-up="${i}" aria-label="أعلى" ${i ? '' : 'disabled'}>${OS.icon('up')}</button><button class="btn icon sm ghost" data-dn="${i}" aria-label="أسفل" ${i < ds.length - 1 ? '' : 'disabled'}>${OS.icon('down')}</button><button class="btn icon sm ghost" data-e="${d.id}" aria-label="تعديل">${OS.icon('edit')}</button>` : ''}</li>`).join('')}</ul></section>`;
+        ${can ? `<button class="btn icon sm ghost" data-up="${i}" aria-label="أعلى" ${i ? '' : 'disabled'}>${OS.icon('up')}</button><button class="btn icon sm ghost" data-dn="${i}" aria-label="أسفل" ${i < ds.length - 1 ? '' : 'disabled'}>${OS.icon('down')}</button><button class="btn icon sm ghost" data-e="${d.id}" aria-label="تعديل">${OS.icon('edit')}</button>` : ''}${OS.meta.me.role === 'owner' ? `<button class="btn icon sm ghost danger" data-del="${d.id}" aria-label="حذف القسم" title="حذف القسم">${OS.icon('trash')}</button>` : ''}</li>`).join('')}</ul></section>`;
     el.onclick = async e => {
       if (e.target.closest('[data-a=add]')) return OS.deptDialog();
       const ed = e.target.closest('[data-e]'); if (ed) return OS.deptDialog(OS.dept(ed.dataset.e));
+      const dl = e.target.closest('[data-del]'); if (dl) { if (await OS.deptDelete(OS.dept(dl.dataset.del))) S.departments(el); return; }
       const u = e.target.closest('[data-up],[data-dn]'); if (u) { try { await reorder('os_departments', ds, +(u.dataset.up ?? u.dataset.dn), u.dataset.up != null ? -1 : 1); await reloadMeta(); S.departments(el); } catch (er) { OS.fail(er); } }
     };
   };

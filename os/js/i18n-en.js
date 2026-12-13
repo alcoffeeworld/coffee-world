@@ -322,3 +322,15 @@ Object.assign(window.OS_EN, { 'خط السير': 'Workflow', 'خطة القسم'
   'إنشاء مهمة تجديد': 'Create a renewal task', 'أُنشئت مهمة التجديد في «المهام»': 'Renewal task created in «Tasks»', 'معاينة وتنزيل': 'Preview & download', 'تفاصيل المستند': 'Document details', 'ينتهي في': 'Expires on', 'ملاحظة': 'Note',
   'حُفظت التفاصيل': 'Details saved', 'يخص': 'Belongs to', 'لا توجد عروض صادرة بعد': 'No issued offers yet', 'لا توجد مستندات بعد': 'No documents yet', 'ابحث باسم الملف أو العميل أو المورد أو المنتج…': 'Search by file, customer, supplier or product…'
 });
+// overview: attention + request-to-deal path (keeps any existing translation of the same text)
+(o => { for (const k in o) if (!(k in window.OS_EN)) window.OS_EN[k] = o[k]; })({
+  'يحتاج انتباهك': 'Needs your attention', 'لا شيء ينتظرك الآن': 'Nothing is waiting for you', 'لا مهام متأخرة، ولا مراجعات أو متابعات أو طلبات معلّقة.': 'No late tasks, reviews, follow-ups or pending requests.',
+  'مهمة متأخرة لك': 'Late task of yours', 'مهام متأخرة لك': 'Late tasks of yours', 'مهمة مستحقة اليوم': 'Task due today', 'مهام مستحقة اليوم': 'Tasks due today', 'بانتظار مراجعتك': 'Awaiting your review', 'ابدأ بالأقدم': 'Start with the oldest',
+  'طلب وارد لقسمك بدون منفّذ': 'Incoming request without an assignee', 'طلبات واردة لقسمك بدون منفّذ': 'Incoming requests without an assignee', 'أسندها لعضو من فريقك': 'Assign it to someone on your team',
+  'متابعة مستحقة مع شركة': 'Follow-up due with a company', 'متابعات مستحقة مع شركات': 'Follow-ups due with companies', 'طلب جديد من المواقع': 'New website request', 'طلبات جديدة من المواقع': 'New website requests', 'وزّعها أو حوّلها لعملاء': 'Route them or turn them into customers',
+  'عرض للعميل تنتهي صلاحيته قريبًا': 'Customer offer expiring soon', 'عروض للعملاء تنتهي صلاحيتها قريبًا': 'Customer offers expiring soon', 'تابع العميل أو مدّد الصلاحية': 'Follow up or extend validity',
+  'عرض للعميل ما زال مسودة': 'Customer offer still a draft', 'عروض للعملاء ما زالت مسودة': 'Customer offers still drafts', 'أكملها وأرسلها': 'Finish and send',
+  'مستند منتهٍ أو قريب الانتهاء': 'Document expired or expiring', 'مستندات منتهية أو قريبة الانتهاء': 'Documents expired or expiring', 'خلال 30 يومًا': 'Within 30 days', 'كل شيء تحت السيطرة': 'All under control',
+  'من الطلب إلى الصفقة': 'From request to deal', 'طلبات واردة جديدة': 'New incoming requests', 'عملاء محتملون': 'Prospects', 'طلبات توريد مفتوحة': 'Open sourcing requests', 'عروض موردين قيد المراجعة': 'Supplier quotes in review',
+  'عروضنا عند العملاء': 'Our offers with customers', 'صفقات مقبولة': 'Accepted deals', 'التوريد': 'Sourcing'
+});

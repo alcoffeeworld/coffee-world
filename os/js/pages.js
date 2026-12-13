@@ -188,6 +188,7 @@
     ];
     page.innerHTML = `<header class="ph hello"><div><h1>${hour < 12 ? 'صباح الخير' : 'مساء الخير'}، ${h((me.name || '').trim().split(/\s+/)[0] || (me.email || '').split('@')[0])}</h1><p>هذه صورة سريعة عن عمل الفريق اليوم.</p></div>
         <div class="datechip">${OS.icon('calendar')}<span>${dateTxt}</span></div></header>
+      ${OS.home ? `<div class="hgrid"><section class="card hcard" id="hatt"><div class="loading"><span></span></div></section><section class="card hcard" id="hpath"><div class="loading"><span></span></div></section></div>` : ''}
       <section class="fstrip" id="fstrip"></section>
       ${OS.can('create') ? `<section class="qcard"><div class="ch"><h3>الوصول السريع</h3><button class="link sm" data-import>استيراد من Excel</button></div>
         <div class="qrow">${[['product', 'منتج جديد'], ['company', 'شركة أو مورد'], ['sourcing', 'طلب توريد'], ['quotation', 'عرض سعر'], ['task', 'مهمة'], ['request', 'طلب داخلي']].filter(([t]) => OS.type(t)).map(([t, l]) => `<button class="qi" data-new="${t}"><span class="qic">${OS.icon(OS.type(t)?.icon)}</span><span>${l}</span></button>`).join('')}</div></section>` : ''}
@@ -196,14 +197,16 @@
       <div class="grid2">
         <section class="card"><div class="ch"><h3>مهامي القادمة</h3><a class="link sm" href="#/my">كل عملي</a></div>
           ${mine.length ? `<ul class="lst">${mine.slice(0, 7).map(t => `<li data-go="${t.id}"><div class="lm"><b>${h(t.title)}</b><span class="sub">${t.due_at ? `<span class="${OS.isOverdue(t) ? 'late' : ''}">${OS.fmt.date(t.due_at)}</span>` : 'بدون موعد'}</span></div><div class="lr">${OS.pill(t.status_id)}</div></li>`).join('')}</ul>` : '<div class="empty sm"><p>لا توجد مهام مسندة إليك.</p></div>'}</section>
-        <section class="card"><div class="ch"><h3>مراحل التوريد</h3><a class="link sm" href="#/sourcing">التوريد</a></div>
-          ${src.length ? `<ul class="bars">${stages.map(s => { const n = src.filter(r => r.status_id === s.id).length; return `<li><span>${h(s.name)}</span><i style="--w:${src.length ? n / src.length * 100 : 0}%;--c:${h(s.color)}"></i><b class="num">${n}</b></li>`; }).join('')}</ul>` : '<div class="empty sm"><p>لا توجد طلبات توريد مفتوحة.</p></div>'}</section>
+        ${OS.home ? `<section class="card"><div class="ch"><h3>الأقسام</h3><a class="link sm" href="#/departments">كل الأقسام</a></div><div class="dgrid one">${OS.myDepts().map(d => deptCard(d, true)).join('') || '<div class="empty sm"><p>لم تُضف إلى أي قسم بعد.</p></div>'}</div></section>`
+          : `<section class="card"><div class="ch"><h3>مراحل التوريد</h3><a class="link sm" href="#/sourcing">التوريد</a></div>
+          ${src.length ? `<ul class="bars">${stages.map(s => { const n = src.filter(r => r.status_id === s.id).length; return `<li><span>${h(s.name)}</span><i style="--w:${src.length ? n / src.length * 100 : 0}%;--c:${h(s.color)}"></i><b class="num">${n}</b></li>`; }).join('')}</ul>` : '<div class="empty sm"><p>لا توجد طلبات توريد مفتوحة.</p></div>'}</section>`}
       </div>
-      <section class="card"><div class="ch"><h3>الأقسام</h3><a class="link sm" href="#/departments">كل الأقسام</a></div><div class="dgrid">${OS.myDepts().map(d => deptCard(d, true)).join('') || '<div class="empty sm"><p>لم تُضف إلى أي قسم بعد.</p></div>'}</div></section>
+      ${OS.home ? '' : `<section class="card"><div class="ch"><h3>الأقسام</h3><a class="link sm" href="#/departments">كل الأقسام</a></div><div class="dgrid">${OS.myDepts().map(d => deptCard(d, true)).join('') || '<div class="empty sm"><p>لم تُضف إلى أي قسم بعد.</p></div>'}</div></section>`}
       <section class="card" id="acts"><div class="ch"><h3>آخر النشاط</h3></div>${acts.length ? actGroups(acts) : '<div class="empty sm"><p>لا يوجد نشاط بعد.</p></div>'}</section>`;
     bindCommon(page);
     OS.bindActGroups(OS.$('#acts', page));
     if (OS.flowStrip) OS.flowStrip(OS.$('#fstrip', page)); else OS.$('#fstrip', page)?.remove();
+    if (OS.home) { OS.home.attention(OS.$('#hatt', page)); OS.home.pathCard(OS.$('#hpath', page)); }
     kpis.forEach(o => bindKpi(OS.$(`[data-kpi=${o.t}]`, page), o));
     const tx = OS.$('#tipx', page); if (tx) tx.onclick = () => { OS.local.set('tip-k', true); OS.$('#tip', page).remove(); };
     const tg = OS.$('#tipgo', page); if (tg) tg.onclick = () => OS.palette();

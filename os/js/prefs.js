@@ -33,6 +33,7 @@
     [/^(\d+) من (\d+) لها موعد$/, (m, a, b) => `${a} of ${b} with a due date`],
     [/^إسناد إلى عضو من (.+)$/, (m, d) => `Assign to a member of ${d}`],
     [/^إضافة (.+)$/, (m, x) => EN[x] ? `Add ${EN[x].toLowerCase()}` : m],
+    [/^(\d+) بندًا$/, (m, n) => `${n} items`], [/^(\d+) عميل حالي$/, (m, n) => `${n} active customers`], [/^(\d+) منتهية$/, (m, n) => `${n} expired`], [/^عرض (\d+) أخرى$/, (m, n) => `Show ${n} more`],
     [/^المقارنة مع الـ(\d+) يومًا السابقة\.$/, (m, n) => `Compared with the previous ${n} days.`]
   ];
   // fixed beginnings followed by data (notification texts, record codes)

@@ -437,11 +437,19 @@
       foot: `<a class="btn pri" href="${h(url)}" target="_blank" rel="noopener" download="${h(f.name)}">${OS.icon('download')}تنزيل</a>` });
     OS.F.hydrate(d.el);
   };
-  const uploadDialog = ({ links = [], prev = null } = {}) => new Promise(res => {
-    let done = null;
+  // pick: let the person link the new file to records right here (used from the documents page)
+  const uploadDialog = ({ links = [], prev = null, pick = false, kind = '' } = {}) => new Promise(res => {
+    let done = null; const picked = [];
     const d = OS.dialog({ title: prev ? 'رفع إصدار جديد من «' + prev.name + '»' : 'رفع ملف', body: `<label class="drop"><input type="file" id="uf" ${prev ? '' : 'multiple'}>${OS.icon('upload')}<span>اختر ملفًا أو اسحبه هنا</span><small>الحد الأقصى 50MB</small></label><div class="ufl muted sm"></div>
-      <label class="fld"><span>نوع المستند</span><select class="inp sel" id="uk">${OS.FILE_KINDS.map(k => `<option${k === (prev?.kind) ? ' selected' : ''}>${k}</option>`).join('')}</select></label>`, foot: '<button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>رفع</button>', onClose: () => res(done) });
+      <div class="row2"><label class="fld"><span>نوع المستند</span><select class="inp sel" id="uk">${OS.FILE_KINDS.map(k => `<option${k === (prev?.kind || kind) ? ' selected' : ''}>${k}</option>`).join('')}</select></label>
+        <label class="fld"><span>ينتهي في <small class="muted">(للشهادات والعقود)</small></span><input class="inp" type="date" id="ux" value="${h(prev?.expires_at || '')}"></label></div>
+      ${pick ? `<div class="fld"><span class="lbl">يخص</span><div class="upk"></div><button type="button" class="btn sm ghost" data-pk>${OS.icon('link')}ربط بعميل أو مورد أو منتج…</button><small class="muted">الملف المرتبط يراه من يرى السجل. غير المرتبط يراه كل الفريق.</small></div>` : ''}`, foot: '<button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>رفع</button>', onClose: () => res(done) });
     const inp = OS.$('#uf', d.el), dz = OS.$('.drop', d.el);
+    const drawPk = () => { const b = OS.$('.upk', d.el); if (b) b.innerHTML = picked.map((r, i) => `<span class="chip">${h(r.title)}<button type="button" class="chx" data-rm="${i}" aria-label="إزالة">${OS.icon('x', 'sm')}</button></span>`).join(''); };
+    d.el.addEventListener('click', async e => {
+      if (e.target.closest('[data-pk]')) { const r = await OS.pickRecord({}); if (r && !picked.some(x => x.id === r.id)) { picked.push(r); drawPk(); } }
+      const rm = e.target.closest('[data-rm]'); if (rm) { picked.splice(+rm.dataset.rm, 1); drawPk(); }
+    });
     inp.onchange = () => OS.$('.ufl', d.el).textContent = [...inp.files].map(f => f.name).join('، ');
     dz.ondragover = e => { e.preventDefault(); dz.classList.add('over'); }; dz.ondragleave = () => dz.classList.remove('over');
     dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); inp.files = e.dataTransfer.files; inp.onchange(); };
@@ -449,7 +457,7 @@
     OS.$('[data-ok]', d.el).onclick = async e => {
       if (!inp.files.length) return OS.toast('اختر ملفًا', 'bad');
       e.target.disabled = true; e.target.textContent = 'جارٍ الرفع…';
-      try { done = []; for (const f of inp.files) done.push(await OS.files.upload(f, { kind: OS.$('#uk', d.el).value, prev, links })); OS.toast('تم الرفع'); d.close(); }
+      try { const all = [...links, ...picked.map(r => ({ record_id: r.id }))]; done = []; for (const f of inp.files) done.push(await OS.files.upload(f, { kind: OS.$('#uk', d.el).value, prev, links: all, expires_at: OS.$('#ux', d.el).value || null })); OS.toast('تم الرفع'); d.close(); }
       catch (er) { OS.fail(er); e.target.disabled = false; e.target.textContent = 'رفع'; }
     };
   });
@@ -458,7 +466,7 @@
     const latest = latestOnly(fs);
     const linkKey = record ? { record_id: record.id } : { department_id: dept.id };
     el.innerHTML = `<section class="card"><div class="ch"><h3>المستندات <small>${latest.length}</small></h3>${canEdit ? `<div class="acts"><button class="btn sm ghost" data-a="link">${OS.icon('link')}ربط ملف موجود</button><button class="btn sm pri" data-a="up">${OS.icon('upload')}رفع ملف</button></div>` : ''}</div>
-      ${latest.length ? `<ul class="files">${latest.map(f => `<li><span class="fic">${OS.icon(fIcon(f))}</span><button class="fname" data-pv="${f.id}"><b>${h(f.name)}</b><small>${h(f.kind)} · ${OS.files.size(f.size)} · v${f.version} · ${OS.fmt.date(f.created_at)}</small></button>
+      ${latest.length ? `<ul class="files">${latest.map(f => `<li><span class="fic">${OS.icon(fIcon(f))}</span><button class="fname" data-pv="${f.id}"><b>${h(f.name)}</b><small>${h(f.kind)} · ${OS.files.size(f.size)} · v${f.version} · ${OS.fmt.date(f.created_at)}${f.expires_at ? ` · <span class="${OS.files.expiry(f) ? 'late' : ''}">${OS.files.expiry(f) === 'expired' ? 'انتهى' : 'ينتهي'} ${OS.fmt.date(f.expires_at)}</span>` : ''}</small></button>
         ${canEdit ? `<button class="btn icon sm ghost" data-ver="${f.id}" aria-label="إصدار جديد" title="إصدار جديد">${OS.icon('upload')}</button><button class="btn icon sm ghost" data-un="${f._link.id}" aria-label="إلغاء الربط" title="إلغاء الربط">${OS.icon('x')}</button>` : ''}</li>`).join('')}</ul>` : '<div class="empty sm"><p>لا توجد مستندات مرتبطة.</p></div>'}</section>`;
     el.onclick = async e => {
       const pv = e.target.closest('[data-pv]'); if (pv) { const all = await OS.files.all(); return OS.preview(fs.find(f => f.id === pv.dataset.pv), all); }
@@ -476,40 +484,8 @@
     OS.$('#pfq', d.el).oninput = draw; draw();
     OS.$('.pick', d.el).onclick = e => { const b = e.target.closest('[data-id]'); if (b) { done = true; res(all.find(f => f.id === b.dataset.id)); d.close(); } };
   });
-  R.documents = async page => {
-    let kind = '', qv = '', arch = false;
-    const [fs, ls] = await Promise.all([OS.files.all(), OS.files.allLinks()]);
-    const ids = [...new Set(ls.map(l => l.record_id).filter(Boolean))];
-    for (const id of ids.filter(x => !OS.store.get(x)).slice(0, 200)) await OS.store.fetch(id).catch(() => { });
-    page.innerHTML = OS.ph('المستندات', 'كل ملف يُرفع مرة واحدة ويُربط بأي عدد من السجلات والأقسام. الروابط موقّعة ومؤقتة.', OS.can('create') ? `<button class="btn pri" data-a="up">${OS.icon('upload')}رفع ملف</button>` : '') +
-      `<div class="tb"><div class="tb-l"><label class="srch">${OS.icon('search')}<input type="search" id="dq" placeholder="ابحث في المستندات"></label><select class="inp sel sm" id="dk" aria-label="نوع المستند"><option value="">كل الأنواع</option>${OS.FILE_KINDS.map(k => `<option>${k}</option>`).join('')}</select><label class="ck sm"><input type="checkbox" id="da"><span>المؤرشف</span></label></div></div><div class="docs"></div>`;
-    const draw = () => {
-      const n = OS.norm(qv);
-      const list = latestOnly(fs).filter(f => (arch ? !!f.archived_at : !f.archived_at) && (!kind || f.kind === kind) && (!n || OS.norm(f.name).includes(n)));
-      OS.$('.docs', page).innerHTML = list.length ? `<div class="tblw"><table class="tbl"><thead><tr><th>الملف</th><th>النوع</th><th>مرتبط بـ</th><th>الإصدار</th><th>الحجم</th><th>التاريخ</th><th></th></tr></thead><tbody>${list.map(f => {
-        const fl = ls.filter(l => l.file_id === f.id);
-        return `<tr><td><button class="fname" data-pv="${f.id}">${OS.icon(fIcon(f))}<b>${h(f.name)}</b></button></td><td><span class="tag">${h(f.kind)}</span></td>
-          <td>${fl.map(l => { if (l.record_id) { const r = OS.store.get(l.record_id); return r ? `<a class="chip" href="#/r/${r.id}">${h(r.title)}</a>` : ''; } const d = OS.dept(l.department_id); return d ? `<a class="chip" href="#/d/${d.id}/files" style="--c:${h(d.color)}">${h(d.name)}</a>` : ''; }).join(' ') || '<span class="nil">غير مرتبط</span>'}</td>
-          <td>v${f.version}</td><td>${OS.files.size(f.size)}</td><td>${OS.fmt.date(f.created_at)}</td>
-          <td><button class="btn icon sm ghost" data-m="${f.id}" aria-label="خيارات">${OS.icon('more')}</button></td></tr>`;
-      }).join('')}</tbody></table></div>` : `<div class="empty">${OS.icon('doc')}<h3>${fs.length ? 'لا نتائج' : 'لا توجد مستندات بعد'}</h3><p>${fs.length ? 'جرّب تعديل البحث.' : 'ارفع الكتالوجات وعروض الأسعار والعقود والشهادات واربطها بالسجلات.'}</p></div>`;
-    };
-    OS.$('#dq', page).oninput = OS.debounce(e => { qv = e.target.value; draw(); }, 150);
-    OS.$('#dk', page).onchange = e => { kind = e.target.value; draw(); };
-    OS.$('#da', page).onchange = e => { arch = e.target.checked; draw(); };
-    page.onclick = async e => {
-      if (e.target.closest('[data-a=up]')) { if (await uploadDialog()) OS.render(); return; }
-      const pv = e.target.closest('[data-pv]'); if (pv) return OS.preview(fs.find(f => f.id === pv.dataset.pv), fs);
-      const m = e.target.closest('[data-m]'); if (!m) return; const f = fs.find(x => x.id === m.dataset.m);
-      OS.menu(m, [
-        { label: 'معاينة', icon: 'eye', onClick: () => OS.preview(f, fs) },
-        ...(OS.can('create') ? [{ label: 'ربط بسجل', icon: 'link', onClick: async () => { const r = await OS.pickRecord({}); if (r) { try { await OS.files.link(f.id, { record_id: r.id }); OS.toast('تم الربط'); OS.render(); } catch (er) { OS.fail(er); } } } }, { label: 'ربط بقسم', icon: 'grid', onClick: () => OS.menu(m, OS.activeDepts().map(d => ({ label: d.name, dot: d.color, onClick: async () => { try { await OS.files.link(f.id, { department_id: d.id }); OS.toast('تم الربط'); OS.render(); } catch (er) { OS.fail(er); } } }))) },
-          { label: 'رفع إصدار جديد', icon: 'upload', onClick: async () => { const links = ls.filter(l => l.file_id === f.id).map(l => ({ record_id: l.record_id, department_id: l.department_id })); if (await uploadDialog({ prev: f, links })) OS.render(); } }] : []),
-        ...(OS.can('edit') ? ['-', { label: f.archived_at ? 'استعادة' : 'أرشفة', icon: f.archived_at ? 'restore' : 'archive', onClick: async () => { try { await q(sb().from('os_files').update({ archived_at: f.archived_at ? null : new Date().toISOString() }).eq('id', f.id)); OS.render(); } catch (er) { OS.fail(er); } } }] : [])
-      ]);
-    };
-    draw();
-  };
+  // the documents page lives in docs.js; it reuses these
+  Object.assign(OS.files, { dialog: uploadDialog, pick: pickFile, latest: latestOnly, icon: fIcon });
 
   // ───────── notifications ─────────
   let notifs = [];

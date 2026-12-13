@@ -1733,3 +1733,35 @@ button.wbtn:hover{border-color:var(--forest);color:var(--forest);background:var(
   .qdoc .qd-t{min-width:0;font-size:8.5pt}.qdoc .qd-t .qd-i{display:none}
   .qdoc .qd-t th,.qdoc .qd-t td{padding:6px 4px}.qdoc .qd-t th small{font-size:7pt}
 }
+
+/* ───────── documents ───────── */
+.dlist li{grid-template-columns:minmax(220px,2.6fr) minmax(160px,1.6fr) minmax(110px,1fr) auto}
+.dc-name{display:flex;align-items:center;gap:10px;min-width:0}.dc-name>div{min-width:0}
+.dc-name b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-name small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-name .dnote{color:var(--ink2);font-size:.76rem}
+.dic.k{width:34px;height:34px;flex:none;border-radius:9px;display:grid;place-items:center;background:var(--soft);color:var(--muted)}
+.dc-links{display:flex;flex-wrap:wrap;gap:4px;min-width:0}.dc-links .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dfree{display:inline-flex;align-items:center;gap:4px;font-size:.78rem;color:var(--muted)}
+.dexp{font-size:.78rem;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.dexp.soon{background:#fff3dc;color:#8a5a00}.dexp.expired{background:#fde8e6;color:#b3261e}
+.dlist li.arch{opacity:.65}
+.dkinds{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.dkinds button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font:inherit;font-size:.82rem;color:var(--ink2);cursor:pointer}
+.dkinds button small{color:var(--muted);margin-inline-start:2px}
+.dkinds button.on{background:var(--ink,#222);color:#fff;border-color:transparent}.dkinds button.on small{color:inherit;opacity:.75}
+.nsrch{margin-bottom:12px}
+.dgrp h4::before{content:"";width:8px;height:8px;border-radius:50%;background:#9aa0a6}
+.dgrp.red h4::before{background:#d93025}.dgrp.amber h4::before{background:#e8a317}
+.dgrp>p{margin:-4px 0 8px}
+.ntabs small.hot{background:#d93025;color:#fff}
+.dout-hint{display:flex;align-items:center;gap:6px;margin:0 0 10px}
+.dout-b{display:flex;gap:6px}
+.upk{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.upk:empty{display:none}
+.upk .chip{display:inline-flex;align-items:center;gap:4px}.chx{border:0;background:none;padding:0;color:inherit;cursor:pointer;display:inline-flex}
+@media (max-width:720px){
+  .dlist li{grid-template-columns:1fr auto;grid-template-areas:"name act" "links links" "exp exp";gap:6px 10px}
+  .dlist .dc-name{grid-area:name}.dlist .dc-links{grid-area:links}.dlist .dc-exp{grid-area:exp}.dlist .dc-act{grid-area:act}
+  .dlist .dc-exp:empty{display:none}
+  .dout .dc-act{grid-area:links;justify-content:flex-start}.dout .dc-links{grid-area:exp}
+}

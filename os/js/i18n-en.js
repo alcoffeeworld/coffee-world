@@ -315,3 +315,10 @@ Object.assign(window.OS_EN, { 'خط السير': 'Workflow', 'خطة القسم'
   'بيانات شركتك في عروض الأسعار والفواتير المبدئية': 'Your company on quotations and proforma invoices', 'اسم الشركة': 'Company name', 'الاسم بالإنجليزية': 'Name in English', 'الهاتف': 'Phone', 'البريد': 'Email', 'الموقع': 'Website',
   'السجل التجاري': 'CR number', 'الرقم الضريبي': 'VAT number', 'العنوان': 'Address', 'العنوان بالإنجليزية': 'Address in English', 'شروط ثابتة': 'Standard terms', 'لم يُعثر على العرض': 'Offer not found', 'عرض السعر يحتوي أسعارنا': 'The quotation shows our prices'
 });
+// documents (keeps any existing translation of the same text)
+(o => { for (const k in o) if (!(k in window.OS_EN)) window.OS_EN[k] = o[k]; })({
+  'تحتاج انتباه': 'Needs attention', 'صادرة منا': 'Issued by us', 'المؤرشفة': 'Archived', 'غير مرتبط': 'Not linked', 'منتهية': 'Expired', 'تنتهي خلال 30 يومًا': 'Ending within 30 days', 'غير مرتبطة بأي سجل': 'Not linked to anything',
+  'كل المستندات بخير': 'All documents are in order', 'التفاصيل وتاريخ الانتهاء': 'Details & expiry date', 'ربط بعميل أو مورد أو منتج…': 'Link to a customer, supplier or product…', 'ربط بقسم…': 'Link to a department…',
+  'إنشاء مهمة تجديد': 'Create a renewal task', 'أُنشئت مهمة التجديد في «المهام»': 'Renewal task created in «Tasks»', 'معاينة وتنزيل': 'Preview & download', 'تفاصيل المستند': 'Document details', 'ينتهي في': 'Expires on', 'ملاحظة': 'Note',
+  'حُفظت التفاصيل': 'Details saved', 'يخص': 'Belongs to', 'لا توجد عروض صادرة بعد': 'No issued offers yet', 'لا توجد مستندات بعد': 'No documents yet', 'ابحث باسم الملف أو العميل أو المورد أو المنتج…': 'Search by file, customer, supplier or product…'
+});

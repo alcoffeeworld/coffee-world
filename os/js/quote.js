@@ -99,7 +99,7 @@
     const c = OS.store.get(arr(r.data?.customer)[0]);
     const contacts = c && OS.network?.contacts ? OS.network.contacts(c) : c ? OS.store.list('contact').filter(x => !x.archived_at && arr(x.data?.company).includes(c.id)) : [];
     const key = 'qdoc:' + r.id, st = OS.local.get(key) || {};
-    let kind = rt.args[1] === 'pi' ? 'pi' : st.kind || (OS.status(r.status_id)?.name === 'مقبول' ? 'pi' : 'q');
+    let kind = rt.args[1] === 'pi' ? 'pi' : rt.args[1] === 'q' ? 'q' : st.kind || (OS.status(r.status_id)?.name === 'مقبول' ? 'pi' : 'q');
     let lang = st.lang || 'ar', contact = contacts.some(x => x.id === st.contact) ? st.contact : contacts[0]?.id || null;
     document.body.classList.add('qmode');
     const leave = () => { if (!location.hash.startsWith('#/quote/')) { document.body.classList.remove('qmode'); removeEventListener('hashchange', leave); } };

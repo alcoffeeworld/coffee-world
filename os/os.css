@@ -1281,3 +1281,12 @@ body{font-size:14.5px;letter-spacing:-.003em}
 .tteam .tdep .dic.img{border-radius:50%}
 .tteam .tst,.tteam .tst.ok,.tteam .tst.wait,.tteam .tst.off{background:var(--soft);color:var(--ink2);font-weight:500}
 [data-theme=dark] .tteam .tst.ok,[data-theme=dark] .tteam .tst.off{color:var(--ink2)}
+/* quick note in the record picker */
+.qnote{display:grid;gap:12px;padding:2px 0 4px}
+.qnh{display:flex;align-items:flex-start;gap:9px;margin:0;padding:10px 12px;border-radius:12px;background:var(--soft);color:var(--ink2);font-size:.84rem;line-height:1.6}
+.qnh .i{flex:none;width:17px;height:17px;margin-top:2px;color:var(--ink2)}
+.qnote textarea.inp{resize:vertical;min-height:76px}
+.qna{display:flex;justify-content:space-between;gap:8px;margin-top:2px}
+/* delete confirmation */
+.delimp{margin:10px 0 6px;padding:0 18px 0 0;display:grid;gap:4px;font-size:.88rem;color:var(--ink2)}
+[dir=ltr] .delimp{padding:0 0 0 18px}

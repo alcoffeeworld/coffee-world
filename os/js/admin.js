@@ -31,6 +31,7 @@
           <label class="fld"><span>الوصول</span><select class="inp sel" id="dacc"><option value="team"${d.access !== 'all' ? ' selected' : ''}>خاص بأعضاء القسم</option><option value="all"${d.access === 'all' ? ' selected' : ''}>مرئي لكل الأعضاء</option></select></label>
           <label class="fld"><span>اللون</span><input class="inp" type="color" id="dcol" value="${h(d.color || '#2b3a45')}"></label></div>
         ${OS.can('manage_settings') && OS.meta.departments.some(x => Array.isArray(x.modules)) ? `<label class="ck"><input type="checkbox" id="dsoc"${!d.id || (d.modules || []).includes('social') ? ' checked' : ''}><span>الإعلام <small class="muted">حسابات القسم على المنصات وأداؤها ومرصد منافسيه، لمديري القسم فقط</small></span></label>` : ''}
+        ${OS.meta.departments.some(x => x.channels !== undefined) ? OS.channelFields('dch', d.channels || {}) : ''}
         <div class="fld"><span class="lbl">الصورة الرمزية</span>
           <div class="avpick"><span id="avprev"></span><div class="subtabs" role="tablist"><button type="button" data-avm="icon">أيقونة</button><button type="button" data-avm="image">صورة</button></div></div>
           <div data-avp="icon">${OS.iconPicker(d.icon || 'grid')}</div>
@@ -67,6 +68,7 @@
       const name = OS.$('#dn', dl.el).value.trim(); if (!name) return OS.$('#dn', dl.el).focus();
       const row = { name, name_en: OS.$('#de', dl.el).value.trim(), description: OS.$('#dd', dl.el).value.trim(), lead_id: OS.$('#dlead', dl.el).value || null, access: OS.$('#dacc', dl.el).value, color: OS.$('#dcol', dl.el).value, icon: OS.$('input[name=ic]:checked', dl.el)?.value || 'grid', avatar: mode === 'image' ? avatar : null };
       if (mode === 'image' && !avatar) return OS.toast('اختر صورة أو ارجع إلى الأيقونة', 'bad');
+      if (OS.$('#dch-email', dl.el)) { const ch = OS.channelValues(dl.el, 'dch'); if (!ch) return; row.channels = Object.fromEntries(Object.entries(ch).filter(([, v]) => v)); }
       const soc = OS.$('#dsoc', dl.el); if (soc) { const ms = (d.modules || []).filter(x => x !== 'social'); row.modules = soc.checked ? [...ms, 'social'] : ms; }
       try {
         let id = d.id;

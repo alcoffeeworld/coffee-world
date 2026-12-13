@@ -385,9 +385,9 @@
     const dl = OS.dialog({
       title: isNew ? 'إضافة للمتابعة' : 'بيانات الجهة',
       body: `<div class="fld"><span class="lbl">الشركة</span><div class="spick"><input class="inp" id="sw-n" value="${h(w.name || '')}" placeholder="اسم الشركة أو العلامة"><button class="btn ghost" type="button" data-pick>${OS.icon('building')}من الشركات الموجودة</button></div><small class="muted" id="sw-c">${company ? 'مرتبطة بملف شركة موجود' : 'إن لم تكن موجودة نضيفها إلى قاعدة الشركات مرة واحدة'}</small></div>
-        <div class="row2"><label class="fld"><span>نوع المتابعة</span><select class="inp sel" id="sw-g">${Object.entries(GRP).map(([k, [l]]) => `<option value="${k}"${(w.grp || grp) === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
-        <label class="fld"><span>الموقع الإلكتروني</span><input class="inp" id="sw-w" dir="ltr" value="${h(w.website || '')}" placeholder="https://"></label></div>
-        <div class="row2"><label class="fld"><span>السوق</span><input class="inp" id="sw-m" value="${h(w.market || '')}"></label><label class="fld"><span>التخصص</span><input class="inp" id="sw-s" value="${h(w.specialty || '')}"></label></div>`,
+        <div class="row3"><label class="fld"><span>نوع المتابعة</span><select class="inp sel" id="sw-g">${Object.entries(GRP).map(([k, [l]]) => `<option value="${k}"${(w.grp || grp) === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="fld"><span>السوق</span><input class="inp" id="sw-m" value="${h(w.market || '')}"></label><label class="fld"><span>التخصص</span><input class="inp" id="sw-s" value="${h(w.specialty || '')}"></label></div>
+        ${OS.channelFields('sw', { ...(OS.store.get(company)?.data || {}), website: w.website || OS.store.get(company)?.data?.website || '' })}`,
       foot: `${isNew ? '' : '<button class="btn ghost danger" data-del>إزالة من المرصد</button>'}<span class="sp"></span><button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>حفظ</button>`
     });
     const $ = s => OS.$(s, dl.el);
@@ -395,19 +395,23 @@
     $('[data-pick]').onclick = async () => {
       const r = await OS.pickRecord({ type: 'company', title: 'اختيار شركة' }); if (!r) return;
       company = r.id; $('#sw-n').value = r.title; $('#sw-c').textContent = 'مرتبطة بملف شركة موجود';
-      if (!$('#sw-w').value && r.data?.website) $('#sw-w').value = r.data.website;
+      ['email', 'whatsapp', 'website'].forEach(k => { const el = $('#sw-' + k); if (!el.value && r.data?.[k]) el.value = r.data[k]; });
     };
     $('#sw-n').oninput = () => { if (company && !w.company_id) { company = null; $('#sw-c').textContent = 'إن لم تكن موجودة نضيفها إلى قاعدة الشركات مرة واحدة'; } };
     if ($('[data-del]')) $('[data-del]').onclick = async () => { if (!await OS.confirm('إزالة «' + w.name + '» من المرصد؟ يبقى ملف الشركة كما هو.', { ok: 'إزالة', danger: true })) return; try { await q(sb().from('os_social_watch').update({ archived_at: new Date().toISOString() }).eq('id', w.id)); dl.close(); done?.(); } catch (e) { OS.fail(e); } };
     $('[data-ok]').onclick = async () => {
       const name = $('#sw-n').value.trim(); if (!name) return $('#sw-n').focus();
-      let website = $('#sw-w').value.trim(); if (website && !/^https?:\/\//i.test(website)) website = 'https://' + website;
+      const ch = OS.channelValues(dl.el, 'sw'); if (!ch) return; const website = ch.website;
+      const filled = Object.fromEntries(Object.entries(ch).filter(([, v]) => v));
       try {
         if (!company) {
           await OS.store.ensure(['company']);
           const ex = OS.store.list('company').find(c => !c.archived_at && OS.norm(c.title) === OS.norm(name));
-          company = ex ? ex.id : (await OS.saveRecord({ type_key: 'company', title: name }, { data: website ? { website } : {}, depts: [d.id] })).id;
+          company = ex ? ex.id : (await OS.saveRecord({ type_key: 'company', title: name }, { data: filled, depts: [d.id] })).id;
         }
+        // the company profile keeps the official channels: fill what it does not have yet, never overwrite
+        const co = OS.store.get(company), add = co ? Object.fromEntries(Object.entries(filled).filter(([k]) => !co.data?.[k])) : {};
+        if (co && Object.keys(add).length) await OS.patchData(co, add).catch(() => {});
         if (isNew && D.watch.some(x => x.company_id === company)) { dl.close(); return OS.toast('هذه الشركة موجودة في المرصد', 'bad'); }
         const row = { name, website, market: $('#sw-m').value.trim(), specialty: $('#sw-s').value.trim(), grp: $('#sw-g').value, company_id: company };
         let id = w.id;
@@ -430,7 +434,7 @@
           <span class="slogos">${as.map(a => a.url ? `<a href="${h(a.url)}" target="_blank" rel="noopener" title="${h(accName(a))}">${logo(a.platform, 'sm')}</a>` : logo(a.platform, 'sm')).join('')}</span></div>
         <div class="skpis four">${kpi('المتابعون', nf(fl.v), fl.at ? OS.fmt.date(fl.at) : '')}${kpi('معدل النشر', rate == null ? '—' : (Math.round(rate * 10) / 10) + ' أسبوعيًا', rate == null ? '' : 'آخر 30 يومًا')}${kpi('التفاعل الظاهر', nf(avgEng), avgEng == null ? '' : 'متوسط المنشورات المحفوظة')}${kpi('آخر متابعة', w.last_check ? OS.fmt.date(w.last_check) : '—', w.next_check ? 'القادمة ' + OS.fmt.date(w.next_check) : 'لا موعد')}</div>
         <div class="sacts"><button class="btn sm pri" data-s="checked">${OS.icon('check')}تمت المتابعة اليوم</button><button class="btn sm ghost" data-s="post">${OS.icon('star')}حفظ منشور أو تحرك</button><button class="btn sm ghost" data-s="stat"${as.length ? '' : ' disabled'}>${OS.icon('edit')}تسجيل أرقام عامة</button><button class="btn sm ghost" data-s="acc">${OS.icon('plus')}حساب</button><button class="btn sm ghost" data-s="edit">${OS.icon('edit')}البيانات</button>
-          ${w.company_id ? `<a class="btn sm ghost" href="#/r/${w.company_id}">${OS.icon('building')}ملف الشركة</a>` : ''}${w.website ? `<a class="btn sm ghost" href="${h(w.website)}" target="_blank" rel="noopener">${OS.icon('link')}الموقع</a>` : ''}</div>
+          ${w.company_id ? `<a class="btn sm ghost" href="#/r/${w.company_id}">${OS.icon('building')}ملف الشركة</a>` : ''}${OS.channels({ ...(OS.store.get(w.company_id)?.data || {}), website: w.website || OS.store.get(w.company_id)?.data?.website })}</div>
         ${as.length ? '' : '<p class="muted sm">أضف حسابات الجهة على المنصات لتسجيل أرقامها العامة ومقارنتها بحساباتنا.</p>'}
         <h4 class="gh2">المحتوى والتحركات <small>${ps.length}</small></h4>
         ${ps.length ? `<ul class="sposts">${ps.slice(0, 12).map(p => postRow(D, p)).join('')}</ul>` : '<p class="muted sm">المنشورات والحملات والإطلاقات الجديدة تظهر هنا عند حفظها.</p>'}

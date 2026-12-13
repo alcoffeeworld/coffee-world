@@ -248,6 +248,7 @@
             ${r.due_at ? `<span class="${OS.isOverdue(r) ? 'late' : 'muted'}">${OS.icon('clock', 'sm')}${OS.fmt.date(r.due_at)}</span>` : ''}
             ${r.category_id ? `<a class="crumb" href="#/categories/${r.category_id}">${OS.icon('folder', 'sm')}${h(OS.catPathText(r.category_id))}</a>` : ''}
             ${r._depts.map(d => { const x = OS.dept(d); return x ? `<a class="chip" href="#/d/${x.id}" style="--c:${h(x.color)}">${h(x.name)}</a>` : ''; }).join('')}
+            ${['company', 'contact'].includes(r.type_key) ? (OS.channels(r.data) ? `<span class="oc-rec">${OS.channels(r.data)}${canEdit ? `<button class="oc-x" data-h="chan" aria-label="تعديل التواصل الرسمي" data-tip="تعديل التواصل الرسمي">${OS.icon('edit')}</button>` : ''}</span>` : canEdit ? `<button class="metabtn" data-h="chan">${OS.icon('mail', 'sm')}إضافة التواصل الرسمي</button>` : '') : ''}
             ${(r.tags || []).map(t => `<span class="tag">#${h(t)}</span>`).join('')}
             ${r.archived_at ? '<span class="tag warn">مؤرشف</span>' : ''}
           </div>
@@ -270,6 +271,7 @@
     OS.$('.rh', page).onclick = async e => {
       const a = e.target.closest('[data-h]')?.dataset.h; if (!a) return; const btn = e.target.closest('[data-h]'); r = OS.store.get(id);
       if (a === 'status') OS.menu(btn, OS.statusesOf(r.type_key).map(s => ({ label: s.name, dot: s.color, on: s.id === r.status_id, hint: s.needs_approval ? 'يحتاج اعتماد' : '', disabled: s.needs_approval && !OS.can('approve'), onClick: async () => { try { await OS.patch(r, { status_id: s.id }); OS.toast('تم تغيير الحالة'); show(tab); } catch (er) { OS.fail(er); } } })), { align: 'end' });
+      if (a === 'chan') return OS.editChannels(r, () => drawHead());
       if (a === 'owner') {
         const co = OS.meta.coord && OS.coord, pick = id => co ? co.assign(r, id) : OS.patch(r, { owner_id: id }).then(() => OS.toast(id ? 'تم تعيين المسؤول' : 'أُزيل المسؤول')).catch(OS.fail);
         const pool = co ? co.pool(r) : OS.meta.members.filter(m => m.active);

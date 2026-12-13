@@ -315,7 +315,7 @@
     const groupOf = k => groups.find(g => g[2].includes(k)) || groups[0];
     let tab = rt.args[1] && groups.some(g => g[0] === rt.args[1] && !has(rt.args[1])) ? groups.find(g => g[0] === rt.args[1])[2][0] : has(rt.args[1]) ? rt.args[1] : 'overview';
     page.innerHTML = `<header class="dhead" style="--c:${h(d.color)}">${OS.deptMark(d, 'lg')}<div><nav class="crumbs"><a href="#/departments">الأقسام</a></nav><h1>${h(d.name)}</h1><p>${h(d.description)}${d.name_en ? ` · <span dir="ltr">${h(d.name_en)}</span>` : ''}</p>
-      <div class="rmeta">${d.lead_id ? `<span class="who">${OS.avatar(d.lead_id, 'xs')}المسؤول: ${h(OS.memberName(d.lead_id))}</span>` : ''}<span class="avs">${members.slice(0, 8).map(m => OS.avatar(m.member_id, 'xs')).join('')}</span><span class="tag">${d.access === 'team' ? OS.icon('lock', 'sm') + 'خاص بأعضائه' : 'مرئي للجميع'}</span>${d.archived_at ? '<span class="tag warn">مؤرشف</span>' : ''}</div></div>
+      <div class="rmeta">${d.lead_id ? `<span class="who">${OS.avatar(d.lead_id, 'xs')}المسؤول: ${h(OS.memberName(d.lead_id))}</span>` : ''}<span class="avs">${members.slice(0, 8).map(m => OS.avatar(m.member_id, 'xs')).join('')}</span><span class="tag">${d.access === 'team' ? OS.icon('lock', 'sm') + 'خاص بأعضائه' : 'مرئي للجميع'}</span>${OS.channels(d.channels || {}, ['email', 'whatsapp', 'website'])}${d.archived_at ? '<span class="tag warn">مؤرشف</span>' : ''}</div></div>
       ${canManage ? `<button class="btn ghost" data-a="edit">${OS.icon('edit')}تعديل القسم</button>` : ''}</header>
       ${tabsHtml(groups.map(([g, l]) => [g, l]), groupOf(tab)[0])}<div class="dseg"></div><div class="tabc"></div>`;
     const tc = OS.$('.tabc', page);

@@ -61,7 +61,7 @@
   };
 
   // ───────── the hub ─────────
-  const TABS = [['requests', 'طلبات التوريد'], ['quotes', 'عروض الأسعار'], ['samples', 'العينات'], ['done', 'المكتملة']];
+  const TABS = [['requests', 'طلبات التوريد'], ['quotes', 'عروض الأسعار'], ['samples', 'العينات'], ['offers', 'عروضنا للعملاء'], ['done', 'المكتملة']];
   R.sourcing = async (page, rt) => {
     const st = OS.local.get('src', {}) || {};
     let tab = TABS.some(t => t[0] === rt.args[0]) ? rt.args[0] : 'requests';
@@ -72,10 +72,10 @@
     await load();
     const reqs = () => OS.store.list('sourcing').filter(live);
     const head = () => {
-      const add = { requests: 'طلب توريد', quotes: 'عرض سعر', samples: 'عينة', done: 'طلب توريد' }[tab];
+      const add = { requests: 'طلب توريد', quotes: 'عرض سعر', samples: 'عينة', offers: 'عرض للعميل', done: 'طلب توريد' }[tab];
       OS.$('.nact', page).innerHTML = `${OS.can('create') ? `<button class="btn pri" data-s="add">${OS.icon('plus')}${add}</button>` : ''}<button class="btn ghost icon" data-s="more" aria-label="خيارات أخرى" data-tip="خيارات أخرى">${OS.icon('more')}</button>`;
-      const n = { requests: reqs().filter(r => !OS.isClosed(r)).length, quotes: OS.store.list('quotation').filter(live).length, samples: OS.store.list('sample').filter(live).length, done: reqs().filter(r => OS.isClosed(r)).length };
-      OS.$('.ntabs', page).innerHTML = TABS.map(([k, l]) => `<button role="tab" data-tab="${k}" class="${k === tab ? 'on' : ''}" aria-selected="${k === tab}">${l}<small class="num">${n[k]}</small></button>`).join('');
+      const n = { requests: reqs().filter(r => !OS.isClosed(r)).length, quotes: OS.store.list('quotation').filter(live).length, samples: OS.store.list('sample').filter(live).length, done: reqs().filter(r => OS.isClosed(r)).length, offers: OS.offers?.all().length || 0 };
+      OS.$('.ntabs', page).innerHTML = TABS.filter(t => t[0] !== 'offers' || OS.offers?.ready()).map(([k, l]) => `<button role="tab" data-tab="${k}" class="${k === tab ? 'on' : ''}" aria-selected="${k === tab}">${l}<small class="num">${n[k]}</small></button>`).join('');
     };
     const match = r => {
       const nq = OS.norm(q); if (!nq) return true;
@@ -137,14 +137,20 @@
           <div><small class="muted nlbl">استُلمت</small>${x.data?.received_on ? OS.fmt.date(x.data.received_on) : '<span class="nil">—</span>'}</div>
           <div>${OS.pill(x.status_id)}</div></li>`; }).join('')}</ul></div>` : '<div class="empty sm"><p>لا نتائج مطابقة.</p></div>';
     };
+    const offerList = () => {
+      const all = OS.offers.all(), nq = OS.norm(q);
+      const rs = all.filter(x => !nq || OS.norm([x.title, x.code, OS.store.get(arr(x.data?.customer)[0])?.title, OS.store.get(arr(x.data?.product)[0])?.title].join(' ')).includes(nq)).sort(OS.by(x => x.updated_at, -1));
+      if (!all.length) return `<div class="empty nempty">${OS.icon('doc')}<h3>لا توجد عروض للعملاء بعد</h3><p>بعد اختيار المورد وحساب التكلفة الواصلة، أنشئ عرضك للعميل من ملف طلب التوريد.</p></div>`;
+      return rs.length ? OS.offers.listHtml(rs) : '<div class="empty sm"><p>لا نتائج مطابقة.</p></div>';
+    };
     const draw = async () => {
       head();
       if (mode === 'advanced') {
         body.innerHTML = `<div class="nmode"><button class="link sm" data-s="simple">${OS.icon('chev', 'sm')}العرض المبسط</button><p class="muted sm">العرض المتقدم: كانبان وجداول وأعمدة وتجميع وتصدير ومقارنة.</p></div><div class="nadv"></div>`;
-        const cfg = { requests: { type: 'sourcing', key: 'sourcing', layout: 'kanban' }, done: { type: 'sourcing', key: 'sourcing-done', base: r => OS.isClosed(r) }, quotes: { type: 'quotation', key: 'quotes' }, samples: { type: 'sample', key: 'samples', layout: 'kanban' } }[tab];
+        const cfg = { requests: { type: 'sourcing', key: 'sourcing', layout: 'kanban' }, done: { type: 'sourcing', key: 'sourcing-done', base: r => OS.isClosed(r) }, quotes: { type: 'quotation', key: 'quotes' }, offers: { type: 'offer', key: 'offers' }, samples: { type: 'sample', key: 'samples', layout: 'kanban' } }[tab];
         return OS.collection(OS.$('.nadv', body), cfg);
       }
-      const list = { requests: () => reqList(false), done: () => reqList(true), quotes: quoteList, samples: sampleList }[tab];
+      const list = { requests: () => reqList(false), done: () => reqList(true), quotes: quoteList, samples: sampleList, offers: offerList }[tab];
       body.innerHTML = `${tab === 'requests' ? stats() : ''}${bar()}<div class="nl">${list()}</div>`;
       const qi = OS.$('#sq', body); qi.oninput = OS.debounce(() => { q = qi.value.trim(); OS.$('.nl', body).innerHTML = list(); }, 150);
       const sm = OS.$('#sm', body); if (sm) sm.onchange = e => { market = e.target.value; keep(); draw(); };
@@ -157,6 +163,7 @@
       const ph = e.target.closest('[data-ph]'); if (ph) { e.stopPropagation(); return S.statusMenu(ph, OS.store.get(ph.dataset.ph), draw); }
       const a = e.target.closest('[data-s]')?.dataset.s;
       if (a === 'add') {
+        if (tab === 'offers') { const n = await OS.offers.add(); if (n) OS.go('#/r/' + n.id); return; }
         if (tab === 'quotes' || tab === 'samples') { const n = await OS.quickCreate(tab === 'quotes' ? 'quotation' : 'sample', { noDraft: true }); if (n) draw(); return; }
         const r = await S.add(); if (r) { await load(); draw(); } return;
       }
@@ -164,7 +171,7 @@
       if (a === 'simple') { mode = 'simple'; return draw(); }
       if (a === 'more') return OS.menu(e.target.closest('[data-s]'), [
         { label: mode === 'advanced' ? 'العرض المبسط' : 'عرض متقدم (كانبان، أعمدة، تصدير)', icon: tab === 'requests' ? 'kanban' : 'table', onClick: () => { mode = mode === 'advanced' ? 'simple' : 'advanced'; draw(); } },
-        ...(OS.can('create') && OS.importWizard ? [{ label: 'استيراد من ملف', icon: 'upload', onClick: () => OS.importWizard({ requests: 'sourcing', done: 'sourcing', quotes: 'quotation', samples: 'sample' }[tab]) }] : [])
+        ...(OS.can('create') && OS.importWizard ? [{ label: 'استيراد من ملف', icon: 'upload', onClick: () => OS.importWizard({ requests: 'sourcing', done: 'sourcing', quotes: 'quotation', samples: 'sample', offers: 'offer' }[tab]) }] : [])
       ], { align: 'end' });
       if (e.target.closest('a,button,input,select,label,summary,details')) return;
       const li = e.target.closest('li[data-go]'); if (li) OS.go('#/r/' + li.dataset.go);
@@ -177,6 +184,7 @@
   S.add = (preset = {}) => new Promise(async res => {
     if (!OS.can('create')) { OS.toast('لا تملك صلاحية الإضافة', 'bad'); return res(null); }
     await load();
+    if (OS.type('offer')) await OS.store.ensure('offer');
     const N = OS.network, me = OS.meta.me.id;
     const custs = OS.store.list('company').filter(c => live(c) && (!N || N.rels(c).includes('customer'))).sort(OS.by(c => c.title));
     const prods = OS.store.list('product').filter(live).sort(OS.by(p => p.title));
@@ -189,7 +197,7 @@
       body: `<div class="nform">
         <label class="fld"><span>ما المطلوب؟ *</span><input class="inp" id="sa-t" maxlength="300" placeholder="مثال: أكواب ورقية مطبوعة 8oz" value="${h(preset.title || '')}"></label>
         <div class="sgrid">
-          <label class="fld"><span>المنتج من الكتالوج</span><select class="inp sel" id="sa-p"><option value="">— غير محدد —</option>${prods.map(p => `<option value="${p.id}">${h(p.title)}</option>`).join('')}</select></label>
+          <label class="fld"><span>المنتج من الكتالوج</span><select class="inp sel" id="sa-p"><option value="">— غير محدد —</option>${prods.map(p => `<option value="${p.id}"${p.id === preset.product ? ' selected' : ''}>${h(p.title)}</option>`).join('')}</select></label>
           <label class="fld"><span>نوع التوريد</span><select class="inp sel" id="sa-k"><option value="">—</option>${(kindF ? OS.F.opts(kindF) : []).map(o => `<option>${h(o)}</option>`).join('')}</select></label>
           <label class="fld"><span>لمن؟ (العميل)</span><select class="inp sel" id="sa-c"><option value="">— لنا / بدون عميل —</option>${custs.map(c => `<option value="${c.id}"${c.id === preset.customer ? ' selected' : ''}>${h(c.title)}${c.data?.country ? ' · ' + h(c.data.country) : ''}</option>`).join('')}</select></label>
           <label class="fld"><span>السوق</span><select class="inp sel" id="sa-m"><option value="">—</option>${ms.map(m => `<option value="${m.id}">${h(m.title)}</option>`).join('')}</select></label>
@@ -253,7 +261,8 @@
         <div><dt>المسؤول</dt><dd>${r.owner_id ? OS.avatar(r.owner_id, 'xs') + h(OS.memberName(r.owner_id)) : '<span class="nil">—</span>'}</dd></div>
         <div><dt>الموعد المطلوب</dt><dd>${r.due_at ? `<span class="${late(r.due_at) && !OS.isClosed(r) ? 'late' : ''}">${OS.fmt.date(r.due_at)}</span>` : '<span class="nil">—</span>'}</dd></div>
         <div><dt>الخطوة القادمة</dt><dd>${nx ? `${nx.id ? `<a href="#/r/${nx.id}">${h(nx.text)}</a>` : h(nx.text)}${nx.date ? ` · <span class="${late(nx.date) ? 'late' : ''}">${OS.fmt.date(nx.date)}</span>` : ''}` : '<span class="nil">—</span>'}</dd></div>
-      </dl></section><div class="sw-t"></div>`;
+      </dl></section><div class="sw-o"></div><div class="sw-t"></div>`;
+    if (OS.offers?.ready()) { await OS.store.ensure('offer'); await OS.offers.section(OS.$('.sw-o', el), { list: OS.offers.of('sourcing', r.id), preset: { sourcing: r.id, customer: arr(r.data?.customer)[0] }, title: 'عرضنا للعميل', empty: arr(r.data?.customer).length ? 'بعد اختيار المورد وحساب التكلفة الواصلة، أنشئ عرضك للعميل من هنا.' : 'حدّد العميل أولًا، ثم أنشئ عرضك له من هنا.' }); }
     await OS.recTab.tasks(OS.$('.sw-t', el), r, ctx);
     OS.$('.ntop', el).onclick = async e => {
       const a = e.target.closest('[data-a]')?.dataset.a;

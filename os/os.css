@@ -1593,3 +1593,21 @@ html[dir=ltr] .nmode .link .i{transform:none}
   .nstats:has(.nstat:nth-child(5)) .nstat b{font-size:1.25rem}
   .nstats:has(.nstat:nth-child(5)) .nstat span{font-size:.76rem}
 }
+/* ───────── catalog + customer offers ───────── */
+.clist .nlh,.clist li{grid-template-columns:minmax(200px,2.4fr) minmax(110px,1.1fr) minmax(120px,1.2fr) minmax(110px,1.3fr) minmax(110px,1.1fr)}
+.nthumb{width:34px;height:34px;border-radius:10px;object-fit:cover;flex:none;background:var(--soft)}
+.nthumb.lg{width:48px;height:48px;border-radius:14px}
+.ofprice{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ofprice div{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.ofprice span{font-size:.76rem;color:var(--muted)}
+.ofprice b{font-size:1.15rem}
+.ofbox{padding:12px;border-radius:12px;background:var(--soft);display:grid;gap:6px}
+.ofm{margin:0;font-size:.88rem;min-height:1.2em}
+.ntop>.acts{display:flex;gap:8px;flex-wrap:wrap}
+.sw-o{margin-top:16px}
+.nw-o{margin-bottom:16px}
+@media (max-width:760px){
+  .clist li{grid-template-columns:1fr auto;grid-template-areas:"name st" "sup mk" "own own"}
+  .clist .sc-sup{grid-area:sup}.clist .nc-mk{grid-area:mk;justify-content:flex-end}.clist .nc-own{grid-area:own;justify-content:flex-start}
+  .ofprice{grid-template-columns:1fr 1fr}
+}

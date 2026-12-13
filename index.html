@@ -963,11 +963,11 @@ legend{font-weight:600;color:var(--forest);margin-bottom:10px;padding:0}
         <div class="fld" data-for="content"><label for="f-city">المدينة *</label><input id="f-city" data-req></div>
         <div class="fld w" data-for="content"><label for="f-url">رابط حساب المقهى</label><input id="f-url" type="url" placeholder="https://" data-url></div>
         <div class="fld w" data-for="content"><label for="f-goal">الهدف من المحتوى</label><input id="f-goal"></div>
-        <div class="fld w"><label for="f-notes">ملاحظات إضافية (اختياري)</label><textarea id="f-notes"></textarea></div>
-        <div class="fld"><label for="f-name">الاسم *</label><input id="f-name" autocomplete="name" data-req></div>
+        <div class="fld w"><label for="f-notes">ملاحظات إضافية (اختياري)</label><textarea id="f-notes" maxlength="4000"></textarea></div>
+        <div class="fld"><label for="f-name">الاسم *</label><input id="f-name" autocomplete="name" data-req maxlength="120"></div>
         <div class="fld"><label for="f-via">وسيلة التواصل</label><select id="f-via"><option value="email">البريد الإلكتروني</option><option value="phone">اتصال هاتفي</option><option value="whatsapp">واتساب</option></select></div>
-        <div class="fld w" id="w-email"><label for="f-email">البريد الإلكتروني *</label><input id="f-email" type="email" autocomplete="email" dir="ltr"></div>
-        <div class="fld w" id="w-phone" hidden><label for="f-phone">رقم الهاتف *</label><input id="f-phone" type="tel" autocomplete="tel" dir="ltr" placeholder="+966"></div>
+        <div class="fld w" id="w-email"><label for="f-email">البريد الإلكتروني *</label><input id="f-email" type="email" autocomplete="email" dir="ltr" maxlength="160"></div>
+        <div class="fld w" id="w-phone" hidden><label for="f-phone">رقم الهاتف *</label><input id="f-phone" type="tel" autocomplete="tel" dir="ltr" placeholder="+966" maxlength="40"></div>
         <div class="fld w chk" id="w-ok"><label><input type="checkbox" id="f-ok">أوافق على استخدام بياناتي للتواصل معي بخصوص هذا الاستفسار فقط.</label></div>
       </div>
       <div><button class="btn" type="submit">إرسال الاستفسار <span class="arr">←</span></button></div>
@@ -1160,7 +1160,7 @@ if(G&&window.ScrollTrigger&&!reduce){
   $$('.p3__vis img').forEach(im=>G.fromTo(im,{x:()=>(rnd()-.5)*160,y:()=>40+rnd()*60,rotation:()=>(rnd()-.5)*60,opacity:0},{x:0,y:0,rotation:0,opacity:1,ease:'none',scrollTrigger:{trigger:im.closest('.p3'),start:'top 98%',end:'top 62%',scrub:.2}}));
   // cafe
   rise('.jt','#jtabs',{st:.1,y:30});
-}else{$$('.stp').forEach(s=>s.classList.add('on'));$('#lnFill').style.setProperty('--p',1)}
+}else{$$('.stp').forEach(s=>s.classList.add('on'));$('#lnFill')?.style.setProperty('--p',1)}
 
 /* contact still life: pieces gather across the length of the form */
 if(G&&window.ScrollTrigger&&!reduce){

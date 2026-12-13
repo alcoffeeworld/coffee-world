@@ -34,7 +34,7 @@
   OS.PERMS = [
     ['view_all_departments', 'رؤية كل الأقسام'], ['create', 'إضافة سجلات'], ['edit', 'تعديل السجلات'], ['archive', 'الأرشفة والاستعادة'],
     ['manage_fields', 'إدارة الحقول'], ['manage_categories', 'إدارة التصنيفات'], ['view_costs', 'رؤية الأسعار والتكاليف'],
-    ['approve', 'الاعتماد'], ['manage_team', 'إدارة الفريق'], ['export', 'التصدير'], ['manage_settings', 'إعدادات النظام']
+    ['view_leads', 'الطلبات الواردة من المواقع'], ['approve', 'الاعتماد'], ['manage_team', 'إدارة الفريق'], ['export', 'التصدير'], ['manage_settings', 'إعدادات النظام']
   ];
 
   // lookups

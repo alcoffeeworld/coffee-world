@@ -142,10 +142,42 @@
       title: title || ('اختيار ' + (type ? OS.type(type).name : 'سجل')), wide: false,
       body: `${type ? '' : `<div class="tabs sm">${types.map(x => `<button data-t="${x.key}"${x.key === t ? ' class="on"' : ''}>${h(x.name_plural)}</button>`).join('')}</div>`}
         <label class="srch big">${OS.icon('search')}<input type="search" id="pk-q" placeholder="ابحث بالاسم أو الرمز" autofocus></label><ul class="pick"></ul>`,
-      foot: OS.can('create') ? `<button class="btn ghost" data-new>${OS.icon('plus')}<span>إنشاء جديد</span></button>` : '',
+      foot: OS.can('create') ? `<button class="btn ghost" data-quick>${OS.icon('note')}<span>تدوين سريع</span></button><button class="btn ghost" data-new>${OS.icon('plus')}<span>إنشاء جديد</span></button>` : '',
       onClose: () => { if (!done) res(null); }
     });
-    const list = OS.$('.pick', d.el), qi = OS.$('#pk-q', d.el);
+    let list = OS.$('.pick', d.el), qi = OS.$('#pk-q', d.el);
+    // quick note: a name, a link and a short description, saved in one step and linked right away
+    const quick = () => {
+      const T = OS.type(t), body = list.parentElement, old = body.innerHTML;
+      const ft = OS.$('[data-quick]', d.el).parentElement; ft.hidden = true;
+      body.innerHTML = `<form class="qnote" novalidate><p class="qnh">${OS.icon('note')}<span>تدوين سريع لـ${h(T.name)}: الاسم والرابط ونبذة قصيرة، وتكمل باقي التفاصيل لاحقًا.</span></p>
+        <label class="fld"><span>الاسم</span><input class="inp" id="qn-t" required value="${h(qi.value.trim())}"></label>
+        <label class="fld"><span>الرابط</span><input class="inp" id="qn-u" type="url" dir="ltr" inputmode="url" placeholder="https://"></label>
+        <label class="fld"><span>نبذة</span><textarea class="inp" id="qn-d" rows="3" maxlength="600" placeholder="سطر أو سطرين: ما هو، ولماذا يهمنا"></textarea></label>
+        <div class="qna"><button type="button" class="btn ghost" data-back>رجوع</button><button class="btn pri" data-qs>${OS.icon('check')}حفظ وربط</button></div></form>`;
+      setTimeout(() => OS.$('#qn-t', d.el).focus(), 40);
+      OS.$('[data-back]', d.el).onclick = () => {
+        body.innerHTML = old; ft.hidden = false;
+        list = OS.$('.pick', d.el); qi = OS.$('#pk-q', d.el); qi.oninput = draw; draw();
+      };
+      OS.$('.qnote', d.el).onsubmit = async e => {
+        e.preventDefault();
+        const title = OS.$('#qn-t', d.el).value.trim(), url = OS.$('#qn-u', d.el).value.trim(), note = OS.$('#qn-d', d.el).value.trim();
+        if (!title) return OS.toast('اكتب الاسم', 'bad');
+        if (url && !/^https?:\/\/[^\s/.]+\.[^\s]+$/i.test(url)) return OS.toast('الرابط يجب أن يبدأ بـ https://', 'bad');
+        const fs = OS.fieldsAllForType(t).filter(f => !f.archived_at), uf = fs.find(f => f.kind === 'url'), df = fs.find(f => f.kind === 'longtext');
+        const data = {};
+        if (url && uf) data[uf.key] = uf.config?.multi ? [url] : url;
+        const txt = [note, url && !uf ? url : ''].filter(Boolean).join('\n');
+        if (txt && df) data[df.key] = txt;
+        const depts = OS.meta.deptMembers.filter(x => x.member_id === OS.meta.me.id && x.role !== 'viewer').map(x => x.department_id);
+        const btn = OS.$('[data-qs]', d.el); btn.disabled = true;
+        try {
+          const r = await OS.saveRecord({ type_key: t, title, tags: ['تدوين سريع'] }, { data, depts: depts.length ? depts : null });
+          done = true; OS.toast('تم التدوين والربط'); res(r); d.close();
+        } catch (er) { btn.disabled = false; OS.fail(er); }
+      };
+    };
     const draw = () => {
       const n = OS.norm(qi.value);
       const rs = OS.store.list(t).filter(r => !exclude.includes(r.id) && (!n || OS.norm([r.title, r.title_en, r.title_zh, r.code].join(' ')).includes(n))).sort(OS.by('title')).slice(0, 60);
@@ -153,6 +185,7 @@
     };
     qi.oninput = draw; draw();
     d.el.onclick = async e => {
+      if (e.target.closest('[data-quick]')) return quick();
       const tb = e.target.closest('[data-t]'); if (tb) { t = tb.dataset.t; OS.$$('[data-t]', d.el).forEach(b => b.classList.toggle('on', b === tb)); return draw(); }
       const b = e.target.closest('.pick [data-id]'); if (b) { done = true; res(OS.store.get(b.dataset.id)); d.close(); }
       if (e.target.closest('[data-new]')) { const r = await OS.quickCreate(t, { title: qi.value.trim(), noDraft: true }); if (r) { done = true; res(r); d.close(); } }
@@ -160,7 +193,7 @@
   });
 
   // ───────── activity text ─────────
-  const ACT = { escalate: 'صعّد للإدارة', publish: 'اعتمد إصدارًا من الإجراء', reviewer: 'غيّر المراجع', accountable: 'غيّر صاحب القرار', profile: 'حدّث الملف التشغيلي', create: 'أنشأ السجل', update: 'عدّل البيانات', status: 'غيّر الحالة', owner: 'غيّر المسؤول', move: 'نقل التصنيف', archive: 'أرشف السجل', restore: 'استعاد السجل', link: 'أضاف ربطًا', unlink: 'أزال ربطًا', file: 'أرفق ملفًا', update_costs: 'عدّل بيانات التكلفة', move_category: 'نقل تصنيفًا' };
+  const ACT = { delete: 'حذف السجل نهائيًا', escalate: 'صعّد للإدارة', publish: 'اعتمد إصدارًا من الإجراء', reviewer: 'غيّر المراجع', accountable: 'غيّر صاحب القرار', profile: 'حدّث الملف التشغيلي', create: 'أنشأ السجل', update: 'عدّل البيانات', status: 'غيّر الحالة', owner: 'غيّر المسؤول', move: 'نقل التصنيف', archive: 'أرشف السجل', restore: 'استعاد السجل', link: 'أضاف ربطًا', unlink: 'أزال ربطًا', file: 'أرفق ملفًا', update_costs: 'عدّل بيانات التكلفة', move_category: 'نقل تصنيفًا' };
   OS.actText = (a, typeKey) => {
     const d = a.detail || {}; let s = ACT[a.action] || a.action;
     if (a.action === 'status') s += ` من «${h(d.from || '—')}» إلى «${h(d.to || '—')}»` + (d.approval ? ' <span class="tag ok">اعتماد</span>' : '');
@@ -247,9 +280,18 @@
         { label: 'نسخ رابط السجل', icon: 'copy', onClick: () => { navigator.clipboard?.writeText(location.href.split('#')[0] + '#/r/' + id); OS.toast('تم نسخ الرابط'); } },
         { label: 'نسخ الرمز ' + r.code, icon: 'copy', onClick: () => { navigator.clipboard?.writeText(r.code); OS.toast('تم النسخ'); } },
         ...(OS.can('create') ? [{ label: 'إنشاء نسخة مشابهة', icon: 'plus', onClick: async () => { const n = await OS.quickCreate(r.type_key, { title: r.title + ' (نسخة)', category_id: r.category_id, depts: r._depts, data: { ...r.data, ...r._secure }, noDraft: true }); if (n) OS.go('#/r/' + n.id); } }] : []),
-        ...(OS.can('archive') || r.created_by === OS.meta.me.id ? ['-', { label: r.archived_at ? 'استعادة السجل' : 'أرشفة السجل', icon: r.archived_at ? 'restore' : 'archive', onClick: async () => { if (!r.archived_at && !await OS.confirm('أرشفة «' + r.title + '»؟ لا يُحذف شيء ويمكن الاستعادة في أي وقت.', { ok: 'أرشفة' })) return; try { await OS.setArchived(id, !r.archived_at); drawHead(); OS.toast(r.archived_at ? 'تمت الأرشفة' : 'تمت الاستعادة'); } catch (er) { OS.fail(er); } } }] : [])
+        ...(OS.can('archive') || r.created_by === OS.meta.me.id ? ['-', { label: r.archived_at ? 'استعادة السجل' : 'أرشفة السجل', icon: r.archived_at ? 'restore' : 'archive', onClick: async () => { if (!r.archived_at && !await OS.confirm('أرشفة «' + r.title + '»؟ لا يُحذف شيء ويمكن الاستعادة في أي وقت.', { ok: 'أرشفة' })) return; try { await OS.setArchived(id, !r.archived_at); drawHead(); OS.toast(r.archived_at ? 'تمت الأرشفة' : 'تمت الاستعادة'); } catch (er) { OS.fail(er); } } }] : []),
+        ...(OS.canDelete() ? [{ label: 'حذف نهائيًا', icon: 'trash', danger: true, onClick: () => OS.confirmDelete(r) }] : []),
       ], { align: 'end' });
     };
+  };
+
+  OS.confirmDelete = async r => {
+    const T = OS.type(r.type_key), im = await OS.deleteImpact(r.id);
+    const parts = [im.refs && `يُزال من ${im.refs} سجل يشير إليه`, im.links && `تُفك ${im.links} علاقة ربط`, im.files && `يُفك ربط ${im.files} ملف (الملفات نفسها تبقى في المستندات)`, im.comments && `تُحذف ${im.comments} ملاحظة`].filter(Boolean);
+    const body = `سيُحذف ${h(T.name)} «${h(r.title)}» <span class="code">${h(r.code)}</span> نهائيًا ولا يمكن استعادته.${parts.length ? `<ul class="delimp">${parts.map(p => `<li>${p}</li>`).join('')}</ul>` : ''}<p class="muted sm">يبقى في سجل النشاط أنه حُذف ومن حذفه. إذا كنت تريد إخفاءه فقط، استخدم «أرشفة السجل».</p>`;
+    if (!(await OS.confirm(body, { title: 'حذف نهائي', ok: 'حذف نهائيًا', danger: true, html: true }))) return;
+    try { await OS.deleteRecord(r.id); OS.toast('تم الحذف'); OS.go('#/' + ({ product: 'catalog', company: 'companies', market: 'markets', source: 'markets', sourcing: 'sourcing', quotation: 'sourcing', sample: 'sourcing', task: 'tasks', request: 'operations' }[r.type_key] || 't/' + r.type_key)); } catch (e) { OS.fail(e); }
   };
 
   // ───────── tab renderers ─────────

@@ -56,11 +56,31 @@
     const me = OS.meta.me;
     OS.menu(btn, [{ head: me.email }, { label: 'ملفي الشخصي', icon: 'user', onClick: () => OS.profileDialog() }, { label: 'عملي', icon: 'me', onClick: () => OS.go('#/my') }, ...(OS.prefs ? OS.prefs.menuItems() : []), '-', { label: 'تسجيل الخروج', icon: 'logout', danger: true, onClick: async () => { await OS.sb.auth.signOut(); location.reload(); } }]);
   }
+  // floating tooltip for [data-tip] (fixed, so scrolling tables never clip it)
+  (() => {
+    let tip, cur;
+    const hide = () => { cur = null; tip && tip.classList.remove('on'); };
+    const show = el => {
+      if (!tip) { tip = document.createElement('div'); tip.className = 'ftip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
+      cur = el; tip.textContent = el.dataset.tip; tip.classList.remove('on');
+      const r = el.getBoundingClientRect(), w = tip.offsetWidth, hh = tip.offsetHeight;
+      const x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8), y = r.top - hh - 8 < 8 ? r.bottom + 8 : r.top - hh - 8;
+      tip.style.left = x + 'px'; tip.style.top = y + 'px'; requestAnimationFrame(() => cur === el && tip.classList.add('on'));
+    };
+    document.addEventListener('mouseover', e => { const el = e.target.closest?.('[data-tip]'); if (el && el !== cur) show(el); else if (!el && cur) hide(); });
+    document.addEventListener('focusin', e => { const el = e.target.closest?.('[data-tip]'); el ? show(el) : hide(); });
+    ['scroll', 'click', 'focusout'].forEach(k => document.addEventListener(k, hide, true));
+  })();
+
   OS.profileDialog = () => {
-    const me = OS.meta.me;
-    const d = OS.dialog({ title: 'ملفي الشخصي', body: `<label class="fld"><span>الاسم</span><input class="inp" id="pn" value="${h(me.name)}"></label><label class="fld"><span>المسمى الوظيفي</span><input class="inp" id="pt" value="${h(me.title)}"></label><p class="muted sm">البريد: ${h(me.email)} · الدور: ${h(OS.meta.role?.name || me.role)}</p>`, foot: '<button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>حفظ</button>' });
+    const me = OS.meta.me; let photo = me.avatar_url || '';
+    const d = OS.dialog({ title: 'ملفي الشخصي', body: `<div class="pph"><span class="av lg" id="ppv"></span><div class="acts"><label class="btn ghost sm">${OS.icon('upload')}<span>${photo ? 'تغيير الصورة' : 'إضافة صورة'}</span><input type="file" id="ppf" accept="image/png,image/jpeg,image/webp" hidden></label><button type="button" class="btn ghost sm" id="ppx"${photo ? '' : ' hidden'}>إزالة</button></div></div><label class="fld"><span>الاسم</span><input class="inp" id="pn" value="${h(me.name)}"></label><label class="fld"><span>المسمى الوظيفي</span><input class="inp" id="pt" value="${h(me.title)}"></label><p class="muted sm">البريد: ${h(me.email)} · الدور: ${h(OS.meta.role?.name || me.role)}</p>`, foot: '<button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>حفظ</button>' });
+    const pv = () => { OS.$('#ppv', d.el).innerHTML = photo ? `<img src="${h(photo)}" alt="">` : h(OS.initials(me)); OS.$('#ppx', d.el).hidden = !photo; OS.$('.pph label span', d.el).textContent = photo ? 'تغيير الصورة' : 'إضافة صورة'; };
+    pv();
+    OS.$('#ppf', d.el).onchange = async e => { const f = e.target.files[0]; if (!f) return; if (!/^image\/(png|jpeg|webp)$/.test(f.type)) return OS.toast('اختر صورة PNG أو JPG أو WebP', 'bad'); try { photo = await OS.squareImage(f, 256); pv(); } catch (x) { OS.toast('تعذّر قراءة الصورة', 'bad'); } };
+    OS.$('#ppx', d.el).onclick = () => { photo = ''; pv(); };
     OS.$('[data-c]', d.el).onclick = () => d.close();
-    OS.$('[data-ok]', d.el).onclick = async () => { try { await OS.q(OS.sb.from('os_members').update({ name: OS.$('#pn', d.el).value.trim(), title: OS.$('#pt', d.el).value.trim() }).eq('id', me.id)); await OS.loadMeta(); OS.buildShell(); d.close(); OS.toast('تم الحفظ'); } catch (e) { OS.fail(e); } };
+    OS.$('[data-ok]', d.el).onclick = async () => { try { await OS.q(OS.sb.from('os_members').update({ name: OS.$('#pn', d.el).value.trim(), title: OS.$('#pt', d.el).value.trim(), avatar_url: photo }).eq('id', me.id)); await OS.loadMeta(); OS.buildShell(); OS.render(); d.close(); OS.toast('تم الحفظ'); } catch (e) { OS.fail(e); } };
   };
 
   // ───────── shared bits ─────────
@@ -166,7 +186,7 @@
       { t: 'sourcing', list: L('sourcing'), mode: 'open', unit: 'مفتوحة', n: src.length, label: 'طلبات توريد مفتوحة', href: '#/sourcing', icon: 'route', sub: () => `${open('quotation').length} عرض سعر قيد المراجعة` },
       { t: 'task', list: L('task'), mode: 'open', unit: 'مفتوحة', n: tasks.length, label: 'مهام مفتوحة', href: '#/tasks', icon: 'check', tone: late.length ? 'bad' : '', sub: () => late.length ? `<span class="kdn">${late.length} متأخرة</span>` : 'لا مهام متأخرة' }
     ];
-    page.innerHTML = `<header class="ph hello"><div><h1>${hour < 12 ? 'صباح الخير' : 'مساء الخير'}، ${h((me.name || '').split(' ')[0] || '')}</h1><p>هذه صورة سريعة عن عمل الفريق اليوم.</p></div>
+    page.innerHTML = `<header class="ph hello"><div><h1>${hour < 12 ? 'صباح الخير' : 'مساء الخير'}، ${h((me.name || '').trim().split(/\s+/)[0] || (me.email || '').split('@')[0])}</h1><p>هذه صورة سريعة عن عمل الفريق اليوم.</p></div>
         <div class="datechip">${OS.icon('calendar')}<span>${dateTxt}</span></div></header>
       <section class="fstrip" id="fstrip"></section>
       ${OS.can('create') ? `<section class="qcard"><div class="ch"><h3>الوصول السريع</h3><button class="link sm" data-import>استيراد من Excel</button></div>

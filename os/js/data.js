@@ -162,6 +162,25 @@
   };
   OS.patch = (r, fields) => OS.saveRecord({ id: r.id, ...fields });
   OS.patchData = (r, data, secure) => OS.saveRecord({ id: r.id }, { data, secure });
+  // permanent delete (owner / system admin; the database checks the same). Links, comments, file links and
+  // notifications go with it; the database also removes it from every reference field of other records.
+  OS.canDelete = () => ['owner', 'admin'].includes(OS.meta.me.role);
+  OS.deleteImpact = async id => {
+    const n = async (t, f) => { try { const { count } = await f(sb().from(t).select('id', { count: 'exact', head: true })); return count || 0; } catch { return 0; } };
+    const [links, files, comments] = await Promise.all([
+      n('os_links', x => x.or(`from_id.eq.${id},to_id.eq.${id}`)), n('os_file_links', x => x.eq('record_id', id)), n('os_comments', x => x.eq('record_id', id))]);
+    let refs = 0; for (const r of S.recs.values()) if (r.id !== id && Object.values(r.data || {}).some(v => v === id || (Array.isArray(v) && v.includes(id)))) refs++;
+    return { links, files, comments, refs };
+  };
+  OS.deleteRecord = async id => {
+    const r = S.recs.get(id);
+    await q(sb().from('os_records').delete().eq('id', id).select('id').single());
+    S.recs.delete(id); S.depts.delete(id); S.secure.delete(id);
+    for (const x of S.recs.values()) for (const [k, v] of Object.entries(x.data || {})) {
+      if (v === id) delete x.data[k]; else if (Array.isArray(v) && v.includes(id)) x.data[k] = v.filter(y => y !== id);
+    }
+    OS.emit('records', r?.type_key);
+  };
   OS.setArchived = async (ids, on) => {
     for (const id of [].concat(ids)) {
       const row = await q(sb().from('os_records').update({ archived_at: on ? new Date().toISOString() : null }).eq('id', id).select().single());

@@ -185,9 +185,9 @@
   }
   OS.dialog = o => overlay('dlg', o);
   OS.sheet = o => overlay('sheet', o);
-  OS.confirm = (text, { title = 'تأكيد', ok = 'تأكيد', danger = false } = {}) => new Promise(res => {
+  OS.confirm = (text, { title = 'تأكيد', ok = 'تأكيد', danger = false, html = false } = {}) => new Promise(res => {
     let done = false;
-    const d = OS.dialog({ title, body: `<p class="lead">${OS.h(text)}</p>`, foot: `<button class="btn ghost" data-c>إلغاء</button><button class="btn ${danger ? 'danger' : 'pri'}" data-ok>${OS.h(ok)}</button>`, onClose: () => { if (!done) res(false); } });
+    const d = OS.dialog({ title, body: `<div class="lead">${html ? text : OS.h(text)}</div>`, foot: `<button class="btn ghost" data-c>إلغاء</button><button class="btn ${danger ? 'danger' : 'pri'}" data-ok>${OS.h(ok)}</button>`, onClose: () => { if (!done) res(false); } });
     OS.$('[data-c]', d.el).onclick = () => d.close();
     OS.$('[data-ok]', d.el).onclick = () => { done = true; res(true); d.close(); };
     setTimeout(() => OS.$('[data-ok]', d.el).focus(), 40);

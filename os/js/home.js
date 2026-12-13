@@ -55,9 +55,12 @@
   H.attention = async el => {
     if (!el) return;
     const items = await H.items().catch(() => []);
-    el.innerHTML = `<div class="ch"><h3>يحتاج انتباهك</h3>${items.length ? `<small class="muted">${items.reduce((a, x) => a + x[0], 0)} بندًا</small>` : ''}</div>
-      ${items.length ? `<ul class="hatt">${items.map(([n, t, hint, href, ic, tone]) => `<li><a href="${href}" class="${tone}"><span class="hic">${OS.icon(ic)}</span><span class="htx"><b><span class="num">${n}</span> ${h(t)}</b>${hint ? `<small>${h(hint)}</small>` : ''}</span>${OS.icon('chev', 'sm')}</a></li>`).join('')}</ul>`
-        : `<div class="hok">${OS.icon('check')}<div><b>لا شيء ينتظرك الآن</b><small class="muted">لا مهام متأخرة، ولا مراجعات أو متابعات أو طلبات معلّقة.</small></div></div>`}`;
+    const MAX = 5, total = items.reduce((a, x) => a + x[0], 0);
+    const row = ([n, t, hint, href, ic, tone], i) => `<li${i >= MAX ? ' class="more" hidden' : ''}><a href="${href}" class="${tone || ''}"><i class="hd"></i><span class="htx"><b>${h(t)}</b>${hint ? `<small>${h(hint)}</small>` : ''}</span><span class="hn num">${n}</span></a></li>`;
+    el.innerHTML = `<div class="ch"><h3>يحتاج انتباهك</h3>${total ? `<span class="hsum num">${total}</span>` : ''}</div>
+      ${items.length ? `<ul class="hatt">${items.map(row).join('')}</ul>${items.length > MAX ? `<button class="hmore" type="button">عرض ${items.length - MAX} أخرى</button>` : ''}`
+        : `<div class="hok">${OS.icon('check')}<span><b>لا شيء ينتظرك الآن</b> <small>كل شيء تحت السيطرة</small></span></div>`}`;
+    el.querySelector('.hmore')?.addEventListener('click', e => { el.querySelectorAll('.hatt .more').forEach(x => x.hidden = false); e.currentTarget.remove(); });
   };
 
   // the business path, left to right in reading order

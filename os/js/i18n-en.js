@@ -330,7 +330,7 @@ Object.assign(window.OS_EN, { 'خط السير': 'Workflow', 'خطة القسم'
   'متابعة مستحقة مع شركة': 'Follow-up due with a company', 'متابعات مستحقة مع شركات': 'Follow-ups due with companies', 'طلب جديد من المواقع': 'New website request', 'طلبات جديدة من المواقع': 'New website requests', 'وزّعها أو حوّلها لعملاء': 'Route them or turn them into customers',
   'عرض للعميل تنتهي صلاحيته قريبًا': 'Customer offer expiring soon', 'عروض للعملاء تنتهي صلاحيتها قريبًا': 'Customer offers expiring soon', 'تابع العميل أو مدّد الصلاحية': 'Follow up or extend validity',
   'عرض للعميل ما زال مسودة': 'Customer offer still a draft', 'عروض للعملاء ما زالت مسودة': 'Customer offers still drafts', 'أكملها وأرسلها': 'Finish and send',
-  'مستند منتهٍ أو قريب الانتهاء': 'Document expired or expiring', 'مستندات منتهية أو قريبة الانتهاء': 'Documents expired or expiring', 'خلال 30 يومًا': 'Within 30 days',
+  'مستند منتهٍ أو قريب الانتهاء': 'Document expired or expiring', 'مستندات منتهية أو قريبة الانتهاء': 'Documents expired or expiring', 'خلال 30 يومًا': 'Within 30 days', 'كل شيء تحت السيطرة': 'All under control',
   'من الطلب إلى الصفقة': 'From request to deal', 'طلبات واردة جديدة': 'New incoming requests', 'عملاء محتملون': 'Prospects', 'طلبات توريد مفتوحة': 'Open sourcing requests', 'عروض موردين قيد المراجعة': 'Supplier quotes in review',
   'عروضنا عند العملاء': 'Our offers with customers', 'صفقات مقبولة': 'Accepted deals', 'التوريد': 'Sourcing'
 });

@@ -1769,17 +1769,25 @@ button.wbtn:hover{border-color:var(--forest);color:var(--forest);background:var(
 /* ───────── overview: «يحتاج انتباهك» + «من الطلب إلى الصفقة» ───────── */
 .hgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-bottom:16px}
 .hcard{margin:0}.hcard .ch small{font-weight:500}
-.hatt{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.hatt a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);color:inherit;text-decoration:none;transition:background .15s,border-color .15s}
+.hcard .ch h3{display:flex;align-items:center;gap:8px}
+.hsum{font-size:12px;font-weight:600;min-width:22px;height:22px;padding:0 7px;border-radius:11px;display:inline-grid;place-items:center;background:var(--soft);color:var(--muted)}
+.hatt{list-style:none;margin:0;padding:0}
+.hatt li+li{border-top:1px solid var(--line)}
+.hatt a{display:flex;align-items:center;gap:12px;padding:11px 6px;color:inherit;text-decoration:none;border-radius:8px;transition:background .15s}
 .hatt a:hover{background:var(--hover)}
-.hatt .hic{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--muted)}
-.hatt a.bad .hic{background:#fde8e6;color:#b3261e}.hatt a.warn .hic{background:#fff3dc;color:#8a5a00}
-.hatt .htx{flex:1;min-width:0;display:flex;flex-direction:column}
-.hatt .htx b{font-weight:600}.hatt .htx b .num{font-size:1.05em}
-.hatt .htx small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hatt a>.i:last-child{color:var(--muted)}
-.hok{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:#eaf4ec;color:#245c34}
-.hok>.i{width:28px;height:28px}.hok b{display:block}.hok small{display:block}
+.hatt .hd{width:8px;height:8px;border-radius:50%;flex:none;background:var(--muted);opacity:.45}
+.hatt a.bad .hd{background:#d64541;opacity:1}.hatt a.warn .hd{background:#e3a008;opacity:1}
+.hatt .htx{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.hatt .htx b{font-weight:500;flex:none}
+.hatt .htx small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hatt .htx small::before{content:'·';margin-inline-end:8px;opacity:.6}
+.hatt .hn{flex:none;font-size:13px;font-weight:600;color:var(--muted);min-width:20px;text-align:center}
+.hatt a.bad .hn{color:#c0392b}.hatt a.warn .hn{color:#a36b00}
+.hmore{margin-top:6px;background:none;border:0;padding:6px;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
+.hmore:hover{color:inherit;text-decoration:underline}
+.hok{display:flex;align-items:center;gap:10px;padding:10px 4px;color:var(--muted)}
+.hok>.i{width:18px;height:18px;color:#2e8b57}.hok b{font-weight:500;color:var(--text,inherit)}.hok small{font-size:12.5px}
+@media (max-width:600px){.hatt .htx{flex-direction:column;align-items:flex-start;gap:1px}.hatt .htx b{flex:initial;white-space:normal}.hatt .htx small{max-width:100%}.hatt .htx small::before{display:none}}
 .hpath{list-style:none;margin:0;padding:0;position:relative}
 .hpath::before{content:"";position:absolute;inset-block:22px;inset-inline-start:20px;width:2px;background:var(--line)}
 .hpath li{position:relative}

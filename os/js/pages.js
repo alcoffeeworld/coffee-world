@@ -496,11 +496,6 @@
       };
     };
   }
-  R.sourcing = hub('مركز التوريد', 'من الاحتياج إلى الاستلام: الموردون، عروض الأسعار، العينات، والتكلفة الواصلة.', [
-    ['requests', 'طلبات التوريد', { type: 'sourcing', key: 'sourcing', layout: 'kanban' }],
-    ['quotes', 'عروض الأسعار', { type: 'quotation', key: 'quotes' }, `<p class="muted sm hubhint">حدّد عرضين أو أكثر من الجدول ثم اختر «مقارنة» لعرضها جنبًا إلى جنب.</p>`],
-    ['samples', 'العينات', { type: 'sample', key: 'samples', layout: 'kanban' }]
-  ], 'requests');
   R.operations = hub('مركز العمليات', 'طلبات داخلية بين الأقسام: إنشاء ← تعيين ← تنفيذ ← مراجعة ← تسليم ← اعتماد ← إغلاق.', [
     ['all', 'كل الطلبات', { type: 'request', key: 'ops', layout: 'kanban' }],
     ['mine', 'طلبات أنا مسؤول عنها', { type: 'request', key: 'ops-mine', base: r => r.owner_id === me() }],

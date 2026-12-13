@@ -307,7 +307,10 @@
     const rels = N.rels(c);
     const opps = OS.store.list('sourcing').filter(s => live(s) && arr(s.data?.suppliers).includes(c.id));
     const sup = rels.includes('supplier') || opps.length;
+    const forC = OS.store.list('sourcing').filter(s => live(s) && arr(s.data?.customer).includes(c.id));
+    const cus = rels.includes('customer') || forC.length;
     el.innerHTML = `<div class="nw-t"></div>
+      ${cus ? `<section class="card"><div class="ch"><h3>طلبات التوريد لهذا العميل <small>${forC.length}</small></h3>${OS.can('create') ? `<button class="btn sm ghost" data-a="forc">${OS.icon('plus')}طلب توريد</button>` : ''}</div>${forC.length ? `<ul class="lst">${forC.map(s => { const p = OS.sourcingHub?.phase(s); return `<li data-go="${s.id}"><div class="lm"><b>${h(s.title)}</b><span class="sub"><span class="code">${h(s.code)}</span>${s.owner_id ? ' · ' + h(OS.memberName(s.owner_id)) : ''}</span></div><div class="lr">${p ? `<span class="nstage" style="--c:${p.c}"><i class="dot"></i>${h(p.n)}</span>` : OS.pill(s.status_id)}</div></li>`; }).join('')}</ul>` : '<div class="empty sm"><p>لا توجد طلبات توريد لهذا العميل بعد.</p></div>'}</section>` : ''}
       ${sup ? `<section class="card"><div class="ch"><h3>فرص التوريد <small>${opps.length}</small></h3>${OS.can('create') ? `<button class="btn sm ghost" data-a="opp">${OS.icon('plus')}فرصة</button>` : ''}</div>${opps.length ? `<ul class="lst">${opps.map(s => `<li data-go="${s.id}"><div class="lm"><b>${h(s.title)}</b><span class="sub"><span class="code">${h(s.code)}</span>${s.owner_id ? ' · ' + h(OS.memberName(s.owner_id)) : ''}</span></div><div class="lr">${OS.pill(s.status_id)}</div></li>`).join('')}</ul>` : '<div class="empty sm"><p>لم تُضف هذه الشركة كمورد في أي فرصة توريد بعد.</p></div>'}</section>` : ''}
       <div class="nw-q"></div><div class="nw-s"></div>${sup ? '<div class="nw-p"></div>' : ''}<div class="nw-l"></div>`;
     await OS.recTab.tasks(OS.$('.nw-t', el), c, ctx);
@@ -317,6 +320,7 @@
     await OS.recTab.links(OS.$('.nw-l', el), c, ctx);
     el.addEventListener('click', async e => {
       const li = e.target.closest('[data-go]'); if (li && !e.target.closest('a,button') && li.closest('section') && !li.closest('.nw-t,.nw-q,.nw-s,.nw-p,.nw-l')) OS.go('#/r/' + li.dataset.go);
+      if (e.target.closest('[data-a=forc]')) { const n = OS.sourcingHub ? await OS.sourcingHub.add({ customer: c.id }) : await OS.quickCreate('sourcing', { data: { customer: c.id }, depts: c._depts, noDraft: true }); if (n) ctx.refresh(); }
       if (e.target.closest('[data-a=opp]')) { const n = await OS.quickCreate('sourcing', { data: { suppliers: [c.id] }, depts: c._depts, noDraft: true }); if (n) ctx.refresh(); }
     });
   };

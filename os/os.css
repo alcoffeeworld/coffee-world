@@ -1554,3 +1554,42 @@ html[dir=ltr] .nmode .link .i{transform:none}
 .cvsum{padding:12px 14px;border-radius:12px;background:var(--soft)}
 .cvsum b{font-size:.8rem;color:var(--muted)}
 .cvsum ul{margin:6px 0 0;padding-inline-start:18px;display:grid;gap:3px;font-size:.86rem}
+/* ───────── sourcing hub ───────── */
+.nstats:has(.nstat:nth-child(5)){grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.sc-sup{display:grid;gap:1px;font-size:.84rem}
+.sbest{font-size:.8rem;color:var(--forest)}
+.schips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chipbtn{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--paper);font-size:.84rem;color:var(--ink2)}
+.chipbtn small{font-size:.72rem;color:var(--muted)}
+.chipbtn.on{border-color:var(--forest);background:var(--sel);color:var(--forest);font-weight:600}
+.qlist li>div,.smpl li>div{font-size:.84rem;display:grid;gap:2px}
+.qlist li>div.nc-name,.smpl li>div.nc-name{display:flex}
+.sdeal{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:16px}
+.sdc{display:grid;gap:12px;align-content:start}
+.sdc header{display:flex;align-items:center;gap:8px}
+.sdn{display:flex;align-items:center;gap:10px;flex:1;min-width:0;color:var(--ink)}
+.sdn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sdn small{display:block}
+.sdq,.sds{display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.sdq h5,.sds h5{margin:0;font-size:.74rem;color:var(--muted);font-weight:600}
+.sq{display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:var(--soft);cursor:pointer;border:1px solid transparent}
+.sq>div:first-child{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sq:hover{border-color:var(--line2)}
+.sq.best{border-color:color-mix(in srgb,var(--forest) 40%,transparent);background:color-mix(in srgb,var(--forest) 6%,var(--paper))}
+.sqv{display:flex;align-items:baseline;gap:6px}.sqv b{font-size:1.15rem}
+.sq .btn{justify-self:start;margin-top:2px}
+.sdloose{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:10px}
+.sw-t{margin-top:16px}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
+@media (max-width:760px){
+  .slist li{grid-template-areas:"name st" "mk own" "sup next"}
+  .sc-sup{grid-area:sup}
+  .qlist li,.smpl li{grid-template-columns:1fr 1fr;grid-template-areas:none}
+  .sgrid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  .nstats:has(.nstat:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .nstats:has(.nstat:nth-child(5)) .nstat{padding:10px 12px}
+  .nstats:has(.nstat:nth-child(5)) .nstat b{font-size:1.25rem}
+  .nstats:has(.nstat:nth-child(5)) .nstat span{font-size:.76rem}
+}

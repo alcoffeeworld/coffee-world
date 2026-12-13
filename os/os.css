@@ -1883,6 +1883,18 @@ button.wbtn:hover{border-color:var(--forest);color:var(--forest);background:var(
 .saadd>span{margin-inline-end:4px}
 .sachip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font:inherit;font-size:.82rem;color:inherit;cursor:pointer}
 .sachip:hover{border-color:var(--ink2);background:var(--hover)}
+.slink{display:inline-flex;align-items:center;gap:4px;font-size:.74rem;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;border:0;font-family:inherit}
+.slink .i{width:12px;height:12px}.slink.ok{background:#2f7f731a;color:var(--ok)}.slink.bad{background:#c62f3a17;color:var(--bad)}.slink.warn{background:#b8873a21;color:#87601f}
+.slink.go{background:var(--ink,#1d1d1f);color:#fff;cursor:pointer}.slink.go:hover{opacity:.88}
+.slbox{display:flex;align-items:center;gap:12px;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.slbox b{display:flex;align-items:center;gap:6px}.slbox b .i{width:15px;height:15px}.slbox p{margin:4px 0 0}.slbox>span{display:flex;gap:6px;flex-shrink:0}
+.slbox.ok{border-color:#2f7f7340;background:#2f7f730b}.slbox.ok b{color:var(--ok)}.slbox.bad{border-color:#c62f3a40;background:#c62f3a0a}.slbox.bad b{color:var(--bad)}
+.btn.busy{opacity:.6;pointer-events:none}
+.saudg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 22px;margin:4px 0 10px}.saudg h5{margin:0 0 6px;font-size:.8rem;color:var(--muted);font-weight:600}
+.saud{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.saud li{display:grid;grid-template-columns:84px 1fr 38px;align-items:center;gap:8px;font-size:.82rem}
+.saud li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.saud i{display:block;height:6px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
+.saud i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--ok);border-radius:4px}[dir=rtl] .saud i::after{inset:0 0 0 auto}.saud b{text-align:end;font-weight:600}
+@media (max-width:560px){.slbox{flex-direction:column;align-items:stretch}.slbox>span{justify-content:flex-end}}
 .samodes{display:flex;flex-wrap:wrap;gap:6px 18px;margin:4px 2px 0}
 .samodes span{display:inline-flex;align-items:center;gap:5px}.samodes .i{width:14px;height:14px}.samodes .off{opacity:.75}
 .splat{display:flex;flex-wrap:wrap;gap:6px}

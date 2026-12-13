@@ -12,10 +12,11 @@
   const MAIN = ['instagram', 'tiktok', 'x', 'linkedin', 'youtube', 'snapchat'];
   const GRP = { direct: ['المنافسون المباشرون', 'الشركات التي تعمل في السوق نفسه'], global: ['العلامات العالمية', 'الشركات الرائدة التي ندرس تجربتها'], reference: ['الحسابات المرجعية', 'الحسابات المميزة في المحتوى والإنتاج'], supplier: ['المصانع والموردون', 'المنتجات والابتكارات والإطلاقات'] };
   const FORMATS = ['ريل أو فيديو قصير', 'فيديو طويل', 'صورة', 'كاروسيل', 'ستوري', 'مقال أو نص', 'بث مباشر', 'أخرى'];
-  const SRC = { manual: 'إدخال يدوي', import: 'تقرير مستورد', api: 'ربط رسمي', public: 'بيانات عامة' };
+  const SRC = { manual: 'إدخال يدوي', import: 'تقرير مستورد', api: 'ربط مباشر', public: 'بيانات عامة' };
+  const LINKABLE = ['instagram', 'tiktok'];
   const M = [['followers', 'المتابعون'], ['views', 'المشاهدات'], ['reach', 'الوصول'], ['engagement', 'التفاعل'], ['saves', 'الحفظ'], ['shares', 'المشاركة'], ['inquiries', 'الاستفسارات'], ['posts', 'المنشورات']];
   const PERIODS = [[7, '7 أيام'], [30, '30 يومًا'], [90, '90 يومًا'], [365, 'سنة']];
-  const DAY = 864e5, today = () => new Date().toISOString().slice(0, 10);
+  const DAY = 864e5, today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);   // the team's own day, not UTC
   const dayOf = v => String(v).slice(0, 10), ago = n => new Date(Date.now() - n * DAY).toISOString().slice(0, 10);
   const nf = v => v == null || v === '' || isNaN(v) ? '—' : Number(v) >= 1e4 ? new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(v) : OS.fmt.num(v, 0);
   const pct = v => v == null || !isFinite(v) ? '—' : (v > 0 ? '+' : '') + (Math.round(v * 10) / 10) + '%';
@@ -46,9 +47,10 @@
     if (!force && cache[d.id] && Date.now() - cache[d.id].at < 20e3) return cache[d.id];
     const [acc, watch] = await Promise.all([q(sb().from('os_social_accounts').select('*').eq('department_id', d.id)), q(sb().from('os_social_watch').select('*').eq('department_id', d.id))]);
     const A = acc.filter(a => !a.archived_at), W = watch.filter(w => !w.archived_at), ids = A.map(a => a.id);
-    const [stats, posts] = ids.length ? await Promise.all([q(sb().from('os_social_stats').select('*').in('account_id', ids)), q(sb().from('os_social_posts').select('*').in('account_id', ids))]) : [[], []];
-    stats.sort((a, b) => a.day < b.day ? -1 : 1);
-    return (cache[d.id] = { at: Date.now(), acc: A, watch: W, stats, posts, ours: A.filter(a => !a.watch_id) });
+    const [stats, posts, aud] = ids.length ? await Promise.all([q(sb().from('os_social_stats').select('*').in('account_id', ids)), q(sb().from('os_social_posts').select('*').in('account_id', ids)),
+      q(sb().from('os_social_audience').select('*').in('account_id', ids)).catch(() => [])]) : [[], [], []];
+    stats.forEach(r => { r.day = dayOf(r.day); }); stats.sort((a, b) => a.day < b.day ? -1 : 1);
+    return (cache[d.id] = { at: Date.now(), acc: A, watch: W, stats, posts, aud, ours: A.filter(a => !a.watch_id) });
   };
   const fresh = d => S.data(d, true);
   const statsOf = (D, ids) => D.stats.filter(s => ids.includes(s.account_id));
@@ -67,13 +69,13 @@
     const isNew = !a.id, plats = Object.keys(P);
     const dl = OS.sheet({
       title: isNew ? (watch ? 'حساب لـ ' + watch.name : 'إضافة حساب') : 'ملف الحساب',
-      body: `<div class="fld"><span class="lbl">المنصة</span><div class="splat">${plats.map(p => `<label><input type="radio" name="spl" value="${p}"${(a.platform || 'instagram') === p ? ' checked' : ''}>${logo(p, 'sm')}<span>${h(P[p][0])}</span></label>`).join('')}</div></div>
+      body: `<div class="fld"><span class="lbl">المنصة</span><div class="splat">${plats.map(p => `<label><input type="radio" name="spl" value="${p}"${(a.platform || 'instagram') === p ? ' checked' : ''}${a.link_mode === 'api' && a.platform !== p ? ' disabled' : ''}>${logo(p, 'sm')}<span>${h(P[p][0])}</span></label>`).join('')}</div></div>
         <div class="row2"><label class="fld"><span>اسم المستخدم</span><input class="inp" id="sa-h" dir="ltr" value="${h(a.handle || '')}" placeholder="@account"></label>
         <label class="fld"><span>رابط الحساب</span><input class="inp" id="sa-u" dir="ltr" value="${h(a.url || '')}" placeholder="https://"></label></div>
         ${watch ? '' : `<div class="row2"><label class="fld"><span>السوق المستهدف</span><input class="inp" id="sa-m" value="${h(a.market || '')}" placeholder="مثال: قطر والخليج"></label>
         <label class="fld"><span>الجمهور</span><input class="inp" id="sa-a" value="${h(a.audience || '')}" placeholder="أصحاب المقاهي، المحامص…"></label></div>
         <label class="fld"><span>هدف النمو</span><textarea class="inp" id="sa-g" rows="2" placeholder="مثال: 10 آلاف متابع واستفساران أسبوعيًا قبل نهاية الربع">${h(a.goal || '')}</textarea></label>`}
-        <div class="infobox sm">${OS.icon('info')}<span>إضافة الرابط لا تعني ربط الحساب بالمنصة. الأرقام تُسجَّل يدويًا أو تُستورد من تقارير المنصة نفسها، والربط الرسمي يُفعَّل لاحقًا لكل منصة بعد التحقق من صلاحياتها.</span></div>`,
+        <div class="infobox sm">${OS.icon('info')}<span>إضافة الرابط لا تعني ربط الحساب بالمنصة. لإنستغرام وتيك توك اضغط «ربط» بعد الحفظ لتسجيل الدخول من المنصة نفسها، فتصل الأرقام تلقائيًا كل يوم. وباقي المنصات تُسجَّل أرقامها يدويًا أو تُستورد من تقاريرها.</span></div>`,
       foot: `${isNew ? '' : '<button class="btn ghost danger" data-del>إزالة الحساب</button>'}<span class="sp"></span><button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>حفظ</button>`
     });
     const $ = s => OS.$(s, dl.el), plat = () => OS.$('input[name=spl]:checked', dl.el)?.value || 'other';
@@ -268,6 +270,7 @@
     const cmp = k => { const a = tot(inP, k), b = tot(inPrev, k); return a != null && b ? pct((a - b) / b * 100) + ' عن الفترة السابقة' : ''; };
     const posts = D.posts.filter(p => ids.includes(p.account_id) && !p.is_reference && (!p.posted_at || p.posted_at > from));
     const top = posts.filter(p => has(p.views) || has(p.engagement)).sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0) || (Number(b.engagement) || 0) - (Number(a.engagement) || 0)).slice(0, 8);
+    const wt = top.some(p => p.watch_time != null);
     const plan = !(d.modules || []).includes('content') ? null : await (S._plan ??= q(sb().from('data_meta').select('value').eq('key', 'content_plan')).then(r => r[0]?.value || null).catch(() => null));
     const planned = plan ? Math.round(sum(accs.map(a => Number(plan[a.platform]) || 0)) * f.per / 7) : 0;
     const published = posts.length + (tot(inP, 'posts') || 0);
@@ -278,7 +281,7 @@
     const read = [
       ['النمو', growth != null ? `${growth >= 0 ? '+' : ''}${OS.fmt.num(growth, 0)} متابع خلال ${PERIODS.find(x => x[0] === +f.per)[1]}${fThen.v ? ' (' + pct(growth / fThen.v * 100) + ')' : ''}` : null],
       ['المحتوى', [avgBy('format') && 'الصيغة الأنجح: ' + avgBy('format'), avgBy('topic') && 'الموضوع الأنجح: ' + avgBy('topic')].filter(Boolean).join(' · ') || null],
-      ['الجمهور', [...new Set(accs.map(a => [a.audience, a.market].filter(Boolean).join(' · ')).filter(Boolean))].join(' | ') || null],
+      ['الجمهور', [...new Set(accs.map(a => [a.audience, a.market].filter(Boolean).join(' · ')).filter(Boolean)), ...audTop(D, accs)].join(' | ') || null],
       ['الإنتاج', planned ? `${published} منشورًا من ${planned} في خطة النشر (${Math.round(published / planned * 100)}%)` : published ? `${published} منشورًا` : null],
       ['التوزيع', bestPlat ? `${P[bestPlat[0]]?.[0] || bestPlat[0]} الأعلى تفاعلًا (${nf(bestPlat[1])})` : null],
       ['التجارة', tot(inP, 'inquiries') != null || inq ? `${nf(tot(inP, 'inquiries'))} استفسارًا${inq ? ` · أكثر منشور جلب استفسارات: ${postTitle(D, inq)} (${inq.inquiries})` : ''}` : null]
@@ -309,7 +312,7 @@
           <div class="sfoot"><span class="muted sm">${last ? `آخر تحديث ${OS.fmt.date(last.at)} · ${SRC[last.src] || ''}` : 'لا توجد أرقام بعد'}</span>${D.ours.length ? `<span><button class="btn sm ghost" data-a="stat">${OS.icon('edit')}تسجيل أرقام</button><button class="btn sm ghost" data-a="imp">${OS.icon('download')}استيراد تقرير</button></span>` : ''}</div></section>
       </div>
       <section class="card scard"><div class="ch"><h3>أفضل المحتويات أداءً</h3>${D.ours.length ? `<button class="btn sm ghost" data-a="post">${OS.icon('plus')}تسجيل منشور</button>` : ''}</div>
-        ${top.length ? `<div class="tblw"><table class="tbl stop"><thead><tr><th>المنشور</th><th>المشاهدات</th><th>التفاعل</th><th>الحفظ</th><th>المشاركة</th><th>الاستفسارات</th></tr></thead><tbody>${top.map(p => { const a = D.acc.find(x => x.id === p.account_id) || {}; return `<tr data-post="${p.id}"><td><span class="spost">${logo(a.platform, 'xs')}<span><b>${h(postTitle(D, p))}</b><small>${[p.format, p.topic, p.posted_at && OS.fmt.date(p.posted_at)].filter(Boolean).map(h).join(' · ')}</small></span></span></td>${['views', 'engagement', 'saves', 'shares', 'inquiries'].map(k => `<td class="num">${nf(p[k])}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`
+        ${top.length ? `<div class="tblw"><table class="tbl stop"><thead><tr><th>المنشور</th><th>المشاهدات</th><th>التفاعل</th><th>الحفظ</th><th>المشاركة</th>${wt ? '<th title="متوسط مدة المشاهدة">المشاهدة</th>' : ''}<th>الاستفسارات</th></tr></thead><tbody>${top.map(p => { const a = D.acc.find(x => x.id === p.account_id) || {}; return `<tr data-post="${p.id}"><td><span class="spost">${logo(a.platform, 'xs')}<span><b>${h(postTitle(D, p))}</b><small>${[p.format, p.topic, p.posted_at && OS.fmt.date(p.posted_at)].filter(Boolean).map(h).join(' · ')}</small></span></span></td>${['views', 'engagement', 'saves', 'shares'].map(k => `<td class="num">${nf(p[k])}</td>`).join('')}${wt ? `<td class="num">${p.watch_time != null ? (Math.round(p.watch_time * 10) / 10) + '<small>ث</small>' : '—'}</td>` : ''}<td class="num">${nf(p.inquiries)}</td></tr>`; }).join('')}</tbody></table></div>`
           : `<p class="muted sm">ترتيب المنشورات حسب المشاهدات والتفاعل والحفظ والمشاركة. سجّل منشوراتك وأرقامها لتظهر هنا.</p>`}</section>`;
     cards.forEach(c => OS.kpi.bind(OS.$(`[data-kpi="${c.t}"]`, el), c));
     el.onclick = e => {
@@ -326,15 +329,55 @@
     };
   }
 
+  // ───────── direct connection (Instagram / TikTok through the server, migration 025) ─────────
+  const linkState = a => a.link_mode !== 'api' ? (LINKABLE.includes(a.platform) ? 'off' : '') : a.sync_status === 'expired' ? 'expired' : a.sync_status === 'error' ? 'error' : 'ok';
+  const linkTag = a => ({ ok: `<span class="slink ok">${OS.icon('check')}مربوط</span>`, expired: '<span class="slink bad">انتهى الربط</span>', error: '<span class="slink warn">تعذر التحديث</span>', off: '<button class="slink go" data-link>ربط</button>' })[linkState(a)] || '';
+  const fnCall = async body => {
+    const { data, error } = await sb().functions.invoke('social-sync', { body });
+    if (error) { let j = {}; try { j = await error.context.json(); } catch (_) { } throw Object.assign(new Error(j.error || error.message), { code: j.code, out: j }); }
+    return data;
+  };
+  async function connect(a) {
+    try { const r = await fnCall({ action: 'start', account_id: a.id }); OS.toast('جارٍ فتح صفحة ' + (P[a.platform] || P.other)[0] + ' لتسجيل الدخول…'); location.href = r.url; }
+    catch (e) { e.code === 'not_configured' ? OS.toast('الربط المباشر لـ ' + (P[a.platform] || P.other)[0] + ' لم يُفعَّل على الخادم بعد', 'bad') : OS.fail(e); }
+  }
+  async function syncNow(a, btn) {
+    btn && (btn.disabled = true, btn.classList.add('busy'));
+    try { const r = await fnCall({ action: 'sync', account_id: a.id }); OS.toast(`حُدِّثت البيانات · ${r.stored?.posts ?? 0} منشور`); return true; }
+    catch (e) { OS.toast(e.code === 'not_connected' ? 'الحساب غير مربوط' : e.out?.status === 'expired' ? 'انتهى الربط، أعد ربط الحساب' : 'تعذر التحديث: ' + e.message, 'bad'); return true; }
+    finally { btn && (btn.disabled = false, btn.classList.remove('busy')); }
+  }
+  // the platform's own split, in words: «أغلب المتابعين من السعودية (59%)»
+  const audTop = (D, accs) => accs.flatMap(a => { const o = (D.aud || []).find(x => x.account_id === a.id && x.kind === 'country')?.data; if (!o) return []; const e = Object.entries(o).sort((x, y) => y[1] - x[1]), t = sum(e.map(x => x[1])); return e.length && t ? [`أغلب متابعي ${(P[a.platform] || P.other)[0]} من ${CN[e[0][0]] || e[0][0]} (${Math.round(e[0][1] / t * 100)}%)`] : []; });
+  // audience: a few clear bars, nothing estimated
+  const CN = { SA: 'السعودية', AE: 'الإمارات', KW: 'الكويت', QA: 'قطر', BH: 'البحرين', OM: 'عُمان', JO: 'الأردن', EG: 'مصر', IQ: 'العراق', LB: 'لبنان', SY: 'سوريا', PS: 'فلسطين', MA: 'المغرب', DZ: 'الجزائر', TN: 'تونس', LY: 'ليبيا', SD: 'السودان', YE: 'اليمن', TR: 'تركيا', US: 'الولايات المتحدة', GB: 'بريطانيا', DE: 'ألمانيا', FR: 'فرنسا', IT: 'إيطاليا', IN: 'الهند', PK: 'باكستان' };
+  const GN = { M: 'ذكور', F: 'إناث', U: 'غير محدد', male: 'ذكور', female: 'إناث', other: 'غير محدد' };
+  const bars = (o, label = k => k, top = 5) => { const e = Object.entries(o || {}).sort((a, b) => b[1] - a[1]), t = sum(e.map(x => x[1])) || 1; return `<ul class="saud">${e.slice(0, top).map(([k, v]) => `<li><span>${h(label(k))}</span><i style="--w:${Math.round(v / t * 100)}%"></i><b class="num">${Math.round(v / t * 100)}%</b></li>`).join('')}</ul>`; };
+  function audienceHtml(D, a) {
+    const A = Object.fromEntries((D.aud || []).filter(x => x.account_id === a.id).map(x => [x.kind, x.data]));
+    if (!Object.keys(A).length) return a.link_mode === 'api' ? '<p class="muted sm">تظهر بيانات الجمهور حين تتوفر من المنصة (إنستغرام يعرضها للحسابات التي تتجاوز 100 متابع).</p>' : '';
+    const on = A.online && Object.entries(A.online).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([hr]) => `${hr}:00`).join('، ');
+    return `<div class="saudg">${A.country ? `<div><h5>الدول</h5>${bars(A.country, k => CN[k] || k)}</div>` : ''}${A.city ? `<div><h5>المدن</h5>${bars(A.city, k => k.split(',')[0])}</div>` : ''}
+      ${A.age ? `<div><h5>الأعمار</h5>${bars(A.age, k => k, 6)}</div>` : ''}${A.gender ? `<div><h5>الجنس</h5>${bars(A.gender, k => GN[k] || k, 3)}</div>` : ''}</div>
+      ${on ? `<p class="muted sm">${OS.icon('clock')}أكثر الساعات نشاطًا للمتابعين: <b dir="ltr">${on}</b> <small>(بتوقيت المنصة)</small></p>` : ''}`;
+  }
+
   // ───────── 2. our accounts ─────────
   async function accounts(el, d, ctx) {
-    const D = await S.data(d), plats = [...MAIN, ...new Set(D.ours.map(a => a.platform).filter(p => !MAIN.includes(p)))];
+    const back = OS.lastQuery?.linked;   // back from the platform's login page (read once)
+    if (back) delete OS.lastQuery.linked;
+    const D = await S.data(d, !!back), plats = [...MAIN, ...new Set(D.ours.map(a => a.platform).filter(p => !MAIN.includes(p)))];
     el.innerHTML = `<div class="ch tabhead"><div><h3>حساباتنا</h3><p class="muted sm">إدارة الحضور الرقمي للقسم</p></div></div>
-      <section class="card salist">${D.ours.length ? `<ul>${D.ours.map(a => { const fl = followersAt(D, [a.id], today()); return `<li data-acc="${a.id}">${logo(a.platform)}<div><b dir="ltr">${h(accName(a))}</b><small>${[(P[a.platform] || P.other)[0], a.market, a.last_data_at ? 'آخر تحديث ' + OS.fmt.date(a.last_data_at) : 'لا أرقام بعد'].filter(Boolean).map(h).join(' · ')}</small></div><span class="num">${fl.v != null ? nf(fl.v) + '<small>متابع</small>' : '<small>—</small>'}</span>${OS.icon('chev', 'sachev')}</li>`; }).join('')}</ul>` : `<p class="saempty">لا توجد حسابات للقسم بعد. اختر المنصة لإضافة أول حساب.</p>`}
+      <section class="card salist">${D.ours.length ? `<ul>${D.ours.map(a => { const fl = followersAt(D, [a.id], today()); return `<li data-acc="${a.id}">${logo(a.platform)}<div><b dir="ltr">${h(accName(a))}</b><small>${[(P[a.platform] || P.other)[0], a.market, a.last_data_at ? 'آخر تحديث ' + OS.fmt.date(a.last_data_at) : 'لا أرقام بعد'].filter(Boolean).map(h).join(' · ')}</small></div>${linkTag(a)}<span class="num">${fl.v != null ? nf(fl.v) + '<small>متابع</small>' : '<small>—</small>'}</span>${OS.icon('chev', 'sachev')}</li>`; }).join('')}</ul>` : `<p class="saempty">لا توجد حسابات للقسم بعد. اختر المنصة لإضافة أول حساب.</p>`}
         <div class="saadd"><span class="muted sm">إضافة على</span>${plats.map(p => `<button class="sachip" data-add="${p}">${logo(p, 'xs')}${h(P[p][0])}</button>`).join('')}</div></section>
-      <p class="samodes muted sm"><span>${OS.icon('edit')}إدخال يدوي من لوحة المنصة</span><span>${OS.icon('download')}استيراد تقرير CSV</span><span class="off">${OS.icon('link')}الربط الرسمي (API) غير مفعّل بعد · رموز الاتصال تُحفظ على الخادم فقط</span></p>`;
+      <p class="samodes muted sm"><span>${OS.icon('edit')}إدخال يدوي من لوحة المنصة</span><span>${OS.icon('download')}استيراد تقرير CSV</span><span>${OS.icon('link')}ربط مباشر لإنستغرام وتيك توك · تحديث تلقائي يومي · رموز الاتصال على الخادم فقط</span></p>`;
     const re = async () => { await fresh(d); accounts(el, d, ctx); };
+    if (back) {
+      history.replaceState(null, '', '#/d/' + d.id + '/saccts');
+      OS.toast({ ok: 'تم ربط الحساب وسُحبت بياناته', error: 'تعذر إكمال الربط، افتح الحساب لمعرفة السبب', denied: 'أُلغي الربط من صفحة المنصة' }[back] || '', back === 'ok' ? '' : 'bad');
+    }
     el.onclick = e => {
+      const lk = e.target.closest('[data-link]'); if (lk) return connect(D.acc.find(a => a.id === lk.closest('[data-acc]').dataset.acc));
       const ad = e.target.closest('[data-add]'); if (ad) return accountDialog(d, { platform: ad.dataset.add }, { done: re });
       if (e.target.closest('[data-a=add]')) return accountDialog(d, {}, { done: re });
       const li = e.target.closest('[data-acc]'); if (li) return accountSheet(d, D.acc.find(a => a.id === li.dataset.acc), re);
@@ -343,12 +386,15 @@
   function accountSheet(d, a, re) {
     cache[d.id] && (cache[d.id].at = 0);
     S.data(d).then(D => {
+      a = D.acc.find(x => x.id === a.id) || a;   // the latest connection state
       const rows = D.stats.filter(s => s.account_id === a.id).slice(-12).reverse(), fl = followersAt(D, [a.id], today());
       const dl = OS.sheet({
         title: (P[a.platform] || P.other)[0] + ' · ' + accName(a),
         body: `<div class="shead">${logo(a.platform, 'lg')}<div><b dir="ltr">${h(accName(a))}</b>${a.url ? `<a href="${h(a.url)}" target="_blank" rel="noopener" dir="ltr" class="sm">${h(a.url.replace(/^https?:\/\//, ''))}</a>` : ''}</div><span class="tag">${h(SRC[a.link_mode] || 'إدخال يدوي')}</span></div>
           <dl class="kv"><div><dt>المتابعون</dt><dd class="num">${nf(fl.v)}</dd></div><div><dt>السوق المستهدف</dt><dd>${h(a.market || '—')}</dd></div><div><dt>الجمهور</dt><dd>${h(a.audience || '—')}</dd></div><div><dt>هدف النمو</dt><dd>${h(a.goal || '—')}</dd></div><div><dt>آخر تحديث للبيانات</dt><dd>${a.last_data_at ? OS.fmt.date(a.last_data_at) : '—'}</dd></div></dl>
-          <div class="sacts"><button class="btn sm pri" data-s="stat">${OS.icon('edit')}تسجيل أرقام</button><button class="btn sm ghost" data-s="imp">${OS.icon('download')}استيراد تقرير</button><button class="btn sm ghost" data-s="edit">${OS.icon('edit')}تعديل الملف</button></div>
+          ${linkBox(a)}
+          <div class="sacts">${a.link_mode === 'api' ? '' : `<button class="btn sm ${LINKABLE.includes(a.platform) ? 'ghost' : 'pri'}" data-s="stat">${OS.icon('edit')}تسجيل أرقام</button><button class="btn sm ghost" data-s="imp">${OS.icon('download')}استيراد تقرير</button>`}<button class="btn sm ghost" data-s="edit">${OS.icon('edit')}تعديل الملف</button></div>
+          ${(D.aud || []).some(x => x.account_id === a.id) || a.link_mode === 'api' ? `<h4 class="gh2">الجمهور</h4>${audienceHtml(D, a)}` : ''}
           <h4 class="gh2">السجل</h4>${rows.length ? `<div class="tblw"><table class="tbl mini"><thead><tr><th>التاريخ</th><th>المتابعون</th><th>المشاهدات</th><th>التفاعل</th><th>المصدر</th></tr></thead><tbody>${rows.map(s => `<tr><td>${OS.fmt.date(s.day)}</td><td class="num">${nf(s.followers)}</td><td class="num">${nf(s.views)}</td><td class="num">${nf(s.engagement)}</td><td class="muted">${h(SRC[s.source] || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted sm">لا توجد أرقام بعد.</p>'}`
       });
       dl.el.onclick = e => {
@@ -357,8 +403,21 @@
         if (k === 'stat') statsDialog(d, D, [a], { done });
         if (k === 'imp') importDialog(d, D, [a], { done });
         if (k === 'edit') { dl.close(); accountDialog(d, a, { done: re }); }
+        if (k === 'link') connect(a);
+        if (k === 'sync') syncNow(a, e.target.closest('button')).then(() => { dl.close(); re(); accountSheet(d, a, re); });
+        if (k === 'unlink') OS.confirm('فصل الربط المباشر مع ' + (P[a.platform] || P.other)[0] + '؟ تبقى الأرقام السابقة محفوظة، ويتوقف التحديث التلقائي.', { ok: 'فصل الربط', danger: true }).then(async y => {
+          if (!y) return; try { await q(sb().rpc('os_social_disconnect', { p_account: a.id })); dl.close(); OS.toast('فُصل الربط'); re(); } catch (er) { OS.fail(er); }
+        });
       };
     });
+  }
+  function linkBox(a) {
+    const st = linkState(a), name = (P[a.platform] || P.other)[0];
+    if (!st) return '';
+    if (st === 'off') return `<div class="slbox"><div><b>${OS.icon('link')}ربط مباشر مع ${h(name)}</b><p class="muted sm">سجّل الدخول مرة واحدة من صفحة ${h(name)} الرسمية، فتصل المتابعات والمشاهدات والمنشورات${a.platform === 'instagram' ? ' والجمهور' : ''} تلقائيًا كل يوم. لا نحفظ كلمة المرور، ورمز الاتصال يبقى على الخادم.</p></div><button class="btn sm pri" data-s="link">ربط الحساب</button></div>`;
+    const when = a.synced_at ? 'آخر تحديث ' + OS.fmt.date(a.synced_at) + ' ' + new Date(a.synced_at).toTimeString().slice(0, 5) : '';
+    if (st === 'ok') return `<div class="slbox ok"><div><b>${OS.icon('check')}مربوط مع ${h(name)}</b><p class="muted sm">${h([when, 'يتحدث تلقائيًا كل يوم'].filter(Boolean).join(' · '))}${a.sync_error ? `<br><small>${h(a.sync_error)}</small>` : ''}</p></div><span><button class="btn sm ghost" data-s="sync">${OS.icon('refresh')}تحديث الآن</button><button class="btn sm ghost danger" data-s="unlink">فصل</button></span></div>`;
+    return `<div class="slbox bad"><div><b>${st === 'expired' ? 'انتهت صلاحية الربط' : 'تعذر آخر تحديث'}</b><p class="muted sm">${h(a.sync_error || '')}${when ? ' · ' + h(when) : ''}</p></div><span>${st === 'expired' ? '<button class="btn sm pri" data-s="link">إعادة الربط</button>' : `<button class="btn sm ghost" data-s="sync">${OS.icon('refresh')}حاول مجددًا</button>`}<button class="btn sm ghost danger" data-s="unlink">فصل</button></span></div>`;
   }
 
   // ───────── 3. competitor watch ─────────

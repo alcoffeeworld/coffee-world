@@ -106,6 +106,7 @@
     up: 'M12 19V5M5 12l7-7 7 7',
     down: 'M12 5v14M19 12l-7 7-7-7',
     move: 'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20',
+    refresh: 'M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4',
     compare: 'M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M12 2v20',
     info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01',
     trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
@@ -270,6 +271,7 @@
   OS.render = async () => {
     if (!OS.meta) return;
     const r = OS.route();
+    OS.lastQuery = r.query;   // kept for pages that clean the address before reading it
     const fn = OS.routes[r.name] || OS.routes.overview;
     const old = OS.$('#page'), page = old.cloneNode(false);
     old.replaceWith(page); // fresh element: drops listeners left by the previous page

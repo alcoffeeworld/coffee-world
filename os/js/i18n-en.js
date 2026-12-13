@@ -366,3 +366,13 @@ Object.assign(window.OS_EN, {
 });
 Object.assign(window.OS_EN, { 'الإعلام': 'Media', 'حسابات القسم على المنصات وأداؤها ومرصد منافسيه، لمديري القسم فقط': 'The department’s platform accounts, their performance and its competitor watch; department managers only' });
 Object.assign(window.OS_EN, { 'التواصل الرسمي': 'Official contact', 'البريد': 'Email', 'واتساب': 'WhatsApp', 'الموقع': 'Website', 'اتصال': 'Call', 'البريد الرسمي': 'Official email', 'إضافة التواصل الرسمي': 'Add official contact', 'تعديل التواصل الرسمي': 'Edit official contact', 'اكتب البريد بشكل صحيح': 'Enter a valid email', 'اكتب رقم واتساب صحيحًا مع رمز الدولة': 'Enter a valid WhatsApp number with the country code', 'باقي التفاصيل (التحقق، التقييم…) تضيفها من ملف الشركة بعد الحفظ.': 'Add the other details (verification, rating…) from the company profile after saving.' });
+// direct connection (Instagram / TikTok)
+Object.assign(window.OS_EN, {
+  'ربط': 'Connect', 'مربوط': 'Connected', 'انتهى الربط': 'Connection expired', 'تعذر التحديث': 'Update failed', 'ربط مباشر': 'Direct connection', 'ربط الحساب': 'Connect account',
+  'تحديث الآن': 'Refresh now', 'فصل': 'Disconnect', 'فصل الربط': 'Disconnect', 'إعادة الربط': 'Reconnect', 'حاول مجددًا': 'Try again', 'الجمهور': 'Audience', 'الدول': 'Countries', 'المدن': 'Cities',
+  'الأعمار': 'Ages', 'الجنس': 'Gender', 'ذكور': 'Male', 'إناث': 'Female', 'المشاهدة': 'Watch time', 'انتهت صلاحية الربط': 'The connection has expired', 'تعذر آخر تحديث': 'The last update failed',
+  'فُصل الربط': 'Disconnected', 'تم ربط الحساب وسُحبت بياناته': 'Account connected and its data pulled', 'أُلغي الربط من صفحة المنصة': 'The connection was cancelled on the platform',
+  'تعذر إكمال الربط، افتح الحساب لمعرفة السبب': 'The connection could not be completed; open the account to see why',
+  'ربط مباشر لإنستغرام وتيك توك · تحديث تلقائي يومي · رموز الاتصال على الخادم فقط': 'Direct connection for Instagram and TikTok · daily automatic update · connection tokens stay on the server',
+  'إضافة الرابط لا تعني ربط الحساب بالمنصة. لإنستغرام وتيك توك اضغط «ربط» بعد الحفظ لتسجيل الدخول من المنصة نفسها، فتصل الأرقام تلقائيًا كل يوم. وباقي المنصات تُسجَّل أرقامها يدويًا أو تُستورد من تقاريرها.': 'Adding a link does not connect the account. For Instagram and TikTok press “Connect” after saving to sign in on the platform itself, and the numbers arrive automatically every day. Other platforms are entered by hand or imported from their reports.'
+});

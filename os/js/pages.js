@@ -469,10 +469,7 @@
     show(cur);
   };
   const me = () => OS.meta.me.id;
-  R.catalog = hub('الكتالوج', 'كل المنتجات والخدمات والآلات والمحاصيل والحلول في مكان واحد.', [
-    ['all', 'كل السجلات', { type: 'product', key: 'catalog' }],
-    ['explorer', 'حسب التصنيف', el => OS.categoryExplorer(el, {})]
-  ], 'all');
+  // R.catalog: «الكتالوج» lives in catalog.js
   // R.companies: «العلاقات التجارية» lives in network.js
   R.markets = hub('الأسواق والمصادر', 'أين نعمل، ماذا نعمل في كل سوق، ومن المسؤول، وإلى أين وصل العمل.', [
     ['hub', 'مركز الأسواق', el => OS.marketsHub(el)],

@@ -518,6 +518,18 @@
 
   // ───────── landed cost (protected) ─────────
   const LINES = ['سعر المنتج', 'الشحن الدولي', 'التأمين', 'الرسوم الجمركية', 'ضريبة الاستيراد', 'التخليص الجمركي', 'النقل الداخلي', 'الفحص والتفتيش', 'العينات', 'التغليف', 'أخرى'];
+  // the saved landed-cost estimate per unit, only when every line could be converted (no guessed rates)
+  OS.landedUnit = r => {
+    const L = r?._secure?._landed; if (!L || !(Number(L.qty) > 0)) return null;
+    let total = 0, ok = false;
+    for (const l of L.lines || []) {
+      if (l.amount === '' || l.amount == null) continue;
+      const rate = l.currency === L.currency ? 1 : Number((L.rates || []).find(x => x.from === l.currency && Number(x.rate) > 0)?.rate);
+      if (!rate) return null;
+      total += Number(l.amount) * rate * (l.per === 'unit' ? Number(L.qty) : 1); ok = true;
+    }
+    return ok && total > 0 ? { amount: Math.round(total / Number(L.qty) * 10000) / 10000, currency: L.currency } : null;
+  };
   OS.landedCost = async (el, r) => {
     if (!OS.can('view_costs')) { el.innerHTML = `<div class="empty">${OS.icon('lock')}<h3>بيانات محمية</h3><p>حساب التكلفة الواصلة يتطلب صلاحية «رؤية الأسعار والتكاليف».</p></div>`; return; }
     await OS.store.ensure('quotation');

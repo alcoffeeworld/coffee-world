@@ -284,3 +284,14 @@ Object.assign(window.OS_EN, { 'خط السير': 'Workflow', 'خطة القسم'
   'أضف الموردين المرشحين': 'Add candidate suppliers', 'عروض بدون مورد محدد': 'Offers without a supplier', 'لا يوجد عرض بعد.': 'No offer yet.', 'تحديد العميل': 'Set customer', 'لمن هذا الطلب؟': 'Who is this request for?',
   'طلبات التوريد لهذا العميل': 'Supply requests for this customer', 'لا توجد طلبات توريد لهذا العميل بعد.': 'No supply requests for this customer yet.', 'يحتاج اعتماد': 'Needs approval', 'سعر الوحدة': 'Unit price', 'مدة التصنيع': 'Lead time'
 });
+// catalog + customer offers (keeps any existing translation of the same text)
+(o => { for (const k in o) if (!(k in window.OS_EN)) window.OS_EN[k] = o[k]; })({
+  'الكتالوج': 'Catalog', 'المنتجات': 'Products', 'حسب التصنيف': 'By category', 'كل المنتجات': 'All products', 'تحت الدراسة': 'Under study', 'معتمدة': 'Approved', 'بدون مورد': 'No supplier', 'عليها توريد مفتوح': 'Open sourcing',
+  'الموردون وأفضل سعر': 'Suppliers & best price', 'الأسواق': 'Markets', 'قيد العمل': 'In progress', 'كل التصنيفات': 'All categories', 'كل الأنواع': 'All types', 'أضف أول منتج': 'Add your first product',
+  'ابحث بالاسم أو الموديل أو العلامة أو المورد…': 'Search name, model, brand or supplier…', 'الموردون والأسعار': 'Suppliers & prices', 'التوريد والعروض': 'Sourcing & offers', 'أفضل سعر مورد': 'Best supplier price',
+  'إدارة التصنيفات': 'Manage categories', 'استيراد منتجات من ملف': 'Import products from a file', 'عروضنا للعملاء': 'Our customer offers', 'عرض للعميل': 'Customer offer', 'عرضنا للعميل': 'Our offer to the customer',
+  'عرض جديد للعميل': 'New customer offer', 'من طلب توريد': 'From a supply request', 'التكلفة للوحدة': 'Unit cost', 'سعر البيع للوحدة': 'Selling price per unit', 'الإجمالي للعميل': 'Total for the customer', 'الهامش': 'Margin',
+  'مكان التسليم': 'Delivery place', 'مدة التسليم (يوم)': 'Delivery time (days)', 'شروط الدفع': 'Payment terms', 'صالح حتى': 'Valid until', 'إنشاء العرض': 'Create offer', 'أُنشئ العرض كمسودة': 'Offer created as a draft',
+  'نسخ نص العرض للعميل': 'Copy offer text for the customer', 'نُسخ نص العرض': 'Offer text copied', 'تعديل الأسعار والشروط': 'Edit prices and terms', 'كيف أُرسل للعميل؟': 'How was it sent?', 'سُجّل الإرسال في ملف العميل': 'Sending logged in the customer file',
+  'مسودة': 'Draft', 'مُرسل': 'Sent', 'قيد التفاوض': 'Negotiating', 'مقبول': 'Accepted', 'مرفوض': 'Rejected', 'منتهي الصلاحية': 'Expired', 'عروضنا لهذا العميل': 'Our offers to this customer', 'نقل إلى عميل حالي': 'Move to active customer'
+});

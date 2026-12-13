@@ -298,9 +298,10 @@
     const tabs = ops ? OS.ops.dept.tabs : [['overview', 'نظرة عامة'], ['categories', 'التصنيفات'], ['products', 'المنتجات'], ['companies', 'الشركات'], ['sourcing', 'التوريد'], ['tasks', 'المهام'], ['operations', 'العمليات'], ['files', 'الملفات'], ['activity', 'النشاط']];
     const more = ops ? OS.ops.dept.more : [];
     // five simple groups; each holds the old tabs as small sub-tabs (old links keep working)
-    const all = [...tabs, ...more, ['activity', 'النشاط']].filter((t, i, a) => a.findIndex(x => x[0] === t[0]) === i);
+    const soc = OS.social?.tabs(d, canManage) || [];
+    const all = [...tabs, ...more, ['activity', 'النشاط'], ...soc].filter((t, i, a) => a.findIndex(x => x[0] === t[0]) === i);
     const has = k => all.some(t => t[0] === k);
-    const groups = [['overview', 'نظرة عامة', ['overview', 'activity']], ['plan', 'الخطة', ['plan', 'objectives', 'workstreams', 'plans', 'performance']], ['work', 'العمل', ['tasks', 'operations', 'approvals']], ['team', 'الفريق', ['team']], ['records', 'السجلات', ['sourcing', 'products', 'companies', 'categories', 'sops', 'files']]]
+    const groups = [['overview', 'نظرة عامة', ['overview', 'activity']], ['social', 'الرصد والتحليل', soc.map(t => t[0])], ['plan', 'الخطة', ['plan', 'objectives', 'workstreams', 'plans', 'performance']], ['work', 'العمل', ['tasks', 'operations', 'approvals']], ['team', 'الفريق', ['team']], ['records', 'السجلات', ['sourcing', 'products', 'companies', 'categories', 'sops', 'files']]]
       .map(([g, l, subs]) => [g, l, subs.filter(has)]).filter(g => g[2].length);
     const known = new Set(groups.flatMap(g => g[2])), extra = all.map(t => t[0]).filter(k => !known.has(k));
     if (extra.length) (groups.find(g => g[0] === 'records') || groups[groups.length - 1])[2].push(...extra);
@@ -321,7 +322,8 @@
       tc.innerHTML = '<div class="loading"><span></span></div>';
       const defs = { depts: [d.id] };
       try {
-        if (ops && OS.ops.dept.render[k]) await OS.ops.dept.render[k](tc, d, { canManage, members, inD, show });
+        if (OS.deptTabs?.[k]) await OS.deptTabs[k](tc, d, { canManage, members, inD, show });
+        else if (ops && OS.ops.dept.render[k]) await OS.ops.dept.render[k](tc, d, { canManage, members, inD, show });
         else if (k === 'overview') {
           const rs = [...OS.store.recs.values()].filter(r => !r.archived_at && inD(r));
           const acts = await OS.activity.forDept(d.id).catch(() => []);

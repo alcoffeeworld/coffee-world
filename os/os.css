@@ -1964,3 +1964,7 @@ button.wbtn:hover{border-color:var(--forest);color:var(--forest);background:var(
 .ddlist li{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;padding:9px 12px}.ddlist li+li{border-top:1px solid var(--line)}
 .ddlist b{font-size:1.05rem}.ddel .infobox.bad{background:#c62f3a0d;color:var(--bad)}
 @media (max-width:560px){.ddlist li{grid-template-columns:40px 1fr}.ddlist li small{grid-column:2}}
+.btn.icon.ghost.danger{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.icon.ghost.danger:hover{background:#c62f3a12;color:var(--cherry)}
+[data-theme=dark] .btn.icon.ghost.danger{color:var(--muted)}
+[data-theme=dark] .btn.icon.ghost.danger:hover{color:#ff8a8a}

@@ -190,7 +190,7 @@
         <g class="mpins">${cs.map(c => `<g class="mpin" data-c="${c}" tabindex="0" role="button" aria-label="${h(by[c].map(m => m.title).join('، '))}"><circle r="11" style="--mc:${h(colorOf(c))}"></circle><text dy="4">${by[c].length}</text></g>`).join('')}</g>
       </svg>
       <div class="mzoom"><button data-z="in" aria-label="تكبير">${OS.icon('plus')}</button><button data-z="out" aria-label="تصغير"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button data-z="home" aria-label="العالم">${OS.icon('globe')}</button></div>
-      <p class="mhint">${cs.length ? 'اضغط على أي دولة للانتقال إليها ومعرفة ما نعمل فيها' : 'اضغط على أي دولة للانتقال إليها، أو حدّد «الدولة» في كل سوق ليظهر على الخريطة'}</p></div>
+      <p class="mhint">${cs.length ? 'اضغط على دولة لفتح سوقها، أو لإضافة سوق جديد فيها' : 'اضغط على أي دولة لإضافة سوق فيها'}</p></div>
       <aside class="mpanel" aria-live="polite"></aside>`;
     const svg = OS.$('svg', box), panel = OS.$('.mpanel', box), pins = OS.$$('.mpin', box);
     const full = [0, 0, W.w, W.h]; let vb = state.vb || full.slice(), anim = 0;
@@ -223,6 +223,17 @@
         ${cs.length ? `<ul class="mplist">${cs.map(c => `<li><button data-c="${c}"><span class="mfl">${flagOf(by[c][0])}</span><b>${h(by[c][0].data.country)}</b><small>${by[c].length === 1 ? h(by[c][0].title) : by[c].length + ' أسواق'}</small>${OS.pill((by[c].find(open) || by[c][0]).status_id)}</button></li>`).join('')}</ul>` : `<p class="muted sm">لا توجد أسواق بدولة محددة بعد.</p>`}
         ${noC.length ? `<p class="muted sm mnoc">بدون دولة: ${noC.map(m => `<a href="#/r/${m.id}">${h(m.title)}</a>`).join('، ')}</p>` : ''}`;
     };
+    const newIn = async c => {
+      const n = arName[c] || c, dep = OS.local.get('mk-dept', '');
+      const r = await OS.quickCreate('market', { title: 'السوق ' + n, data: { country: n }, depts: dep ? [dep] : undefined, noDraft: true });
+      if (r) { state.sel = ''; OS.go('#/r/' + r.id); }
+    };
+    const open1 = c => {
+      if (!W.geo[c]) return;
+      if (by[c]?.length === 1) { state.sel = ''; return OS.go('#/r/' + by[c][0].id); }
+      pick(c);
+      if (!by[c] && OS.can('create')) newIn(c);
+    };
     const pick = c => {
       if (!W.geo[c]) return;
       state.sel = c;
@@ -254,10 +265,10 @@
       const z = e.target.closest('[data-z]'); if (z) { if (z.dataset.z === 'home') { go(full); return list(); } return zoomBy(z.dataset.z === 'in' ? .6 : 1.6); }
       if (e.target.closest('[data-back]')) { go(full); return list(); }
       const nc = e.target.closest('[data-newc]');
-      if (nc) { const n = arName[nc.dataset.newc] || ''; return (async () => { const r = await OS.quickCreate('market', { title: 'السوق ' + n, data: { country: n }, depts: OS.local.get('mk-dept', '') ? [OS.local.get('mk-dept', '')] : undefined, noDraft: true }); if (r) OS.go('#/r/' + r.id); })(); }
-      const c = e.target.closest('[data-c]'); if (c && !svg.classList.contains('drag')) return pick(c.dataset.c);
+      if (nc) return newIn(nc.dataset.newc);
+      const c = e.target.closest('[data-c]'); if (c && !svg.classList.contains('drag')) return open1(c.dataset.c);
     };
-    box.onkeydown = e => { const c = e.target.closest?.('.mpin'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(c.dataset.c); } };
+    box.onkeydown = e => { const c = e.target.closest?.('.mpin'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open1(c.dataset.c); } };
     // drag to move, wheel / pinch-free zoom with the buttons
     let drag = null;
     svg.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, vb: vb.slice(), moved: false }; };

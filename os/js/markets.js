@@ -19,7 +19,12 @@
 
   // ───────── what belongs to a market ─────────
   const M = OS.markets = {};
-  M.load = async () => { await OS.store.ensure(['market', 'workstream', 'sourcing', 'quotation', 'product', 'company', 'task', 'request']); return OS.ops?.links ? OS.ops.links(true) : []; };
+  // workstream links (ops) + direct links: market ↔ product/company ("related") and task → record ("task")
+  M.load = async () => {
+    await OS.store.ensure(['market', 'workstream', 'sourcing', 'quotation', 'product', 'company', 'task', 'request']);
+    const [ops, direct] = await Promise.all([OS.ops?.links ? OS.ops.links(true) : [], OS.q(OS.sb.from('os_links').select('*').in('kind', ['related', 'task']))]);
+    return [...ops, ...direct];
+  };
   M.streams = m => OS.store.list('workstream').filter(w => live(w) && arr(w.data?.markets).includes(m.id));
   M.opps = m => OS.store.list('sourcing').filter(s => live(s) && arr(s.data?.target_market).includes(m.id));
   const other = (ls, id, type) => ls.filter(l => l.from_id === id || l.to_id === id).map(l => ({ l, r: OS.store.get(l.from_id === id ? l.to_id : l.from_id) })).filter(x => live(x.r) && x.r.type_key === type);
@@ -106,8 +111,8 @@
     const ls = await M.load(), cs = M.companies(m, ls), can = ctx.canEdit, ids = new Set(cs.map(x => x.r.id));
     const country = (m.data?.country || '').trim();
     const near = country ? OS.store.list('company').filter(c => live(c) && !ids.has(c.id) && (c.data?.country || '').trim() === country).slice(0, 12) : [];
-    const roles = c => arr(c.data?.roles).map(x => `<span class="mrole">${h(x)}</span>`).join('');
-    el.innerHTML = `<div class="ch tabhead"><p class="muted sm">العملاء والموزعون والمصانع والمنافسون في ${h(m.title)}. الدور يُحدد من «أدوار الشركة» في سجلها.</p>${can ? `<div class="acts"><button class="btn sm ghost" data-a="link">${OS.icon('link')}ربط شركة</button></div>` : ''}</div>
+    const roles = c => OS.network && OS.network.rels(c).length ? OS.network.chips(c) : arr(c.data?.roles).map(x => `<span class="mrole">${h(x)}</span>`).join('');
+    el.innerHTML = `<div class="ch tabhead"><p class="muted sm">العملاء والموردون والشركاء في ${h(m.title)}. نوع العلاقة ومرحلتها يُحددان من ملف الشركة.</p>${can ? `<div class="acts"><button class="btn sm ghost" data-a="link">${OS.icon('link')}ربط شركة</button></div>` : ''}</div>
       <section class="card">${cs.length ? `<ul class="lst">${cs.map(x => row(x.r, ` · ${h(x.why)} ${roles(x.r)}`, x.link && can ? `<button class="btn icon sm ghost" data-un="${x.link.id}" data-tip="فك الربط" aria-label="فك الربط">${OS.icon('x')}</button>` : '')).join('')}</ul>` : empty('لا توجد شركات مرتبطة بعد.')}</section>
       ${near.length ? `<section class="card"><div class="ch"><h3>شركات مسجلة من ${h(country)}</h3><small class="muted">غير مرتبطة بالسوق بعد</small></div><ul class="lst">${near.map(c => row(c, ' ' + roles(c), can ? `<button class="btn sm ghost" data-ln="${c.id}">${OS.icon('link', 'sm')}ربط</button>` : '')).join('')}</ul></section>` : ''}`;
     goRows(el);

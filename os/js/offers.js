@@ -13,10 +13,34 @@
   const sec = (r, k) => { const v = r?._secure?.[k]; return v && v.amount != null && v.amount !== '' ? { amount: Number(v.amount), currency: v.currency || 'USD' } : null; };
   const money = p => p ? OS.fmt.money(p.amount, p.currency) : '';
   const canEdit = r => OS.can('edit') || r.owner_id === OS.meta.me.id || r.created_by === OS.meta.me.id;
-  O.price = r => OS.can('view_costs') ? sec(r, 'unit_price') : null;
-  O.cost = r => OS.can('view_costs') ? sec(r, 'cost_unit') : null;
-  O.margin = r => { const p = O.price(r), c = O.cost(r); return p && c && p.currency === c.currency && p.amount > 0 ? Math.round((p.amount - c.amount) / p.amount * 1000) / 10 : null; };
-  O.total = r => { const p = O.price(r), q = Number(r.data?.quantity?.value); return p && q > 0 ? { amount: p.amount * q, currency: p.currency } : null; };
+  // items: secure.lines [{desc, note, product, qty, unit, price, cost}] in secure.currency.
+  // Older offers have one product + quantity + unit_price/cost_unit: shown as a single item.
+  const n = v => v === '' || v == null || isNaN(Number(v)) ? null : Number(v);
+  O.lines = r => {
+    if (!OS.can('view_costs')) return [];
+    const s = r?._secure || {};
+    const p = OS.store.get(arr(r.data?.product)[0]), q = r.data?.quantity, pr = sec(r, 'unit_price'), co = sec(r, 'cost_unit');
+    if (Array.isArray(s.lines) && s.lines.length > 1) return s.lines.map(l => ({ ...l }));
+    // one item: the offer's own fields stay the source, so «تعديل الشروط» and the items editor never disagree
+    if (Array.isArray(s.lines) && s.lines.length === 1) { const l = s.lines[0]; return [{ ...l, qty: q?.value != null ? n(q.value) : null, unit: q?.unit || '', price: pr?.amount ?? null, cost: co?.amount ?? null }]; }
+    if (!p && !pr && q?.value == null) return [];
+    return [{ desc: p?.title || '', note: [p?.data?.brand, p?.data?.model].filter(Boolean).join(' · '), product: p?.id || null, qty: n(q?.value), unit: q?.unit || '', price: pr?.amount ?? null, cost: co?.amount ?? null }];
+  };
+  O.cur = r => { const s = r?._secure || {}, many = Array.isArray(s.lines) && s.lines.length > 1; return (many ? s.currency : s.unit_price?.amount != null && s.unit_price.currency) || s.currency || s.unit_price?.currency || s.cost_unit?.currency || 'USD'; };
+  O.sum = r => {
+    const ls = O.lines(r), cu = O.cur(r);
+    const priced = ls.filter(l => n(l.price) != null && n(l.qty) != null);
+    const total = priced.length ? priced.reduce((a, l) => a + n(l.price) * n(l.qty), 0) : null;
+    const costed = ls.every(l => n(l.cost) != null && n(l.qty) != null) && ls.length;
+    const cost = costed ? ls.reduce((a, l) => a + n(l.cost) * n(l.qty), 0) : null;
+    return { lines: ls, cu, total, cost, margin: total > 0 && cost != null && priced.length === ls.length ? Math.round((total - cost) / total * 1000) / 10 : null };
+  };
+  O.price = r => { const ls = O.lines(r); return ls.length === 1 && n(ls[0].price) != null ? { amount: n(ls[0].price), currency: O.cur(r) } : null; };
+  O.cost = r => { const ls = O.lines(r); return ls.length === 1 && n(ls[0].cost) != null ? { amount: n(ls[0].cost), currency: O.cur(r) } : null; };
+  O.margin = r => { const ls = O.lines(r); if (ls.length === 1 && n(ls[0].price) > 0 && n(ls[0].cost) != null) return Math.round((n(ls[0].price) - n(ls[0].cost)) / n(ls[0].price) * 1000) / 10; return O.sum(r).margin; };
+  O.total = r => { const s = O.sum(r); return s.total != null ? { amount: s.total, currency: s.cu } : null; };
+  // what a list shows: unit price for one item, the total for several
+  O.priceLabel = r => { const ls = O.lines(r); if (ls.length > 1) { const t = O.total(r); return t ? `${money(t)} · ${ls.length} بنود` : `${ls.length} بنود`; } const p = O.price(r); return p ? money(p) : ''; };
   O.all = () => (OS.type('offer') ? OS.store.list('offer').filter(live) : []);
   O.of = (key, id) => O.all().filter(x => arr(x.data?.[key]).includes(id)).sort(OS.by(x => x.updated_at, -1));
   O.ready = () => !!OS.type('offer');
@@ -26,7 +50,7 @@
   O.section = async (el, { list, preset = {}, title = 'عروضنا للعملاء', empty = 'لا توجد عروض بعد.' }) => {
     if (!O.ready()) { el.innerHTML = ''; return; }
     el.innerHTML = `<section class="card"><div class="ch"><h3>${h(title)} <small>${list.length}</small></h3>${OS.can('create') ? `<button class="btn sm ghost" data-oa="new">${OS.icon('plus')}عرض للعميل</button>` : ''}</div>
-      ${list.length ? `<ul class="lst">${list.map(x => { const c = OS.store.get(arr(x.data?.customer)[0]), p = O.price(x), m = O.margin(x); return `<li data-go="${x.id}"><div class="lm"><b>${h(x.title)}</b><span class="sub"><span class="code">${h(x.code)}</span>${c ? ' · ' + h(c.title) : ''}${p ? ` · <b class="num">${h(money(p))}</b>` : ''}${m != null ? ` <span class="muted">(هامش ${m}%)</span>` : ''}</span></div><div class="lr">${OS.pill(x.status_id)}</div></li>`; }).join('')}</ul>` : `<div class="empty sm"><p>${h(empty)}</p></div>`}</section>`;
+      ${list.length ? `<ul class="lst">${list.map(x => { const c = OS.store.get(arr(x.data?.customer)[0]), p = O.priceLabel(x), m = O.margin(x); return `<li data-go="${x.id}"><div class="lm"><b>${h(x.title)}</b><span class="sub"><span class="code">${h(x.code)}</span>${c ? ' · ' + h(c.title) : ''}${p ? ` · <b class="num">${h(p)}</b>` : ''}${m != null ? ` <span class="muted">(هامش ${m}%)</span>` : ''}</span></div><div class="lr">${OS.pill(x.status_id)}</div></li>`; }).join('')}</ul>` : `<div class="empty sm"><p>${h(empty)}</p></div>`}</section>`;
     el.onclick = async e => {
       if (e.target.closest('[data-oa=new]')) { const n = await O.add(preset); if (n) OS.go('#/r/' + n.id); return; }
       const li = e.target.closest('li[data-go]'); if (li && !e.target.closest('a,button')) OS.go('#/r/' + li.dataset.go);
@@ -35,12 +59,12 @@
 
   // light list for the sourcing hub tab
   O.listHtml = list => `<div class="card nlist olist"><div class="nlh"><span>العرض</span><span>الحالة</span><span>العميل</span><span>السعر والهامش</span><span>المسؤول</span><span>صالح حتى</span></div><ul>${list.map(x => {
-    const c = OS.store.get(arr(x.data?.customer)[0]), p = O.price(x), m = O.margin(x), pr = OS.store.get(arr(x.data?.product)[0]), v = x.data?.valid_until;
+    const c = OS.store.get(arr(x.data?.customer)[0]), p = O.priceLabel(x), m = O.margin(x), pr = OS.store.get(arr(x.data?.product)[0]), v = x.data?.valid_until;
     return `<li data-go="${x.id}">
       <div class="nc-name"><span class="nflag">${OS.icon('doc', 'sm')}</span><div><b>${h(pr?.title || x.title)}</b><small class="muted"><span class="code">${h(x.code)}</span></small></div></div>
       <div class="nc-st">${OS.pill(x.status_id)}</div>
       <div class="nc-mk">${c ? `<a class="nmk" href="#/r/${c.id}">${OS.icon('store', 'sm')}${h(c.title)}</a>` : '<span class="nil">—</span>'}</div>
-      <div class="sc-sup"><small class="muted nlbl">السعر والهامش</small>${OS.can('view_costs') ? (p ? `<b class="num">${h(money(p))}</b>${m != null ? `<small class="muted">هامش ${m}%</small>` : ''}` : '<span class="nil">—</span>') : `<span class="nil">${OS.icon('lock', 'sm')}</span>`}</div>
+      <div class="sc-sup"><small class="muted nlbl">السعر والهامش</small>${OS.can('view_costs') ? (p ? `<b class="num">${h(p)}</b>${m != null ? `<small class="muted">هامش ${m}%</small>` : ''}` : '<span class="nil">—</span>') : `<span class="nil">${OS.icon('lock', 'sm')}</span>`}</div>
       <div class="nc-own">${x.owner_id ? `${OS.avatar(x.owner_id, 'xs')}<span>${h(OS.memberName(x.owner_id))}</span>` : '<span class="nil">—</span>'}</div>
       <div class="nc-next"><small class="muted nlbl">صالح حتى</small>${v ? `<span class="${new Date(v) < OS.today() && !OS.isClosed(x) ? 'late' : ''}">${OS.fmt.date(v)}</span>` : '<span class="nil">—</span>'}</div></li>`;
   }).join('')}</ul></div>`;
@@ -140,32 +164,106 @@
 
   // plain text for the customer: no cost, no margin, nothing internal
   O.text = r => {
-    const c = OS.store.get(arr(r.data?.customer)[0]), p = OS.store.get(arr(r.data?.product)[0]), q = r.data?.quantity, pr = O.price(r), t = O.total(r);
-    return [`عرض سعر ${r.code}`, c && `إلى: ${c.title}`, p && `المنتج: ${p.title}`, q?.value != null && `الكمية: ${OS.fmt.num(q.value)} ${q.unit || ''}`.trim(),
-      pr && `السعر للوحدة: ${money(pr)}${r.data?.incoterm ? ` (${r.data.incoterm}${r.data?.incoterm_place ? ' ' + r.data.incoterm_place : ''})` : ''}`, t && `الإجمالي: ${money(t)}`,
+    const c = OS.store.get(arr(r.data?.customer)[0]), S = O.sum(r), cu = S.cu, inc = r.data?.incoterm ? ` (${r.data.incoterm}${r.data?.incoterm_place ? ' ' + r.data.incoterm_place : ''})` : '';
+    const items = S.lines.map((l, i) => [`${S.lines.length > 1 ? i + 1 + '. ' : 'المنتج: '}${l.desc || '—'}${l.note ? ' (' + l.note + ')' : ''}`,
+      l.qty != null && `   الكمية: ${OS.fmt.num(l.qty)} ${l.unit || ''}`.trimEnd(), n(l.price) != null && `   السعر للوحدة: ${OS.fmt.money(l.price, cu)}${S.lines.length === 1 ? inc : ''}`].filter(Boolean).join('\n'));
+    return [`عرض سعر ${r.code}`, c && `إلى: ${c.title}`, ...items, S.lines.length > 1 && inc && `الأسعار بشروط${inc.replace(/[()]/g, ' ').trimEnd()}`, S.total != null && `الإجمالي: ${OS.fmt.money(S.total, cu)}`,
       r.data?.lead_time && `مدة التسليم: ${r.data.lead_time} يوم`, r.data?.payment_terms && `شروط الدفع: ${r.data.payment_terms}`,
       r.data?.valid_until && `العرض صالح حتى: ${OS.fmt.date(r.data.valid_until)}`, r.data?.notes && `\n${r.data.notes}`].filter(Boolean).join('\n');
   };
 
+  // ───────── items editor (prices are protected: view_costs only) ─────────
+  O.editLines = r => new Promise(async res => {
+    if (!OS.can('view_costs')) { OS.toast('تعديل البنود والأسعار لمن يملك صلاحية الأسعار والتكاليف', 'bad'); return res(false); }
+    await ensure();
+    const prods = OS.store.list('product').filter(live).sort(OS.by(p => p.title));
+    let rows = O.lines(r); if (!rows.length) rows = [{ desc: '', qty: null, unit: '', price: null, cost: null }];
+    const curs = OS.F.CURRENCIES || ['USD'], cu0 = O.cur(r);
+    let done = false;
+    const rowHtml = (l, i) => `<tr data-i="${i}">
+      <td class="ql-n">${i + 1}</td>
+      <td><input class="inp" data-k="desc" value="${h(l.desc || '')}" list="ql-prods" placeholder="المنتج أو الخدمة" aria-label="الوصف"><input class="inp sm" data-k="note" value="${h(l.note || '')}" placeholder="مواصفات مختصرة (اختياري)" aria-label="المواصفات"></td>
+      <td><input class="inp" data-k="qty" inputmode="decimal" value="${l.qty ?? ''}" aria-label="الكمية"></td>
+      <td><input class="inp" data-k="unit" list="units-dl" value="${h(l.unit || '')}" aria-label="الوحدة"></td>
+      <td><input class="inp" data-k="price" inputmode="decimal" value="${l.price ?? ''}" aria-label="سعر الوحدة"></td>
+      <td class="ql-in"><input class="inp" data-k="cost" inputmode="decimal" value="${l.cost ?? ''}" aria-label="التكلفة للوحدة"></td>
+      <td class="ql-amt num"></td>
+      <td><button class="btn icon sm ghost" data-del="${i}" aria-label="حذف البند" data-tip="حذف البند">${OS.icon('trash')}</button></td></tr>`;
+    const d = OS.dialog({
+      title: 'بنود العرض', wide: true,
+      body: `<div class="qlines">
+        <div class="ql-top"><label class="fld"><span>العملة</span><select class="inp sel" id="ql-cur">${curs.map(x => `<option${x === cu0 ? ' selected' : ''}>${h(x)}</option>`).join('')}</select></label>
+          <p class="muted sm">${OS.icon('lock', 'sm')} عمود «التكلفة» داخلي: لا يظهر في عرض السعر ولا في الفاتورة المبدئية.</p></div>
+        <div class="ql-wrap"><table class="ql-t"><thead><tr><th>#</th><th>الوصف</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة</th><th class="ql-in">التكلفة</th><th>المبلغ</th><th></th></tr></thead><tbody></tbody></table></div>
+        <datalist id="ql-prods">${prods.map(p => `<option value="${h(p.title)}">`).join('')}</datalist>
+        <button class="btn sm ghost" data-add>${OS.icon('plus')}بند جديد</button>
+        <p class="ql-sum" id="ql-sum"></p></div>`,
+      foot: '<button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>حفظ البنود</button>',
+      onClose: () => res(done)
+    });
+    const $ = q => OS.$(q, d.el), tb = $('tbody');
+    const read = () => [...tb.querySelectorAll('tr')].map(tr => { const v = k => tr.querySelector(`[data-k=${k}]`).value.trim(); return { desc: v('desc'), note: v('note'), qty: n(v('qty')), unit: v('unit'), price: n(v('price')), cost: n(v('cost')) }; });
+    const sum = () => {
+      const ls = read(), cu = $('#ql-cur').value;
+      tb.querySelectorAll('tr').forEach((tr, i) => { const l = ls[i]; tr.querySelector('.ql-amt').textContent = l.qty != null && l.price != null ? OS.fmt.money(l.qty * l.price) : '—'; });
+      const t = ls.filter(l => l.qty != null && l.price != null).reduce((a, l) => a + l.qty * l.price, 0);
+      const c = ls.every(l => l.qty != null && l.cost != null) ? ls.reduce((a, l) => a + l.qty * l.cost, 0) : null;
+      $('#ql-sum').innerHTML = t ? `الإجمالي للعميل: <b class="num">${OS.fmt.money(t, cu)}</b>${c != null ? ` · التكلفة: <span class="num">${OS.fmt.money(c, cu)}</span> · الهامش: <b class="num ${t - c < 0 ? 'late' : ''}">${Math.round((t - c) / t * 1000) / 10}%</b>` : ''}` : '';
+    };
+    const draw = () => { tb.innerHTML = rows.map(rowHtml).join(''); sum(); };
+    draw();
+    d.el.addEventListener('input', e => {
+      if (e.target.dataset.k === 'desc') { const p = prods.find(x => x.title === e.target.value); const tr = e.target.closest('tr'); if (p && !tr.querySelector('[data-k=note]').value) tr.querySelector('[data-k=note]').value = [p.data?.brand, p.data?.model].filter(Boolean).join(' · '); }
+      sum();
+    });
+    $('#ql-cur').onchange = sum;
+    $('[data-add]').onclick = () => { rows = read(); rows.push({ desc: '', qty: null, unit: rows[rows.length - 1]?.unit || '', price: null, cost: null }); draw(); tb.querySelector('tr:last-child [data-k=desc]').focus(); };
+    tb.onclick = e => { const b = e.target.closest('[data-del]'); if (!b) return; rows = read(); rows.splice(Number(b.dataset.del), 1); if (!rows.length) rows = [{ desc: '', qty: null, unit: '', price: null, cost: null }]; draw(); };
+    $('[data-c]').onclick = () => d.close();
+    $('[data-ok]').onclick = async e => {
+      const ls = read().filter(l => l.desc || l.qty != null || l.price != null);
+      if (!ls.length) return tb.querySelector('[data-k=desc]').focus();
+      const bad = ls.findIndex(l => !l.desc); if (bad >= 0) { OS.toast('اكتب وصف كل بند', 'bad'); return tb.querySelectorAll('[data-k=desc]')[bad].focus(); }
+      const ok = e.currentTarget; ok.disabled = true;
+      try {
+        const cu = $('#ql-cur').value;
+        ls.forEach(l => { const p = prods.find(x => x.title === l.desc); l.product = p ? p.id : null; });
+        const one = ls.length === 1 ? ls[0] : null;
+        const secure = { lines: ls, currency: cu, unit_price: { amount: one?.price ?? null, currency: cu }, cost_unit: { amount: one?.cost ?? null, currency: cu } };
+        const data = one ? { quantity: one.qty != null ? { value: one.qty, unit: one.unit } : null } : {};
+        if (one?.product) data.product = one.product;
+        await OS.saveRecord({ id: r.id }, { data, secure });
+        done = true; OS.toast('حُفظت البنود'); d.close();
+      } catch (er) { ok.disabled = false; OS.fail(er); }
+    };
+  });
+
   // ───────── offer file ─────────
   OS.typeTabs = OS.typeTabs || {};
   OS.typeTabs.offer = [['overview', 'نظرة عامة'], ['files', 'الملفات'], ['activity', 'النشاط']];
+  // the top card already shows every field of an offer: no second «البيانات» card
+  OS.noDataCard = { ...(OS.noDataCard || {}), offer: true };
   OS.overviewTop = OS.overviewTop || {};
   OS.overviewTop.offer = async (el, r, ctx) => {
     await ensure();
     const c = OS.store.get(arr(r.data?.customer)[0]), s = OS.store.get(arr(r.data?.sourcing)[0]), p = OS.store.get(arr(r.data?.product)[0]);
     const cur = OS.status(r.status_id)?.name, i = FLOW.indexOf(cur), off = i < 0, can = ctx.canEdit;
-    const pr = O.price(r), co = O.cost(r), m = O.margin(r), t = O.total(r), q = r.data?.quantity;
+    const S = O.sum(r), cu = S.cu, q = r.data?.quantity, costs = OS.can('view_costs'), fx = v => v == null ? '—' : OS.fmt.money(v, cu);
+    const one = S.lines.length === 1 ? S.lines[0] : null;
     el.innerHTML = `<section class="card ntop">
-      <div class="nth"><span class="nflag lg">${OS.icon('doc')}</span><div><b>${h(p?.title || r.title)}</b><span class="muted sm">${[c && 'إلى ' + c.title, q?.value != null && `${OS.fmt.num(q.value)} ${q.unit || ''}`].filter(Boolean).map(h).join(' · ')}</span></div></div>
+      <div class="nth"><span class="nflag lg">${OS.icon('doc')}</span><div><b>${h(p?.title || r.title)}</b><span class="muted sm">${[c && 'إلى ' + c.title, S.lines.length > 1 ? S.lines.length + ' بنود' : q?.value != null && `${OS.fmt.num(q.value)} ${q.unit || ''}`].filter(Boolean).map(h).join(' · ')}</span></div>
+        ${costs ? `<a class="btn pri sm ofdoc" href="#/quote/${r.id}">${OS.icon('doc')}عرض السعر PDF</a>` : ''}</div>
       <div class="npaths"><div class="npath" style="--c:#5a7fa8"><span class="npk">${OS.icon('route', 'sm')}الحالة</span>
         <ol>${FLOW.map((x, j) => `<li class="${!off && j < i ? 'done' : j === i ? 'on' : ''}">${can ? `<button data-ost="${h(x)}">${h(x)}</button>` : `<span>${h(x)}</span>`}</li>`).join('')}</ol>
         ${off ? OS.pill(r.status_id) : ''}${can ? `<button class="btn icon sm ghost" data-oa="more" aria-label="حالات أخرى" data-tip="مرفوض أو منتهي">${OS.icon('more')}</button>` : ''}</div></div>
-      ${OS.can('view_costs') ? `<div class="ofprice">
-        <div><span>سعر البيع للوحدة</span><b class="num">${pr ? h(money(pr)) : '—'}</b></div>
-        <div><span>الإجمالي للعميل</span><b class="num">${t ? h(money(t)) : '—'}</b></div>
-        <div><span>التكلفة للوحدة</span><b class="num">${co ? h(money(co)) : '—'}</b></div>
-        <div><span>الهامش</span><b class="num ${m != null && m < 0 ? 'late' : ''}">${m != null ? m + '%' : '—'}</b></div></div>`
+      ${costs ? `<div class="ofprice">
+        ${one ? `<div><span>سعر البيع للوحدة</span><b class="num">${fx(n(one.price))}</b></div>` : `<div><span>البنود</span><b class="num">${S.lines.length}</b></div>`}
+        <div><span>الإجمالي للعميل</span><b class="num">${fx(S.total)}</b></div>
+        <div><span>${one ? 'التكلفة للوحدة' : 'التكلفة الإجمالية'}</span><b class="num">${one ? fx(n(one.cost)) : fx(S.cost)}</b></div>
+        <div><span>الهامش</span><b class="num ${O.margin(r) != null && O.margin(r) < 0 ? 'late' : ''}">${O.margin(r) != null ? O.margin(r) + '%' : '—'}</b></div></div>
+        <div class="oflines">
+          ${S.lines.length ? `<table class="oft"><thead><tr><th>البند</th><th>الكمية</th><th>سعر الوحدة</th><th>المبلغ</th></tr></thead><tbody>${S.lines.map(l => `<tr><td><b>${h(l.desc || '—')}</b>${l.note ? `<small class="muted">${h(l.note)}</small>` : ''}</td><td class="num">${l.qty != null ? OS.fmt.num(l.qty) + ' ' + h(l.unit || '') : '—'}</td><td class="num">${n(l.price) != null ? OS.fmt.money(l.price) : '—'}</td><td class="num">${n(l.price) != null && l.qty != null ? OS.fmt.money(l.price * l.qty) : '—'}</td></tr>`).join('')}</tbody>${S.total != null ? `<tfoot><tr><td colspan="3">الإجمالي (${h(cu)})</td><td class="num"><b>${OS.fmt.money(S.total)}</b></td></tr></tfoot>` : ''}</table>` : '<p class="muted sm">لا توجد بنود بعد.</p>'}
+          ${can ? `<button class="btn sm ghost" data-oa="lines">${OS.icon('edit')}${S.lines.length ? 'تعديل البنود والأسعار' : 'إضافة البنود والأسعار'}</button>` : ''}</div>`
         : `<p class="muted sm">${OS.icon('lock', 'sm')} الأسعار لمن يملك صلاحية الأسعار والتكاليف.</p>`}
       <dl class="nmeta">
         <div><dt>العميل</dt><dd>${c ? `<a class="nmk" href="#/r/${c.id}">${OS.icon('store', 'sm')}${h(c.title)}</a>` : '<span class="nil">—</span>'}</dd></div>
@@ -175,7 +273,8 @@
         <div><dt>صالح حتى</dt><dd>${r.data?.valid_until ? `<span class="${new Date(r.data.valid_until) < OS.today() && !OS.isClosed(r) ? 'late' : ''}">${OS.fmt.date(r.data.valid_until)}</span>` : '<span class="nil">—</span>'}</dd></div>
         <div><dt>أُرسل</dt><dd>${r.data?.sent_on ? OS.fmt.date(r.data.sent_on) : '<span class="nil">لم يُرسل بعد</span>'}</dd></div>
       </dl>
-      <div class="acts"><button class="btn sm ghost" data-oa="copy">${OS.icon('copy')}نسخ نص العرض للعميل</button>${can ? `<button class="btn sm ghost" data-oa="edit">${OS.icon('edit')}تعديل الأسعار والشروط</button>` : ''}</div>
+      ${r.data?.notes ? `<div class="ofnotes"><span class="muted sm">ملاحظات للعميل</span><p>${h(r.data.notes)}</p></div>` : ''}
+      <div class="acts"><button class="btn sm ghost" data-oa="copy">${OS.icon('copy')}نسخ نص العرض للعميل</button>${can ? `<button class="btn sm ghost" data-oa="edit">${OS.icon('edit')}تعديل الشروط</button>` : ''}</div>
     </section>`;
     const setSt = async name => { const x = st(name); if (!x) return; await OS.patch(r, { status_id: x.id }); };
     OS.$('.ntop', el).onclick = async e => {
@@ -183,6 +282,7 @@
       try {
         if (a === 'copy') { const txt = O.text(r); try { await navigator.clipboard.writeText(txt); OS.toast('نُسخ نص العرض'); } catch { OS.dialog({ title: 'نص العرض', body: `<textarea class="inp" rows="12" readonly>${h(txt)}</textarea>` }); } return; }
         if (a === 'edit') { if (await OS.editRecord?.(r)) ctx.refresh(); return; }
+        if (a === 'lines') { if (await O.editLines(r)) ctx.refresh(); return; }
         if (a === 'more') return OS.menu(e.target.closest('[data-oa]'), ['مرفوض', 'منتهي الصلاحية'].map(n => ({ label: n, dot: st(n)?.color, on: cur === n, onClick: async () => { try { await setSt(n); ctx.refresh(); } catch (er) { OS.fail(er); } } })), { align: 'end' });
         if (!b) return;
         const name = b.dataset.ost;

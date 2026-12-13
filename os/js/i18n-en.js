@@ -306,3 +306,12 @@ Object.assign(window.OS_EN, { 'خط السير': 'Workflow', 'خطة القسم'
   'ما المطلوب؟ *': 'What is needed? *', 'إلى قسم *': 'To department *', 'من قسم': 'From department', 'التفاصيل': 'Details', 'ما الذي يجب تسليمه؟': 'What should be delivered?', 'عاجل': 'Urgent', 'إرسال الطلب': 'Send request',
   'ابحث بالطلب أو القسم أو المنفّذ…': 'Search request, department or assignee…'
 });
+// quotation / proforma document + offer items (keeps any existing translation of the same text)
+(o => { for (const k in o) if (!(k in window.OS_EN)) window.OS_EN[k] = o[k]; })({
+  'عرض السعر PDF': 'Quotation PDF', 'عرض سعر': 'Quotation', 'فاتورة مبدئية': 'Proforma invoice', 'العودة إلى العرض': 'Back to the offer', 'البنود والأسعار': 'Items & prices', 'تحميل PDF': 'Download PDF',
+  'بنود العرض': 'Offer items', 'بند جديد': 'New item', 'حفظ البنود': 'Save items', 'حُفظت البنود': 'Items saved', 'البنود': 'Items', 'البند': 'Item', 'المبلغ': 'Amount', 'سعر الوحدة': 'Unit price', 'التكلفة': 'Cost',
+  'التكلفة الإجمالية': 'Total cost', 'تعديل البنود والأسعار': 'Edit items & prices', 'إضافة البنود والأسعار': 'Add items & prices', 'تعديل الشروط': 'Edit terms', 'ملاحظات للعميل': 'Notes for the customer', 'لا توجد بنود بعد.': 'No items yet.',
+  'اكتب وصف كل بند': 'Describe every item', 'بدون اسم شخص': 'No contact name', 'حفظ بيانات المستندات': 'Save document details', 'حُفظت بيانات المستندات': 'Document details saved',
+  'بيانات شركتك في عروض الأسعار والفواتير المبدئية': 'Your company on quotations and proforma invoices', 'اسم الشركة': 'Company name', 'الاسم بالإنجليزية': 'Name in English', 'الهاتف': 'Phone', 'البريد': 'Email', 'الموقع': 'Website',
+  'السجل التجاري': 'CR number', 'الرقم الضريبي': 'VAT number', 'العنوان': 'Address', 'العنوان بالإنجليزية': 'Address in English', 'شروط ثابتة': 'Standard terms', 'لم يُعثر على العرض': 'Offer not found', 'عرض السعر يحتوي أسعارنا': 'The quotation shows our prices'
+});

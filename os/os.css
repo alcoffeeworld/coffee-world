@@ -1272,3 +1272,12 @@ body{font-size:14.5px;letter-spacing:-.003em}
   .tteam td:nth-child(5){grid-row:4}
   .tteam .tdep{margin:0 0 4px 6px}
 }
+/* team: one icon colour, one style */
+.tteam .i{color:var(--ink2)!important;stroke-width:1.7}
+.tmb,.tmb.inv,.tmb.ok{color:var(--ink2)}
+.tmb.inv:hover,.tmb.del:hover{background:var(--tile);color:var(--ink);box-shadow:var(--tilesh)}
+.tmb:hover .i{color:var(--ink)!important}
+.tteam .tdep .dic:not(.img){background:transparent!important;color:var(--ink2);box-shadow:none;border:0}
+.tteam .tdep .dic.img{border-radius:50%}
+.tteam .tst,.tteam .tst.ok,.tteam .tst.wait,.tteam .tst.off{background:var(--soft);color:var(--ink2);font-weight:500}
+[data-theme=dark] .tteam .tst.ok,[data-theme=dark] .tteam .tst.off{color:var(--ink2)}

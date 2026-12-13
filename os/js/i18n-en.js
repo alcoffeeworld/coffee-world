@@ -269,3 +269,18 @@ Object.assign(window.OS_EN, { 'خط السير': 'Workflow', 'خطة القسم'
   'البحث عن شركة أو جهة اتصال…': 'Search companies or contacts…', 'عرض متقدم (أعمدة، تجميع، تصدير)': 'Advanced view (columns, grouping, export)', 'العرض المبسط': 'Simple view', 'استيراد شركات من ملف': 'Import companies from a file', 'العودة للعلاقات': 'Back to relationships',
   'التواصل': 'Communication', 'الأعمال': 'Work', 'ربط سوق': 'Link market', 'سجّل تواصلًا': 'Log contact', 'مهمة متابعة': 'Follow-up task', 'الموقع الإلكتروني': 'Website', 'فرص التوريد': 'Supply opportunities', 'جهة اتصال (اختياري)': 'Contact person (optional)', 'اسم الشركة *': 'Company name *', 'حفظ وفتح': 'Save and open',
   'إيقاف العلاقة (متوقف)': 'Pause relationship', 'استئناف العلاقة': 'Resume relationship', 'ابدأ ببناء قاعدة عملائك': 'Start building your customer base', 'ابدأ ببناء شبكة مورديك': 'Start building your supplier network', 'أضف شركاءك': 'Add your partners' });
+// sourcing hub (keeps any existing translation of the same text)
+(o => { for (const k in o) if (!(k in window.OS_EN)) window.OS_EN[k] = o[k]; })({
+  'مركز التوريد': 'Sourcing hub', 'من الاحتياج إلى الاستلام: الموردون، عروض الأسعار، العينات.': 'From need to delivery: suppliers, quotations, samples.',
+  'طلبات التوريد': 'Supply requests', 'عروض الأسعار': 'Quotations', 'العينات': 'Samples', 'المكتملة': 'Completed', 'طلب توريد': 'Supply request', 'عرض سعر': 'Quotation', 'عينة': 'Sample',
+  'جديد': 'New', 'البحث عن موردين': 'Finding suppliers', 'العروض والمقارنة': 'Offers & comparison', 'العينات والتقييم': 'Samples & evaluation', 'الاعتماد والتنفيذ': 'Approval & execution', 'مكتمل': 'Completed',
+  'الطلب': 'Request', 'لمن': 'For whom', 'الموردون والعروض': 'Suppliers & offers', 'المسؤول': 'Owner', 'كل المسؤولين': 'All owners', 'أنا': 'Me', 'أفضل سعر': 'Best price', 'الموعد المطلوب': 'Needed by',
+  'ابحث بالطلب أو المنتج أو العميل أو المورد…': 'Search request, product, customer or supplier…', 'ابحث بالمورد أو المنتج أو الطلب…': 'Search supplier, product or request…',
+  'ابدأ أول طلب توريد': 'Start your first supply request', 'طلب توريد جديد': 'New supply request', 'ما المطلوب؟ *': 'What is needed? *', 'المنتج من الكتالوج': 'Product from catalog', 'نوع التوريد': 'Sourcing type',
+  'لمن؟ (العميل)': 'For whom? (customer)', '— لنا / بدون عميل —': '— Internal / no customer —', 'الكمية': 'Quantity', 'الوحدة': 'Unit', 'وصف الاحتياج والمواصفات': 'Need and specifications',
+  'الموردون والعروض والعينات تضيفها من ملف الطلب بعد الحفظ.': 'Add suppliers, offers and samples from the request file after saving.', 'حفظ وفتح': 'Save and open', 'أُضيف طلب التوريد': 'Supply request added',
+  'التكلفة الواصلة': 'Landed cost', 'العرض': 'Offer', 'العينة': 'Sample', 'تسجيل عرض': 'Record offer', 'طلب عينة': 'Request sample', 'اختيار هذا العرض': 'Choose this offer', 'الأقل سعرًا': 'Lowest price',
+  'مقارنة العروض': 'Compare offers', 'مورد موجود': 'Existing supplier', 'مورد جديد': 'New supplier', 'إزالة من الطلب': 'Remove from request', 'اختير العرض': 'Offer chosen', 'اعتماد المورد': 'Approve supplier',
+  'أضف الموردين المرشحين': 'Add candidate suppliers', 'عروض بدون مورد محدد': 'Offers without a supplier', 'لا يوجد عرض بعد.': 'No offer yet.', 'تحديد العميل': 'Set customer', 'لمن هذا الطلب؟': 'Who is this request for?',
+  'طلبات التوريد لهذا العميل': 'Supply requests for this customer', 'لا توجد طلبات توريد لهذا العميل بعد.': 'No supply requests for this customer yet.', 'يحتاج اعتماد': 'Needs approval', 'سعر الوحدة': 'Unit price', 'مدة التصنيع': 'Lead time'
+});

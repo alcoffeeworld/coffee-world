@@ -145,7 +145,8 @@
         body.innerHTML = `<div class="nmode"><button class="link sm" data-n="simple">${OS.icon('chev', 'sm')}العرض المبسط</button><p class="muted sm">العرض المتقدم: تجميع وأعمدة وطرق عرض وتصدير وتعديل جماعي.</p></div><div class="nadv"></div>`;
         return OS.collection(OS.$('.nadv', body), { type: 'company', key: 'net-' + tab, base: c => inTab(c) });
       }
-      body.innerHTML = `${tab !== 'all' ? `<p class="nabout muted sm">${h(REL[tab].about)}</p>` : ''}${stats()}${bar()}<div class="nl">${list()}</div>`;
+      const nl = OS.leads?.loaded && OS.leads.visible?.() ? OS.leads.rows.filter(x => x.lead_status === 'new' && !x.converted_record && (tab === 'all' || (tab === 'supplier' ? x.purpose === 'export' : tab === 'customer' && x.purpose !== 'export'))).length : 0;
+      body.innerHTML = `${nl ? `<a class="nleads" href="#/inbox">${OS.icon('mail', 'sm')}<span><b>${nl}</b> ${nl === 1 ? 'طلب جديد' : 'طلبات جديدة'} من المواقع بانتظار الإضافة</span>${OS.icon('chev', 'sm')}</a>` : ''}${tab !== 'all' ? `<p class="nabout muted sm">${h(REL[tab].about)}</p>` : ''}${stats()}${bar()}<div class="nl">${list()}</div>`;
       const qi = OS.$('#nq', body);
       qi.oninput = OS.debounce(() => { q = qi.value.trim(); OS.$('.nl', body).innerHTML = list(); }, 150);
       OS.$('#nm', body).onchange = e => { market = e.target.value; keep(); draw(); };
@@ -175,10 +176,21 @@
     draw();
   };
 
+  // one place to change a stage: at the last stage, the website requests that became this company are closed
+  N.setStage = async (c, k, s) => {
+    const r = await OS.patchData(c, { [REL[k].field]: s });
+    if (s === REL[k].stages[REL[k].stages.length - 1]) {
+      try {
+        const { data } = await OS.sb.from('messages').update({ lead_status: 'done' }).eq('converted_record', c.id).in('lead_status', ['new', 'working']).select('id');
+        if (data?.length) { if (OS.leads?.loaded) await OS.leads.load(); OS.toast(data.length === 1 ? 'أُغلق طلب الموقع المرتبط' : `أُغلقت ${data.length} طلبات مرتبطة`); }
+      } catch (e) { console.warn(e); }
+    }
+    return r;
+  };
   // stage picker, used on the list and in the company file
   N.stageMenu = (btn, c, k, after) => {
     const cur = N.stage(c, k);
-    OS.menu(btn, [...REL[k].stages, '-', STOP].map(s => s === '-' ? '-' : { label: s, dot: stColor(k, s), on: s === cur, onClick: async () => { try { await OS.patchData(c, { [REL[k].field]: s }); OS.toast(`${REL[k].one}: ${s}`); after?.(); } catch (er) { OS.fail(er); } } }), { align: 'end' });
+    OS.menu(btn, [...REL[k].stages, '-', STOP].map(s => s === '-' ? '-' : { label: s, dot: stColor(k, s), on: s === cur, onClick: async () => { try { await N.setStage(c, k, s); OS.toast(`${REL[k].one}: ${s}`); after?.(); } catch (er) { OS.fail(er); } } }), { align: 'end' });
   };
 
   // ───────── short add form: the essentials first, the rest on demand ─────────
@@ -267,7 +279,7 @@
     const re = () => ctx.refresh();
     el.onclick = async e => {
       const s = e.target.closest('[data-set]');
-      if (s) { try { await OS.patchData(c, { [REL[s.dataset.set].field]: s.dataset.v }); OS.toast(`${REL[s.dataset.set].one}: ${s.dataset.v}`); re(); } catch (er) { OS.fail(er); } return; }
+      if (s) { try { await N.setStage(c, s.dataset.set, s.dataset.v); OS.toast(`${REL[s.dataset.set].one}: ${s.dataset.v}`); re(); } catch (er) { OS.fail(er); } return; }
       const ad = e.target.closest('[data-addrel]');
       if (ad) { const k = ad.dataset.addrel; try { await OS.patchData(c, { relations: [...N.rels(c), k].map(x => REL[x].key), [REL[k].field]: c.data?.[REL[k].field] || REL[k].stages[0] }); OS.toast(`أُضيفت كـ${REL[k].one}`); re(); } catch (er) { OS.fail(er); } return; }
       const rm = e.target.closest('[data-rm]');
@@ -295,7 +307,10 @@
     const rels = N.rels(c);
     const opps = OS.store.list('sourcing').filter(s => live(s) && arr(s.data?.suppliers).includes(c.id));
     const sup = rels.includes('supplier') || opps.length;
+    const forC = OS.store.list('sourcing').filter(s => live(s) && arr(s.data?.customer).includes(c.id));
+    const cus = rels.includes('customer') || forC.length;
     el.innerHTML = `<div class="nw-t"></div>
+      ${cus ? `<section class="card"><div class="ch"><h3>طلبات التوريد لهذا العميل <small>${forC.length}</small></h3>${OS.can('create') ? `<button class="btn sm ghost" data-a="forc">${OS.icon('plus')}طلب توريد</button>` : ''}</div>${forC.length ? `<ul class="lst">${forC.map(s => { const p = OS.sourcingHub?.phase(s); return `<li data-go="${s.id}"><div class="lm"><b>${h(s.title)}</b><span class="sub"><span class="code">${h(s.code)}</span>${s.owner_id ? ' · ' + h(OS.memberName(s.owner_id)) : ''}</span></div><div class="lr">${p ? `<span class="nstage" style="--c:${p.c}"><i class="dot"></i>${h(p.n)}</span>` : OS.pill(s.status_id)}</div></li>`; }).join('')}</ul>` : '<div class="empty sm"><p>لا توجد طلبات توريد لهذا العميل بعد.</p></div>'}</section>` : ''}
       ${sup ? `<section class="card"><div class="ch"><h3>فرص التوريد <small>${opps.length}</small></h3>${OS.can('create') ? `<button class="btn sm ghost" data-a="opp">${OS.icon('plus')}فرصة</button>` : ''}</div>${opps.length ? `<ul class="lst">${opps.map(s => `<li data-go="${s.id}"><div class="lm"><b>${h(s.title)}</b><span class="sub"><span class="code">${h(s.code)}</span>${s.owner_id ? ' · ' + h(OS.memberName(s.owner_id)) : ''}</span></div><div class="lr">${OS.pill(s.status_id)}</div></li>`).join('')}</ul>` : '<div class="empty sm"><p>لم تُضف هذه الشركة كمورد في أي فرصة توريد بعد.</p></div>'}</section>` : ''}
       <div class="nw-q"></div><div class="nw-s"></div>${sup ? '<div class="nw-p"></div>' : ''}<div class="nw-l"></div>`;
     await OS.recTab.tasks(OS.$('.nw-t', el), c, ctx);
@@ -305,6 +320,7 @@
     await OS.recTab.links(OS.$('.nw-l', el), c, ctx);
     el.addEventListener('click', async e => {
       const li = e.target.closest('[data-go]'); if (li && !e.target.closest('a,button') && li.closest('section') && !li.closest('.nw-t,.nw-q,.nw-s,.nw-p,.nw-l')) OS.go('#/r/' + li.dataset.go);
+      if (e.target.closest('[data-a=forc]')) { const n = OS.sourcingHub ? await OS.sourcingHub.add({ customer: c.id }) : await OS.quickCreate('sourcing', { data: { customer: c.id }, depts: c._depts, noDraft: true }); if (n) ctx.refresh(); }
       if (e.target.closest('[data-a=opp]')) { const n = await OS.quickCreate('sourcing', { data: { suppliers: [c.id] }, depts: c._depts, noDraft: true }); if (n) ctx.refresh(); }
     });
   };

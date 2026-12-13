@@ -15,11 +15,18 @@ const SITE_URL = (Deno.env.get("SITE_URL") ?? "https://alcoffeeworld.github.io/c
 
 type Msg = {
   id: string; purpose: string; name: string; contact: string; via: string;
-  details: Record<string, string>; notes: string | null; created_at: string;
+  details: Record<string, string>; notes: string | null; created_at: string; site?: string | null;
 };
 
 const PURPOSE: Record<string, string> = { supply: "طلب توريد", export: "عرض محصول أو منتج للتصدير", content: "طلب محتوى لمقهى" };
-const KIND: Record<string, string> = { crops: "محاصيل البن", products: "منتجات المقاهي" };
+const KIND: Record<string, string> = { crops: "محاصيل البن", products: "منتجات المقاهي", packaging: "تغليف", hospitality: "ضيافة" };
+// which of the three sites sent it (the database tags each row; older rows fall back to the form's own tag)
+const SITES: Record<string, [string, string]> = { coffee: ["☕", "عالم القهوة"], packaging: ["📦", "التغليف"], hospitality: ["🛎️", "الضيافة"] };
+const siteOf = (m: Msg) => {
+  const d = m.details ?? {};
+  const k = m.site || (d.kind === "packaging" || d.source === "packaging-landing" ? "packaging" : d.kind === "hospitality" || d.source === "hospitality-landing" ? "hospitality" : "coffee");
+  return SITES[k] ?? SITES.coffee;
+};
 const VIA: Record<string, string> = { email: "البريد الإلكتروني", phone: "اتصال هاتفي", whatsapp: "واتساب" };
 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]!));
@@ -29,10 +36,13 @@ export function buildEmail(m: Msg) {
   const unit = d.unit ? ` ${d.unit}` : "";
   const when = new Date(m.created_at || Date.now()).toLocaleString("ar-EG-u-nu-latn", { dateStyle: "full", timeStyle: "short", timeZone: "Asia/Riyadh" });
   const title = PURPOSE[m.purpose] ?? "رسالة جديدة";
+  const [icon, siteName] = siteOf(m);
+  const inbox = `${SITE_URL}/os/#/inbox`;
   const isEmail = m.via === "email";
   const phoneDigits = m.contact.replace(/[^\d]/g, "");
 
   const rows: [string, string][] = [
+    ["الشركة أو المنشأة", d.company ?? ""],
     ["نوع التوريد", KIND[d.kind] ?? ""],
     ["المحصول أو المنتج", d.item ?? ""],
     ["الكمية المطلوبة", d.qty ? d.qty + unit : ""],
@@ -42,7 +52,16 @@ export function buildEmail(m: Msg) {
     ["اسم المقهى", d.cafe ?? ""],
     ["المدينة", d.city ?? ""],
     ["حساب المقهى", d.url ?? ""],
-    ["الهدف من المحتوى", d.goal ?? ""],
+    ["الهدف", d.goal ?? ""],
+    ["نوع النشاط", d.business ?? ""],
+    ["نوع المنشأة", d.facility_type ?? ""],
+    ["عدد الغرف", d.rooms ?? ""],
+    ["نوع التوريد المطلوب", d.supply_type ?? ""],
+    ["الموعد المستهدف", d.target_date ?? ""],
+    ["التخصيص", d.customization ?? ""],
+    ["طباعة الهوية", d.branding ?? ""],
+    ["الهاتف", d.phone ?? ""],
+    ["ملفات مذكورة", d.files ?? ""],
   ].filter(([, v]) => v) as [string, string][];
 
   const row = (k: string, v: string, last = false) => `
@@ -52,7 +71,7 @@ export function buildEmail(m: Msg) {
           </tr>`;
 
   const replyHref = isEmail
-    ? `mailto:${encodeURIComponent(m.contact)}?subject=${encodeURIComponent("بخصوص استفسارك لدى عالم القهوة")}`
+    ? `mailto:${encodeURIComponent(m.contact)}?subject=${encodeURIComponent("بخصوص طلبك")}`
     : m.via === "whatsapp" ? `https://wa.me/${phoneDigits}` : `tel:+${phoneDigits}`;
   const replyLabel = isEmail ? `الرد على ${m.name}` : m.via === "whatsapp" ? `مراسلة ${m.name} على واتساب` : `الاتصال بـ ${m.name}`;
 
@@ -66,8 +85,8 @@ export function buildEmail(m: Msg) {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;direction:rtl;text-align:right;">
         <tr><td style="background:#23382c;border-radius:22px 22px 0 0;padding:26px 28px;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-            <td style="color:#f5f2e9;font-size:22px;font-weight:700;">☕ عالم القهوة</td>
-            <td align="left" style="color:#a4ad87;font-size:13px;">رسالة جديدة من الموقع</td>
+            <td style="color:#f5f2e9;font-size:22px;font-weight:700;">${icon} ${esc(siteName)}</td>
+            <td align="left" style="color:#a4ad87;font-size:13px;">طلب جديد من موقع ${esc(siteName)}</td>
           </tr></table>
         </td></tr>
         <tr><td style="background:#faf8f3;padding:30px 28px 8px;">
@@ -96,11 +115,11 @@ export function buildEmail(m: Msg) {
           <table role="presentation" cellpadding="0" cellspacing="0"><tr>
             <td style="background:#23382c;border-radius:99px;"><a href="${esc(replyHref)}" style="display:inline-block;padding:13px 26px;color:#f5f2e9;font-size:15px;font-weight:700;text-decoration:none;">${esc(replyLabel)}</a></td>
             <td style="width:10px;"></td>
-            <td style="border:1px solid #c9bfab;border-radius:99px;"><a href="${esc(SITE_URL)}/admin/" style="display:inline-block;padding:12px 22px;color:#23382c;font-size:15px;font-weight:600;text-decoration:none;">لوحة التحكم</a></td>
+            <td style="border:1px solid #c9bfab;border-radius:99px;"><a href="${esc(inbox)}" style="display:inline-block;padding:12px 22px;color:#23382c;font-size:15px;font-weight:600;text-decoration:none;">الطلبات الواردة</a></td>
           </tr></table>
         </td></tr>
         <tr><td align="center" style="padding:18px 10px;color:#8a8273;font-size:12px;line-height:1.8;">
-          وصلتك هذه الرسالة من نموذج التواصل في <a href="${esc(SITE_URL)}" style="color:#5e675c;">موقع عالم القهوة</a>.<br>الرسالة محفوظة أيضًا في لوحة التحكم تحت «رسائل التواصل».
+          وصلتك هذه الرسالة من نموذج موقع ${esc(siteName)}.<br>الطلب محفوظ أيضًا في Coffee OS تحت «<a href="${esc(inbox)}" style="color:#5e675c;">الطلبات الواردة</a>».
         </td></tr>
       </table>
     </td></tr>
@@ -108,14 +127,14 @@ export function buildEmail(m: Msg) {
 </body></html>`;
 
   const text = [
-    `${title} من ${m.name}`, when, "",
+    `${title} · ${siteName} — ${m.name}`, when, "",
     `${VIA[m.via] ?? m.via}: ${m.contact}`,
     ...rows.map(([k, v]) => `${k}: ${v}`),
     m.notes ? `\nملاحظات:\n${m.notes}` : "",
-    "", `لوحة التحكم: ${SITE_URL}/admin/`,
+    "", `الطلبات الواردة: ${inbox}`,
   ].join("\n");
 
-  return { subject: `☕ ${title} من ${m.name}`, html, text, replyTo: isEmail ? m.contact : undefined };
+  return { subject: `${icon} ${title} · ${siteName} — ${m.name}`, html, text, replyTo: isEmail ? m.contact : undefined };
 }
 
 Deno.serve(async (req) => {

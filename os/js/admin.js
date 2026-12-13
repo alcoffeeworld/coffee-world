@@ -295,10 +295,27 @@
   };
 
   S.workspace = el => {
-    const can = OS.can('manage_settings'), ws = OS.meta.workspace;
+    const can = OS.can('manage_settings'), ws = OS.meta.workspace, pf = ws.profile || {};
     el.innerHTML = `<section class="card"><h3>مساحة العمل</h3><label class="fld"><span>الاسم</span><input class="inp" id="wsn" value="${h(ws.name)}" ${can ? '' : 'disabled'}></label>${can ? '<div class="acts"><button class="btn pri" data-a="save">حفظ</button></div>' : ''}</section>
+      <section class="card wsprof"><h3>بيانات شركتك في عروض الأسعار والفواتير المبدئية</h3>
+        <p class="muted sm">تظهر كما تكتبها في رأس المستند وتذييله. اترك أي حقل فارغًا ليختفي من المستند.</p>
+        <div class="sgrid">${[['name', 'اسم الشركة', 'عالم القهوة'], ['name_en', 'الاسم بالإنجليزية', '', 'ltr'], ['phone', 'الهاتف', '', 'ltr'], ['email', 'البريد', '', 'ltr'], ['website', 'الموقع', '', 'ltr'], ['cr', 'السجل التجاري', '', 'ltr'], ['vat', 'الرقم الضريبي', '', 'ltr']].map(([k, l, ph, dir]) => `<label class="fld"><span>${l}</span><input class="inp" data-pf="${k}" value="${h(pf[k] || '')}" placeholder="${h(ph || '')}"${dir ? ` dir="${dir}"` : ''} ${can ? '' : 'disabled'}></label>`).join('')}</div>
+        <div class="sgrid two">
+          <label class="fld"><span>العنوان</span><textarea class="inp" rows="3" data-pf="address" ${can ? '' : 'disabled'}>${h(pf.address || '')}</textarea></label>
+          <label class="fld"><span>العنوان بالإنجليزية</span><textarea class="inp" rows="3" dir="ltr" data-pf="address_en" ${can ? '' : 'disabled'}>${h(pf.address_en || '')}</textarea></label>
+          <label class="fld"><span>بيانات التحويل البنكي <small class="muted">(تظهر في الفاتورة المبدئية فقط)</small></span><textarea class="inp" rows="4" dir="auto" data-pf="bank" placeholder="اسم البنك، اسم الحساب، IBAN، SWIFT" ${can ? '' : 'disabled'}>${h(pf.bank || '')}</textarea></label>
+          <label class="fld"><span>شروط ثابتة <small class="muted">(سطر لكل شرط، تُضاف لكل مستند)</small></span><textarea class="inp" rows="4" dir="auto" data-pf="terms" ${can ? '' : 'disabled'}>${h(pf.terms || '')}</textarea></label>
+        </div>
+        ${can ? '<div class="acts"><button class="btn pri" data-a="prof">حفظ بيانات المستندات</button></div>' : ''}</section>
       <section class="card"><h3>عن النظام</h3><dl class="kv one"><div><dt>الإصدار</dt><dd>Coffee OS 1.0</dd></div><div><dt>قاعدة البيانات</dt><dd>Supabase · جداول os_* · ترحيل 006</dd></div><div><dt>الملفات</dt><dd>حاوية خاصة os-files بروابط موقّعة مؤقتة</dd></div></dl>
       <p class="muted sm">النظام لا يجمع بيانات من المنصات تلقائيًا، ولا يرسل رسائل نيابة عن الفريق، ولا يفترض أسعار صرف أو رسومًا جمركية.</p></section>`;
+    const pv = OS.$('[data-a=prof]', el); if (pv) pv.onclick = async () => {
+      const profile = { ...pf }; el.querySelectorAll('[data-pf]').forEach(x => { const v = x.value.trim(); if (v) profile[x.dataset.pf] = v; else delete profile[x.dataset.pf]; });
+      pv.disabled = true;
+      try { await q(sb().from('os_workspaces').update({ profile }).eq('id', ws.id)); await reloadMeta(); OS.toast('حُفظت بيانات المستندات'); }
+      catch (e) { OS.fail(/profile/.test(e?.message || '') ? new Error('شغّل ملف 020 في Supabase أولًا') : e); }
+      pv.disabled = false;
+    };
     const sv = OS.$('[data-a=save]', el); if (sv) sv.onclick = async () => { try { await q(sb().from('os_workspaces').update({ name: OS.$('#wsn', el).value.trim() || 'Coffee OS' }).eq('id', ws.id)); await reloadMeta(); OS.buildShell(); OS.toast('تم الحفظ'); } catch (e) { OS.fail(e); } };
   };
 

@@ -314,7 +314,7 @@
     let extra = '';
     if (r.type_key === 'company' && !OS.network) extra = `<div class="note">${OS.icon('alert')}<span>وجود الشركة على منصة تجارية ليس دليلًا كافيًا على موثوقيتها. وثّق مصادر التحقق في حقولها.</span></div>`;
     if (r.type_key === 'source' && /alibaba|1688|made-in-china|globalsources|qcc|qichacha|baidu|wechat/i.test(JSON.stringify(r.data))) extra = `<div class="note">${OS.icon('alert')}<span>هذا مصدر مرجعي فقط. لا يجمع النظام بيانات من المنصات تلقائيًا ولا يرسل رسائل نيابة عن الفريق.</span></div>`;
-    el.innerHTML = `<div class="split"><div class="main-col"><div class="otop"></div>${extra}<section class="card"><h3>البيانات</h3>${fieldsBlock(r, base, 'لا توجد حقول معرّفة لهذا النوع بعد. أضفها من الإعدادات ← الحقول.')}</section><div class="xtra"></div></div>${sideInfo(r)}</div>`;
+    el.innerHTML = `<div class="split"><div class="main-col"><div class="otop"></div>${extra}${OS.noDataCard?.[r.type_key] ? '' : `<section class="card"><h3>البيانات</h3>${fieldsBlock(r, base, 'لا توجد حقول معرّفة لهذا النوع بعد. أضفها من الإعدادات ← الحقول.')}</section>`}<div class="xtra"></div></div>${sideInfo(r)}</div>`;
     const x = OS.$('.xtra', el);
     if (OS.meta.ops && OS.ops?.side) await OS.ops.side(OS.$('.rside', el), r, ctx);
     if (OS.overviewTop?.[r.type_key]) await OS.overviewTop[r.type_key](OS.$('.otop', el), r, ctx);

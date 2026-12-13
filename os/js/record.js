@@ -228,7 +228,7 @@
     await OS.store.ensure([r.type_key, 'company', 'product', 'task', ...refT]);
     r = OS.store.get(id);
     const extra = (OS.extraTabs?.[r.type_key] || []).filter(t => !t[2] || t[2]());
-    const base0 = TABS[r.type_key] || DEFAULT_TABS;
+    const base0 = OS.typeTabs?.[r.type_key] || TABS[r.type_key] || DEFAULT_TABS;
     const tabs = extra.length ? [base0[0], ...extra.map(t => [t[0], t[1]]), ...base0.slice(1)] : base0;
     let tab = tabs.some(t => t[0] === rt.args[1]) ? rt.args[1] : 'overview';
     const canEdit = OS.can('edit') || r.owner_id === OS.meta.me.id || r.created_by === OS.meta.me.id;
@@ -313,9 +313,10 @@
     let extra = '';
     if (r.type_key === 'company') extra = `<div class="note">${OS.icon('alert')}<span>وجود الشركة على منصة تجارية ليس دليلًا كافيًا على موثوقيتها. وثّق مصادر التحقق في حقولها.</span></div>`;
     if (r.type_key === 'source' && /alibaba|1688|made-in-china|globalsources|qcc|qichacha|baidu|wechat/i.test(JSON.stringify(r.data))) extra = `<div class="note">${OS.icon('alert')}<span>هذا مصدر مرجعي فقط. لا يجمع النظام بيانات من المنصات تلقائيًا ولا يرسل رسائل نيابة عن الفريق.</span></div>`;
-    el.innerHTML = `<div class="split"><div class="main-col">${extra}<section class="card"><h3>البيانات</h3>${fieldsBlock(r, base, 'لا توجد حقول معرّفة لهذا النوع بعد. أضفها من الإعدادات ← الحقول.')}</section><div class="xtra"></div></div>${sideInfo(r)}</div>`;
+    el.innerHTML = `<div class="split"><div class="main-col"><div class="otop"></div>${extra}<section class="card"><h3>البيانات</h3>${fieldsBlock(r, base, 'لا توجد حقول معرّفة لهذا النوع بعد. أضفها من الإعدادات ← الحقول.')}</section><div class="xtra"></div></div>${sideInfo(r)}</div>`;
     const x = OS.$('.xtra', el);
     if (OS.meta.ops && OS.ops?.side) await OS.ops.side(OS.$('.rside', el), r, ctx);
+    if (OS.overviewTop?.[r.type_key]) await OS.overviewTop[r.type_key](OS.$('.otop', el), r, ctx);
     if (r.type_key === 'task') await taskExtras(x, r, ctx);
     if (r.type_key === 'request') await requestFlow(x, r, ctx);
     if (r.type_key === 'quotation') x.innerHTML = `<section class="card"><h3>المقارنة</h3><p class="muted">لمقارنة هذا العرض مع غيره افتح طلب التوريد أو المنتج المرتبط واختر «مقارنة العروض».</p></section>`;

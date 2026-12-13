@@ -477,10 +477,11 @@
     ['companies', 'الشركات', { type: 'company', key: 'companies' }, `<div class="note">${OS.icon('alert')}<span>وجود شركة على منصة تجارية ليس دليلًا كافيًا على موثوقيتها. سجّل مصادر التحقق في كل شركة.</span></div>`],
     ['contacts', 'جهات الاتصال', { type: 'contact', key: 'contacts' }]
   ], 'companies');
-  R.markets = hub('الأسواق والمصادر', 'دول ومدن ومناطق صناعية ومعارض، ومصادر البحث المرجعية.', [
-    ['markets', 'الأسواق', { type: 'market', key: 'markets', layouts: ['table', 'gallery', 'list', 'kanban'] }],
+  R.markets = hub('الأسواق والمصادر', 'أين نعمل، ماذا نعمل في كل سوق، ومن المسؤول، وإلى أين وصل العمل.', [
+    ['hub', 'مركز الأسواق', el => OS.marketsHub(el)],
+    ['markets', 'كل الأسواق', { type: 'market', key: 'markets', layouts: ['table', 'gallery', 'list', 'kanban'] }],
     ['sources', 'المصادر والمنصات', el => sourcesTab(el), `<div class="note">${OS.icon('alert')}<span>المنصات مثل Alibaba و1688 وMade-in-China وGlobal Sources وBaidu وQichacha وWeChat مراجع اختيارية فقط. لا يجمع النظام بياناتها آليًا ولا يرسل رسائل نيابة عنكم.</span></div>`]
-  ], 'markets');
+  ], 'hub');
   async function sourcesTab(el) {
     el.innerHTML = '<div class="srcbar"></div><div class="sc"></div>';
     await OS.collection(OS.$('.sc', el), { type: 'source', key: 'sources' });

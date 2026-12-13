@@ -220,8 +220,7 @@
       if (kind === 'idea' || kind === 'cal') {
         let when = null;
         if (kind === 'cal') { const v = await OS.ask('موعد النشر في التقويم', { label: 'التاريخ', value: ago(-7) }); if (!v) return; const dd = toDay(v); if (!dd) return OS.toast('اكتب التاريخ بصيغة 2026-12-20', 'bad'); when = dd + 'T09:00:00Z'; }
-        const idea = await q(sb().from('ideas').insert({ title: (p.title || 'فكرة من ' + who).slice(0, 200), goal: 'محتوى', stage: 'فكرة', platforms: a.platform && a.platform !== 'other' ? [a.platform] : [], refs: p.url ? [p.url] : [], angle: p.note || '', research: ctx, format: p.format || '', scheduled_at: when }).select().single());
-        await q(sb().from('os_social_posts').update({ idea_id: idea.id }).eq('id', p.id));
+        await q(sb().rpc('os_social_to_idea', { p_post: p.id, p_when: when }));
         OS.toast(when ? 'أُضيفت إلى تقويم المحتوى' : 'أُضيفت إلى بنك أفكار المحتوى');
       } else {
         const type = kind === 'opp' ? 'sourcing' : 'task';
@@ -281,7 +280,7 @@
     // trend for the chosen metric
     const days = [...new Set(statsOf(D, ids).filter(s => s.day > from).map(s => s.day))].sort();
     const pts = f.metric === 'followers' ? days.map(day => ({ day, v: followersAt(D, ids, day).v })).filter(p => p.v != null) : days.map(day => ({ day, v: tot(statsOf(D, ids).filter(s => s.day === day), f.metric) })).filter(p => p.v != null);
-    const plan = await (S._plan ??= q(sb().from('data_meta').select('value').eq('key', 'content_plan')).then(r => r[0]?.value || null).catch(() => null));
+    const plan = !(d.modules || []).includes('content') ? null : await (S._plan ??= q(sb().from('data_meta').select('value').eq('key', 'content_plan')).then(r => r[0]?.value || null).catch(() => null));
     const planned = plan ? Math.round(sum(accs.map(a => Number(plan[a.platform]) || 0)) * f.per / 7) : 0;
     const published = posts.length + (tot(inP, 'posts') || 0);
     const byPlat = {}; accs.forEach(a => { const r = statsOf(D, [a.id]).filter(s => s.day > from); const v = tot(r, 'engagement'); if (v != null) byPlat[a.platform] = (byPlat[a.platform] || 0) + v; });

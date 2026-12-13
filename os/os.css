@@ -1611,3 +1611,35 @@ html[dir=ltr] .nmode .link .i{transform:none}
   .clist .sc-sup{grid-area:sup}.clist .nc-mk{grid-area:mk;justify-content:flex-end}.clist .nc-own{grid-area:own;justify-content:flex-start}
   .ofprice{grid-template-columns:1fr 1fr}
 }
+/* ───────── tasks + operations ───────── */
+.wlist li{grid-template-columns:34px minmax(220px,3fr) minmax(110px,1.1fr) minmax(80px,.7fr) minmax(110px,1fr)}
+.rlist .nlh,.rlist li{grid-template-columns:minmax(220px,2.4fr) minmax(240px,1.9fr) minmax(110px,1.1fr) minmax(110px,1fr) minmax(130px,1.2fr)}
+.wgrp{margin-bottom:14px}
+.wgrp h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.86rem;color:var(--ink2)}
+.wgrp h4 .dot{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.wgrp h4 small{color:var(--muted);font-weight:500}
+.wbtn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line2);background:var(--paper);color:var(--muted);transition:all .15s}
+button.wbtn:hover{border-color:var(--forest);color:var(--forest);background:var(--sel)}
+.wbtn.finish:hover,.wbtn.submit:hover{background:var(--forest);color:#fff}
+.wbtn.review{border-color:#7a5fa8;color:#7a5fa8}
+.wbtn.off{border-style:dashed;opacity:.7}
+.wdone .wbtn.off{border-style:solid;background:var(--sel);color:var(--forest);opacity:1}
+.wdone .nc-name b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line2)}
+.wpri{color:#b84732;margin-inline-end:4px;display:inline-flex;vertical-align:-2px}
+.wwait{color:#c08a3e}
+.wdue{font-size:.84rem}
+.wquick{display:flex;align-items:center;gap:8px;padding:8px 12px;margin-bottom:12px}
+.wquick #wq-t{flex:1;border:0;background:none;box-shadow:none;padding-inline:4px}
+.wquick #wq-t:focus{outline:none}
+.wquick #wq-d{flex:0 0 150px}.wquick #wq-o{flex:0 0 150px}
+.oroute{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;min-width:0;font-size:.8rem}
+.oroute .i{transform:scaleX(-1);color:var(--muted)}html[dir=ltr] .oroute .i{transform:none}
+.oroute .chip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+.rlist .nc-next{display:flex;flex-direction:column;gap:2px}
+@media (max-width:760px){
+  .wlist li{grid-template-columns:34px 1fr auto;grid-template-areas:"act name st" "act own due";gap:6px 10px}
+  .wlist .wact{grid-area:act}.wlist .nc-name{grid-area:name}.wlist .nc-st{grid-area:st;justify-content:flex-end}.wlist .nc-own{grid-area:own}.wlist .wdue{grid-area:due;text-align:end}
+  .rlist li{grid-template-columns:1fr auto;grid-template-areas:"name st" "route route" "own next"}
+  .rlist .oroute{grid-area:route}.rlist .nc-own{grid-area:own}.rlist .nc-next{grid-area:next;text-align:end}
+  .wquick{flex-wrap:wrap}.wquick #wq-t{flex:1 1 100%}.wquick #wq-d,.wquick #wq-o{flex:1 1 40%}
+}

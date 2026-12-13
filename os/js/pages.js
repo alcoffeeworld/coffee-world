@@ -493,18 +493,7 @@
       };
     };
   }
-  R.operations = hub('مركز العمليات', 'طلبات داخلية بين الأقسام: إنشاء ← تعيين ← تنفيذ ← مراجعة ← تسليم ← اعتماد ← إغلاق.', [
-    ['all', 'كل الطلبات', { type: 'request', key: 'ops', layout: 'kanban' }],
-    ['mine', 'طلبات أنا مسؤول عنها', { type: 'request', key: 'ops-mine', base: r => r.owner_id === me() }],
-    ['sent', 'طلبات أرسلتها', { type: 'request', key: 'ops-sent', base: r => r.created_by === me() || OS.F.arr(r.data?.requester).includes(me()) }]
-  ], 'all');
-  R.tasks = hub('المهام', 'كل مهام الفريق مع قوائم التحقق والمهام الفرعية والاعتماديات.', [
-    ['all', 'كل المهام', { type: 'task', key: 'tasks', layouts: ['table', 'kanban', 'calendar', 'list'] }],
-    ['mine', 'مهامي', { type: 'task', key: 'tasks-mine', base: r => r.owner_id === me() || OS.F.arr(r.data?.participants).includes(me()), defaults: {}, layouts: ['list', 'table', 'kanban', 'calendar'] }],
-    ['late', 'المتأخرة', { type: 'task', key: 'tasks-late', base: r => OS.isOverdue(r), layouts: ['table', 'list'] }],
-    ['calendar', 'التقويم', { type: 'task', key: 'tasks-cal', layouts: ['calendar', 'table'] }],
-    ['dept', 'حسب القسم', el => { const k = 'view:tasks-dept'; const s = OS.local.get(k, null); if (!s) OS.local.set(k, { group: 'departments', layout: 'table' }); return OS.collection(el, { type: 'task', key: 'tasks-dept', layouts: ['table', 'list'] }); }]
-  ], 'all');
+  // R.tasks and R.operations: «المهام» and «العمليات» live in work.js
   R.t = async (page, rt) => {
     const t = OS.type(rt.args[0]);
     if (!t) { page.innerHTML = `<div class="empty"><h3>نوع غير موجود</h3></div>`; return; }

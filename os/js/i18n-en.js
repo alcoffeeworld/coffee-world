@@ -295,3 +295,14 @@ Object.assign(window.OS_EN, { 'خط السير': 'Workflow', 'خطة القسم'
   'نسخ نص العرض للعميل': 'Copy offer text for the customer', 'نُسخ نص العرض': 'Offer text copied', 'تعديل الأسعار والشروط': 'Edit prices and terms', 'كيف أُرسل للعميل؟': 'How was it sent?', 'سُجّل الإرسال في ملف العميل': 'Sending logged in the customer file',
   'مسودة': 'Draft', 'مُرسل': 'Sent', 'قيد التفاوض': 'Negotiating', 'مقبول': 'Accepted', 'مرفوض': 'Rejected', 'منتهي الصلاحية': 'Expired', 'عروضنا لهذا العميل': 'Our offers to this customer', 'نقل إلى عميل حالي': 'Move to active customer'
 });
+// tasks + operations (keeps any existing translation of the same text)
+(o => { for (const k in o) if (!(k in window.OS_EN)) window.OS_EN[k] = o[k]; })({
+  'مهامي': 'My tasks', 'فريقي': 'My team', 'كل المهام': 'All tasks', 'المكتملة': 'Completed', 'جاهزة للعمل': 'Ready', 'متأخرة': 'Late', 'بانتظار المراجعة': 'Awaiting review', 'منتظرة أو متوقفة': 'Waiting or blocked',
+  'اليوم': 'Today', 'هذا الأسبوع': 'This week', 'لاحقًا': 'Later', 'بدون موعد': 'No date', 'غدًا': 'Tomorrow', 'أمس': 'Yesterday', 'ابدأ': 'Start', 'سلّم للمراجعة': 'Submit for review', 'تم': 'Done', 'مراجعة': 'Review',
+  'أضف مهمة سريعة واضغط Enter…': 'Add a quick task and press Enter…', 'ابحث بالمهمة أو ما تخدمه أو المنفّذ…': 'Search task, what it serves or the assignee…', 'كل المنفّذين': 'All assignees', 'بدون منفّذ': 'Unassigned',
+  'فتح بطاقة العمل': 'Open work card', 'يومي في «عملي»': 'My day in «My work»', 'استيراد مهام من ملف': 'Import tasks from a file', 'أُضيفت المهمة': 'Task added', 'بدأ التنفيذ': 'Started', 'سُلّمت للمراجعة': 'Submitted for review', 'أُنجزت': 'Done',
+  'العمليات': 'Operations', 'واردة لقسمي': 'Incoming to my department', 'أرسلتها': 'Sent by me', 'كل الطلبات': 'All requests', 'المغلقة': 'Closed', 'طلب لقسم آخر': 'Request to another department',
+  'من ← إلى': 'From → To', 'المنفّذ': 'Assignee', 'من طلبه · الموعد': 'Requested by · Due', 'إسناد': 'Assign', 'جديد': 'New', 'قيد التنفيذ': 'In progress', 'المراجعة والتسليم': 'Review & delivery', 'الاعتماد': 'Approval',
+  'ما المطلوب؟ *': 'What is needed? *', 'إلى قسم *': 'To department *', 'من قسم': 'From department', 'التفاصيل': 'Details', 'ما الذي يجب تسليمه؟': 'What should be delivered?', 'عاجل': 'Urgent', 'إرسال الطلب': 'Send request',
+  'ابحث بالطلب أو القسم أو المنفّذ…': 'Search request, department or assignee…'
+});

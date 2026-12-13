@@ -1424,3 +1424,16 @@ body.sb-mini .snav a .nbadge{position:absolute;inset-inline-end:6px;top:4px;min-
   .lsearch{max-width:none}
 }
 .ldbox{width:100%}.ldl dd[dir=ltr]{text-align:right}
+/* request details, grouped */
+.lgrp{padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.lgrp h5{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:.8rem;color:var(--muted);font-weight:600}
+.lgrp h5 svg{width:15px;height:15px}
+.ldl div.w{grid-column:1/-1}
+.lfiles{margin-top:10px;padding:12px 14px;border-radius:12px;border:1px dashed var(--line)}
+.lfiles b{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted);font-weight:600}
+.lfiles b svg{width:15px;height:15px}
+.lfiles ul{margin:6px 0 4px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.lfiles li{padding:3px 10px;border-radius:999px;background:var(--tile);font-size:.82rem}
+.lraw{margin-top:10px;font-size:.84rem}
+.lraw summary{cursor:pointer;color:var(--muted)}
+.lraw p{white-space:pre-wrap;line-height:1.8;margin:6px 0 0;padding:10px 12px;border-radius:10px;background:var(--tile)}

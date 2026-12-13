@@ -64,6 +64,32 @@
   const digits = s => (s || '').replace(/[^\d]/g, '');
   const myDepts = () => OS.can('view_all_departments') ? OS.meta.departments.filter(d => !d.archived_at).map(d => d.id)
     : OS.meta.deptMembers.filter(x => x.member_id === OS.meta.me.id && x.role !== 'viewer').map(x => x.department_id);
+  // the request, grouped for reading: what is asked, who asks, attachments
+  const GROUPS = [
+    ['المطلوب', 'box', ['kind', 'item', 'qty', 'avail', 'supply_type', 'customization', 'branding', 'target_date']],
+    ['الوجهة', 'globe', ['dest', 'market']],
+    ['المنشأة أو النشاط', 'building', ['company', 'facility_type', 'rooms', 'business', 'cafe', 'city', 'url', 'goal']],
+  ];
+  const LABEL = Object.fromEntries(FIELDS);
+  const val = (m, k) => { const d = D(m); return k === 'kind' ? (KIND[d[k]] || d[k]) : k === 'qty' || k === 'avail' ? qty(m, k) : d[k]; };
+  const cell = (m, k) => `<div${k === 'customization' || k === 'goal' || k === 'item' ? ' class="w"' : ''}><dt>${LABEL[k]}</dt><dd${k === 'url' ? ' dir="ltr"' : ''}>${k === 'url' ? `<a href="${h(/^https?:\/\//.test(D(m)[k]) ? D(m)[k] : '#')}" target="_blank" rel="noopener noreferrer" dir="ltr">${h(D(m)[k])}</a>` : h(val(m, k))}</dd></div>`;
+  const ownNotes = m => {
+    if (!m.notes) return '';
+    if (D(m).source !== 'hospitality-landing') return m.notes;
+    const i = m.notes.indexOf('ملاحظات العميل:\n'); if (i < 0) return '';
+    const rest = m.notes.slice(i + 'ملاحظات العميل:\n'.length), j = rest.indexOf('\n\nنتائج المحاكاة');
+    return (j < 0 ? rest : rest.slice(0, j)).trim();
+  };
+  const grouped = m => {
+    const d = D(m);
+    const blocks = GROUPS.map(([t, ic, ks]) => { const has = ks.filter(k => d[k]); return has.length ? `<div class="lgrp"><h5>${OS.icon(ic, 'sm')}${t}</h5><dl class="ldl">${has.map(k => cell(m, k)).join('')}</dl></div>` : ''; }).join('');
+    const own = ownNotes(m);
+    return (blocks || '<p class="muted sm">لا تفاصيل إضافية.</p>')
+      + (own ? `<div class="lnotes"><b>ملاحظات العميل</b><p>${h(own)}</p></div>` : '')
+      + (d.simulation ? `<div class="lnotes"><b>نتائج المحاكاة المرفقة</b><p>${h(d.simulation)}</p></div>` : '')
+      + (d.files ? `<div class="lfiles"><b>${OS.icon('file', 'sm')}ملفات ذكرها العميل</b><ul>${d.files.split(/,\s*/).filter(Boolean).map(f => `<li dir="ltr">${h(f)}</li>`).join('')}</ul><small class="muted">وصلت أسماء الملفات فقط، اطلب الملفات من العميل عند الرد.</small></div>` : '')
+      + (m.notes && own !== m.notes ? `<details class="lraw"><summary>النص الكامل كما وصل من الموقع</summary><p>${h(m.notes)}</p></details>` : '');
+  };
   const text = m => {
     const d = D(m);
     return [`${PURPOSE[m.purpose] || 'طلب'} من موقع ${SITES[m.site]?.[0] || ''} (${OS.fmt.date(m.created_at)})`,
@@ -121,13 +147,12 @@
       title: `${PURPOSE[m.purpose] || 'طلب'} · ${m.name}`, wide: true,
       body: `<div class="lhead">${siteTag(m.site)}${stPill(m.lead_status)}<span class="muted sm">${h(OS.fmt.datetime(m.created_at))}</span></div>
         <section class="lsec"><h4>العميل</h4>
-          <div class="lwho2"><b>${h(m.name)}</b>${d.company ? `<span>${h(d.company)}</span>` : ''}<span dir="ltr" class="lct">${h(m.contact)}</span><small class="muted">التواصل المفضّل: ${h(VIA[m.via] || m.via)}</small></div>
+          <div class="lwho2"><b>${h(m.name)}</b>${d.company ? `<span>${h(d.company)}</span>` : ''}<span dir="ltr" class="lct">${h(m.contact)}</span>${d.phone && d.phone !== m.contact ? `<span dir="ltr" class="lct">${h(d.phone)}</span>` : ''}<small class="muted">التواصل المفضّل: ${h(VIA[m.via] || m.via)}${d.lang === 'en' ? ' · كتب من النسخة الإنجليزية' : ''}</small></div>
           <div class="lacts">${em ? `<a class="btn sm" href="mailto:${h(em)}?subject=${encodeURIComponent('بخصوص طلبك')}">${OS.icon('mail', 'sm')}بريد</a>` : ''}${ph ? `<a class="btn sm" href="https://wa.me/${digits(ph)}" target="_blank" rel="noopener">${OS.icon('chat', 'sm')}واتساب</a><a class="btn sm ghost" href="tel:+${digits(ph)}">${OS.icon('phone', 'sm')}اتصال</a>` : ''}</div>
           <p class="muted sm">الأزرار تفتح برنامج البريد أو واتساب عندك فقط، ولا يُرسل النظام أي رسالة نيابة عنك.</p>
         </section>
         <section class="lsec"><h4>تفاصيل الطلب</h4>
-          <dl class="ldl">${FIELDS.filter(([k]) => d[k]).map(([k, l]) => `<div><dt>${l}</dt><dd${k === 'phone' || k === 'url' ? ' dir="ltr"' : ''}>${k === 'url' ? `<a href="${h(/^https?:\/\//.test(d[k]) ? d[k] : '#')}" target="_blank" rel="noopener noreferrer" dir="ltr">${h(d[k])}</a>` : h(k === 'kind' ? (KIND[d[k]] || d[k]) : k === 'qty' || k === 'avail' ? qty(m, k) : d[k])}</dd></div>`).join('') || '<p class="muted sm">لا تفاصيل إضافية.</p>'}</dl>
-          ${m.notes ? `<div class="lnotes"><b>ملاحظات العميل</b><p>${h(m.notes)}</p></div>` : ''}
+          ${grouped(m)}
         </section>
         <section class="lsec"><h4>المتابعة</h4>
           <div class="lgrid">

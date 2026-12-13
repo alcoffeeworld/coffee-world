@@ -252,15 +252,6 @@
   // ───────── small views ─────────
   const kpi = (l, v, sub = '', tone = '') => `<div class="skpi ${tone}"><span>${l}</span><b class="num">${v}</b><small>${sub || (v === '—' ? 'لا توجد بيانات' : '')}</small></div>`;
   const empty = (t, sub, btn = '') => `<div class="sempty">${OS.icon('eye')}<b>${t}</b>${sub ? `<p>${sub}</p>` : ''}${btn}</div>`;
-  function chart(points, { label = '' } = {}) {
-    if (points.length < 2) return `<div class="schart none"><span>${points.length ? 'يظهر الخط بعد تسجيل يومين على الأقل' : 'تظهر البيانات بعد الربط أو الاستيراد أو الإدخال'}</span></div>`;
-    const W = 640, H = 180, pad = 8, xs = points.map((_, i) => pad + i * (W - 2 * pad) / (points.length - 1));
-    const vs = points.map(p => p.v), min = Math.min(...vs), max = Math.max(...vs), sp = max - min || 1;
-    const ys = vs.map(v => H - 24 - (v - min) / sp * (H - 48));
-    const line = xs.map((x, i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${ys[i].toFixed(1)}`).join('');
-    return `<div class="schart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${h(label)}"><path class="ar" d="${line}L${xs[xs.length - 1]},${H}L${xs[0]},${H}Z"/><path class="ln" d="${line}"/>${xs.map((x, i) => `<circle cx="${x.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="3"><title>${OS.fmt.date(points[i].day)} · ${OS.fmt.num(vs[i], 0)}</title></circle>`).join('')}</svg>
-      <div class="sax"><span>${OS.fmt.date(points[0].day)}</span><span class="num">${nf(max)}</span><span>${OS.fmt.date(points[points.length - 1].day)}</span></div></div>`;
-  }
   const accChips = (D, cur) => `<div class="schips">${[['all', 'جميع المنصات', '']].concat(D.ours.map(a => [a.id, accName(a), a.platform])).map(([k, l, p]) => `<button data-acc="${k}" class="${cur === k ? 'on' : ''}">${p ? logo(p, 'xs') : ''}${h(l)}</button>`).join('')}</div>`;
   const periodSeg = cur => `<div class="subtabs sper">${PERIODS.map(([n, l]) => `<button data-per="${n}" class="${+cur === n ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 
@@ -277,9 +268,6 @@
     const cmp = k => { const a = tot(inP, k), b = tot(inPrev, k); return a != null && b ? pct((a - b) / b * 100) + ' عن الفترة السابقة' : ''; };
     const posts = D.posts.filter(p => ids.includes(p.account_id) && !p.is_reference && (!p.posted_at || p.posted_at > from));
     const top = posts.filter(p => has(p.views) || has(p.engagement)).sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0) || (Number(b.engagement) || 0) - (Number(a.engagement) || 0)).slice(0, 8);
-    // trend for the chosen metric
-    const days = [...new Set(statsOf(D, ids).filter(s => s.day > from).map(s => s.day))].sort();
-    const pts = f.metric === 'followers' ? days.map(day => ({ day, v: followersAt(D, ids, day).v })).filter(p => p.v != null) : days.map(day => ({ day, v: tot(statsOf(D, ids).filter(s => s.day === day), f.metric) })).filter(p => p.v != null);
     const plan = !(d.modules || []).includes('content') ? null : await (S._plan ??= q(sb().from('data_meta').select('value').eq('key', 'content_plan')).then(r => r[0]?.value || null).catch(() => null));
     const planned = plan ? Math.round(sum(accs.map(a => Number(plan[a.platform]) || 0)) * f.per / 7) : 0;
     const published = posts.length + (tot(inP, 'posts') || 0);
@@ -296,24 +284,38 @@
       ['التجارة', tot(inP, 'inquiries') != null || inq ? `${nf(tot(inP, 'inquiries'))} استفسارًا${inq ? ` · أكثر منشور جلب استفسارات: ${postTitle(D, inq)} (${inq.inquiries})` : ''}` : null]
     ];
     const last = lastData(D, ids);
+    // overview-style cards: each with its own interactive chart and period (the bar above sets them all)
+    const dayT = day => new Date(String(day).slice(0, 10) + 'T12:00:00');
+    const daysIn = n => [...new Set(statsOf(D, ids).filter(s => s.day > ago(n)).map(s => s.day))].sort();
+    const sumPts = k => n => daysIn(n).map(day => ({ day, v: tot(statsOf(D, ids).filter(s => s.day === day), k) })).filter(p => p.v != null).map(p => ({ t: dayT(p.day), v: p.v }));
+    const sumNum = k => n => tot(statsOf(D, ids).filter(s => s.day > ago(n)), k);
+    const sumSub = k => n => { const a = sumNum(k)(n), b = tot(statsOf(D, ids).filter(s => s.day > ago(n * 2) && s.day <= ago(n)), k); return a == null ? '<span class="muted">لا توجد بيانات</span>' : b ? `<span class="${a >= b ? 'kup' : 'kdn'}">${pct((a - b) / b * 100)}</span> عن الفترة السابقة` : 'مجموع الفترة'; };
+    const cards = [
+      { t: 'soc-followers', label: 'المتابعون', icon: 'team', unit: 'المتابعون',
+        pts: n => daysIn(n).map(day => ({ t: dayT(day), v: followersAt(D, ids, day).v })).filter(p => p.v != null),
+        num: () => followersAt(D, ids, today()).v,
+        sub: n => { const now = followersAt(D, ids, today()), then = followersFrom(D, ids, ago(n)); if (now.v == null) return '<span class="muted">لا توجد بيانات</span>'; const g = then.v != null && then.at !== now.at ? now.v - then.v : null; return g == null ? 'حتى ' + OS.fmt.date(now.at) : `<span class="${g >= 0 ? 'kup' : 'kdn'}">${g >= 0 ? '+' : ''}${OS.fmt.num(g)}</span> خلال الفترة`; } },
+      { t: 'soc-views', label: 'المشاهدات', icon: 'eye', unit: 'المشاهدات', pts: sumPts('views'), num: sumNum('views'), sub: sumSub('views') },
+      { t: 'soc-engagement', label: 'التفاعل', icon: 'spark', unit: 'التفاعل', pts: sumPts('engagement'), num: sumNum('engagement'), sub: sumSub('engagement') },
+      { t: 'soc-inquiries', label: 'الاستفسارات', icon: 'chat', unit: 'الاستفسارات', pts: sumPts('inquiries'), num: sumNum('inquiries'), sub: sumSub('inquiries') }
+    ];
+    if (statsOf(D, ids).some(s => s.reach != null)) cards.splice(2, 0, { t: 'soc-reach', label: 'الوصول', icon: 'globe', unit: 'الوصول', pts: sumPts('reach'), num: sumNum('reach'), sub: sumSub('reach') });
+    cards.forEach(c => { c.periods = PERIODS; c.days = f.per; c.n = null; });
     el.innerHTML = `<div class="sbar">${accChips(D, f.acc)}${periodSeg(f.per)}</div>
       ${D.ours.length ? '' : `<div class="infobox">${OS.icon('info')}<span><b>ابدأ بإضافة حسابات القسم</b> من «حساباتنا»، ثم سجّل الأرقام أو استورد تقرير المنصة.</span><button class="btn sm pri" data-go="saccts">إضافة حساب</button></div>`}
-      <div class="skpis">${kpi('المتابعون', nf(fNow.v), fNow.at ? 'حتى ' + OS.fmt.date(fNow.at) : '')}${kpi('نمو الحسابات', growth == null ? '—' : (growth >= 0 ? '+' : '') + nf(growth), fThen.v && growth != null ? pct(growth / fThen.v * 100) : '', growth > 0 ? 'up' : growth < 0 ? 'down' : '')}
-        ${kpi('المشاهدات', nf(tot(inP, 'views')), cmp('views'))}${kpi('الوصول', nf(tot(inP, 'reach')), cmp('reach'))}${kpi('التفاعل', nf(tot(inP, 'engagement')), cmp('engagement'))}${kpi('الاستفسارات', nf(tot(inP, 'inquiries')), cmp('inquiries'))}</div>
-      <div class="sgrid2">
-        <section class="card scard"><div class="ch"><h3>تطور الأداء</h3><div class="subtabs smet">${[['followers', 'المتابعون'], ['views', 'المشاهدات'], ['engagement', 'التفاعل']].map(([k, l]) => `<button data-met="${k}" class="${f.metric === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-          ${chart(pts, { label: 'تطور الأداء' })}
+      <div class="kpis skc">${cards.map(OS.kpi.card).join('')}</div>
+      <div class="sgrid2 one">
+        <section class="card scard"><div class="ch"><h3>قراءة سريعة</h3></div><dl class="sread">${read.map(([k, v]) => `<div><dt>${k}</dt><dd class="${v ? '' : 'muted'}">${v ? h(v) : 'يحتاج بيانات'}</dd></div>`).join('')}</dl>
           <div class="sfoot"><span class="muted sm">${last ? `آخر تحديث ${OS.fmt.date(last.at)} · ${SRC[last.src] || ''}` : 'لا توجد أرقام بعد'}</span>${D.ours.length ? `<span><button class="btn sm ghost" data-a="stat">${OS.icon('edit')}تسجيل أرقام</button><button class="btn sm ghost" data-a="imp">${OS.icon('download')}استيراد تقرير</button></span>` : ''}</div></section>
-        <section class="card scard"><div class="ch"><h3>قراءة سريعة</h3></div><dl class="sread">${read.map(([k, v]) => `<div><dt>${k}</dt><dd class="${v ? '' : 'muted'}">${v ? h(v) : 'يحتاج بيانات'}</dd></div>`).join('')}</dl></section>
       </div>
       <section class="card scard"><div class="ch"><h3>أفضل المحتويات أداءً</h3>${D.ours.length ? `<button class="btn sm ghost" data-a="post">${OS.icon('plus')}تسجيل منشور</button>` : ''}</div>
         ${top.length ? `<div class="tblw"><table class="tbl stop"><thead><tr><th>المنشور</th><th>المشاهدات</th><th>التفاعل</th><th>الحفظ</th><th>المشاركة</th><th>الاستفسارات</th></tr></thead><tbody>${top.map(p => { const a = D.acc.find(x => x.id === p.account_id) || {}; return `<tr data-post="${p.id}"><td><span class="spost">${logo(a.platform, 'xs')}<span><b>${h(postTitle(D, p))}</b><small>${[p.format, p.topic, p.posted_at && OS.fmt.date(p.posted_at)].filter(Boolean).map(h).join(' · ')}</small></span></span></td>${['views', 'engagement', 'saves', 'shares', 'inquiries'].map(k => `<td class="num">${nf(p[k])}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`
           : `<p class="muted sm">ترتيب المنشورات حسب المشاهدات والتفاعل والحفظ والمشاركة. سجّل منشوراتك وأرقامها لتظهر هنا.</p>`}</section>`;
+    cards.forEach(c => OS.kpi.bind(OS.$(`[data-kpi="${c.t}"]`, el), c));
     el.onclick = e => {
       const t = e.target;
       const ac = t.closest('[data-acc]'); if (ac) { setF({ acc: ac.dataset.acc }); return perf(el, d, ctx); }
-      const pr = t.closest('[data-per]'); if (pr) { setF({ per: +pr.dataset.per }); return perf(el, d, ctx); }
-      const mt = t.closest('[data-met]'); if (mt) { setF({ metric: mt.dataset.met }); return perf(el, d, ctx); }
+      const pr = t.closest('[data-per]'); if (pr) { setF({ per: +pr.dataset.per }); ['followers', 'views', 'reach', 'engagement', 'inquiries'].forEach(k => OS.local.set('kpi-days-soc-' + k, +pr.dataset.per)); return perf(el, d, ctx); }
       const go = t.closest('[data-go]'); if (go) return ctx.show(go.dataset.go);
       const re = async () => { await fresh(d); perf(el, d, ctx); };
       const a = t.closest('[data-a]')?.dataset.a;
@@ -327,13 +329,10 @@
   // ───────── 2. our accounts ─────────
   async function accounts(el, d, ctx) {
     const D = await S.data(d), plats = [...MAIN, ...new Set(D.ours.map(a => a.platform).filter(p => !MAIN.includes(p)))];
-    el.innerHTML = `<div class="ch tabhead"><div><h3>حساباتنا</h3><p class="muted sm">إدارة الحضور الرقمي للقسم</p></div><button class="btn pri" data-a="add">${OS.icon('plus')}إضافة حساب</button></div>
-      <div class="saccs">${plats.map(p => { const as = D.ours.filter(a => a.platform === p); return `<section class="card sacc${as.length ? '' : ' none'}"><header>${logo(p)}<b>${h(P[p][0])}</b>${as.length ? '' : `<button class="btn icon sm ghost" data-add="${p}" aria-label="إضافة حساب ${h(P[p][0])}">${OS.icon('plus')}</button>`}</header>
-        ${as.length ? `<ul>${as.map(a => { const fl = followersAt(D, [a.id], today()); return `<li data-acc="${a.id}"><div><b dir="ltr">${h(accName(a))}</b><small>${[a.market, a.last_data_at ? 'آخر تحديث ' + OS.fmt.date(a.last_data_at) : 'لا أرقام بعد'].filter(Boolean).map(h).join(' · ')}</small></div><span class="num">${fl.v != null ? nf(fl.v) : ''}</span></li>`; }).join('')}</ul><button class="link sm" data-add="${p}">${OS.icon('plus')}حساب آخر</button>` : '<p class="muted sm">لم تتم إضافة حساب</p>'}</section>`; }).join('')}</div>
-      <section class="card scard"><div class="ch"><h3>طرق الحصول على الأرقام</h3></div><div class="smodes">
-        <div><b>${OS.icon('edit')}إدخال يدوي</b><p class="muted sm">من لوحة إحصاءات المنصة، متاح الآن لكل الحسابات.</p></div>
-        <div><b>${OS.icon('download')}استيراد التقارير</b><p class="muted sm">ملف CSV من تصدير المنصة، صف لكل يوم.</p></div>
-        <div class="off"><b>${OS.icon('link')}الربط الرسمي (API)</b><p class="muted sm">غير مفعّل بعد. يحتاج تطبيقًا معتمدًا وموافقة كل منصة، ورموز الاتصال تُحفظ على الخادم فقط.</p></div></div></section>`;
+    el.innerHTML = `<div class="ch tabhead"><div><h3>حساباتنا</h3><p class="muted sm">إدارة الحضور الرقمي للقسم</p></div></div>
+      <section class="card salist">${D.ours.length ? `<ul>${D.ours.map(a => { const fl = followersAt(D, [a.id], today()); return `<li data-acc="${a.id}">${logo(a.platform)}<div><b dir="ltr">${h(accName(a))}</b><small>${[(P[a.platform] || P.other)[0], a.market, a.last_data_at ? 'آخر تحديث ' + OS.fmt.date(a.last_data_at) : 'لا أرقام بعد'].filter(Boolean).map(h).join(' · ')}</small></div><span class="num">${fl.v != null ? nf(fl.v) + '<small>متابع</small>' : '<small>—</small>'}</span>${OS.icon('chev', 'sachev')}</li>`; }).join('')}</ul>` : `<p class="saempty">لا توجد حسابات للقسم بعد. اختر المنصة لإضافة أول حساب.</p>`}
+        <div class="saadd"><span class="muted sm">إضافة على</span>${plats.map(p => `<button class="sachip" data-add="${p}">${logo(p, 'xs')}${h(P[p][0])}</button>`).join('')}</div></section>
+      <p class="samodes muted sm"><span>${OS.icon('edit')}إدخال يدوي من لوحة المنصة</span><span>${OS.icon('download')}استيراد تقرير CSV</span><span class="off">${OS.icon('link')}الربط الرسمي (API) غير مفعّل بعد · رموز الاتصال تُحفظ على الخادم فقط</span></p>`;
     const re = async () => { await fresh(d); accounts(el, d, ctx); };
     el.onclick = e => {
       const ad = e.target.closest('[data-add]'); if (ad) return accountDialog(d, { platform: ad.dataset.add }, { done: re });
@@ -386,9 +385,9 @@
     const dl = OS.dialog({
       title: isNew ? 'إضافة للمتابعة' : 'بيانات الجهة',
       body: `<div class="fld"><span class="lbl">الشركة</span><div class="spick"><input class="inp" id="sw-n" value="${h(w.name || '')}" placeholder="اسم الشركة أو العلامة"><button class="btn ghost" type="button" data-pick>${OS.icon('building')}من الشركات الموجودة</button></div><small class="muted" id="sw-c">${company ? 'مرتبطة بملف شركة موجود' : 'إن لم تكن موجودة نضيفها إلى قاعدة الشركات مرة واحدة'}</small></div>
-        <div class="row2"><label class="fld"><span>نوع المتابعة</span><select class="inp sel" id="sw-g">${Object.entries(GRP).map(([k, [l]]) => `<option value="${k}"${(w.grp || grp) === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
-        <label class="fld"><span>الموقع الإلكتروني</span><input class="inp" id="sw-w" dir="ltr" value="${h(w.website || '')}" placeholder="https://"></label></div>
-        <div class="row2"><label class="fld"><span>السوق</span><input class="inp" id="sw-m" value="${h(w.market || '')}"></label><label class="fld"><span>التخصص</span><input class="inp" id="sw-s" value="${h(w.specialty || '')}"></label></div>`,
+        <div class="row3"><label class="fld"><span>نوع المتابعة</span><select class="inp sel" id="sw-g">${Object.entries(GRP).map(([k, [l]]) => `<option value="${k}"${(w.grp || grp) === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="fld"><span>السوق</span><input class="inp" id="sw-m" value="${h(w.market || '')}"></label><label class="fld"><span>التخصص</span><input class="inp" id="sw-s" value="${h(w.specialty || '')}"></label></div>
+        ${OS.channelFields('sw', { ...(OS.store.get(company)?.data || {}), website: w.website || OS.store.get(company)?.data?.website || '' })}`,
       foot: `${isNew ? '' : '<button class="btn ghost danger" data-del>إزالة من المرصد</button>'}<span class="sp"></span><button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>حفظ</button>`
     });
     const $ = s => OS.$(s, dl.el);
@@ -396,19 +395,23 @@
     $('[data-pick]').onclick = async () => {
       const r = await OS.pickRecord({ type: 'company', title: 'اختيار شركة' }); if (!r) return;
       company = r.id; $('#sw-n').value = r.title; $('#sw-c').textContent = 'مرتبطة بملف شركة موجود';
-      if (!$('#sw-w').value && r.data?.website) $('#sw-w').value = r.data.website;
+      ['email', 'whatsapp', 'website'].forEach(k => { const el = $('#sw-' + k); if (!el.value && r.data?.[k]) el.value = r.data[k]; });
     };
     $('#sw-n').oninput = () => { if (company && !w.company_id) { company = null; $('#sw-c').textContent = 'إن لم تكن موجودة نضيفها إلى قاعدة الشركات مرة واحدة'; } };
     if ($('[data-del]')) $('[data-del]').onclick = async () => { if (!await OS.confirm('إزالة «' + w.name + '» من المرصد؟ يبقى ملف الشركة كما هو.', { ok: 'إزالة', danger: true })) return; try { await q(sb().from('os_social_watch').update({ archived_at: new Date().toISOString() }).eq('id', w.id)); dl.close(); done?.(); } catch (e) { OS.fail(e); } };
     $('[data-ok]').onclick = async () => {
       const name = $('#sw-n').value.trim(); if (!name) return $('#sw-n').focus();
-      let website = $('#sw-w').value.trim(); if (website && !/^https?:\/\//i.test(website)) website = 'https://' + website;
+      const ch = OS.channelValues(dl.el, 'sw'); if (!ch) return; const website = ch.website;
+      const filled = Object.fromEntries(Object.entries(ch).filter(([, v]) => v));
       try {
         if (!company) {
           await OS.store.ensure(['company']);
           const ex = OS.store.list('company').find(c => !c.archived_at && OS.norm(c.title) === OS.norm(name));
-          company = ex ? ex.id : (await OS.saveRecord({ type_key: 'company', title: name }, { data: website ? { website } : {}, depts: [d.id] })).id;
+          company = ex ? ex.id : (await OS.saveRecord({ type_key: 'company', title: name }, { data: filled, depts: [d.id] })).id;
         }
+        // the company profile keeps the official channels: fill what it does not have yet, never overwrite
+        const co = OS.store.get(company), add = co ? Object.fromEntries(Object.entries(filled).filter(([k]) => !co.data?.[k])) : {};
+        if (co && Object.keys(add).length) await OS.patchData(co, add).catch(() => {});
         if (isNew && D.watch.some(x => x.company_id === company)) { dl.close(); return OS.toast('هذه الشركة موجودة في المرصد', 'bad'); }
         const row = { name, website, market: $('#sw-m').value.trim(), specialty: $('#sw-s').value.trim(), grp: $('#sw-g').value, company_id: company };
         let id = w.id;
@@ -431,7 +434,7 @@
           <span class="slogos">${as.map(a => a.url ? `<a href="${h(a.url)}" target="_blank" rel="noopener" title="${h(accName(a))}">${logo(a.platform, 'sm')}</a>` : logo(a.platform, 'sm')).join('')}</span></div>
         <div class="skpis four">${kpi('المتابعون', nf(fl.v), fl.at ? OS.fmt.date(fl.at) : '')}${kpi('معدل النشر', rate == null ? '—' : (Math.round(rate * 10) / 10) + ' أسبوعيًا', rate == null ? '' : 'آخر 30 يومًا')}${kpi('التفاعل الظاهر', nf(avgEng), avgEng == null ? '' : 'متوسط المنشورات المحفوظة')}${kpi('آخر متابعة', w.last_check ? OS.fmt.date(w.last_check) : '—', w.next_check ? 'القادمة ' + OS.fmt.date(w.next_check) : 'لا موعد')}</div>
         <div class="sacts"><button class="btn sm pri" data-s="checked">${OS.icon('check')}تمت المتابعة اليوم</button><button class="btn sm ghost" data-s="post">${OS.icon('star')}حفظ منشور أو تحرك</button><button class="btn sm ghost" data-s="stat"${as.length ? '' : ' disabled'}>${OS.icon('edit')}تسجيل أرقام عامة</button><button class="btn sm ghost" data-s="acc">${OS.icon('plus')}حساب</button><button class="btn sm ghost" data-s="edit">${OS.icon('edit')}البيانات</button>
-          ${w.company_id ? `<a class="btn sm ghost" href="#/r/${w.company_id}">${OS.icon('building')}ملف الشركة</a>` : ''}${w.website ? `<a class="btn sm ghost" href="${h(w.website)}" target="_blank" rel="noopener">${OS.icon('link')}الموقع</a>` : ''}</div>
+          ${w.company_id ? `<a class="btn sm ghost" href="#/r/${w.company_id}">${OS.icon('building')}ملف الشركة</a>` : ''}${OS.channels({ ...(OS.store.get(w.company_id)?.data || {}), website: w.website || OS.store.get(w.company_id)?.data?.website })}</div>
         ${as.length ? '' : '<p class="muted sm">أضف حسابات الجهة على المنصات لتسجيل أرقامها العامة ومقارنتها بحساباتنا.</p>'}
         <h4 class="gh2">المحتوى والتحركات <small>${ps.length}</small></h4>
         ${ps.length ? `<ul class="sposts">${ps.slice(0, 12).map(p => postRow(D, p)).join('')}</ul>` : '<p class="muted sm">المنشورات والحملات والإطلاقات الجديدة تظهر هنا عند حفظها.</p>'}

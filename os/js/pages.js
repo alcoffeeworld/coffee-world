@@ -139,23 +139,26 @@
   }
   // KPI card with an interactive growth chart and its own period picker
   function kpiCard(o) {
-    const days = OS.local.get('kpi-days-' + o.t, 30);
-    return `<div class="kpi ${o.tone || ''}" data-kpi="${o.t}" data-href="${o.href}">
-      <div class="kh"><span class="kic">${OS.icon(o.icon)}</span><span class="kl">${o.label}</span><a class="kgo" href="${o.href}" aria-label="عرض الكل">${OS.icon('chev', 'sm flip')}</a></div>
-      <div class="kbx"><div class="kvx"><b class="kn num">${OS.fmt.num(o.n)}</b><label class="kper">${OS.icon('calendar', 'sm')}<select aria-label="الفترة">${PERIODS.map(([v, l]) => `<option value="${v}"${v === days ? ' selected' : ''}>${l}</option>`).join('')}</select>${OS.icon('chevd', 'sm')}</label></div>
+    const days = OS.local.get('kpi-days-' + o.t, o.days ?? 30);
+    return `<div class="kpi ${o.tone || ''}" data-kpi="${o.t}"${o.href ? ` data-href="${o.href}"` : ''}>
+      <div class="kh"><span class="kic">${o.iconHtml || OS.icon(o.icon)}</span><span class="kl">${o.label}</span>${o.href ? `<a class="kgo" href="${o.href}" aria-label="عرض الكل">${OS.icon('chev', 'sm flip')}</a>` : ''}</div>
+      <div class="kbx"><div class="kvx"><b class="kn num">${o.n == null ? '—' : OS.fmt.num(o.n)}</b><label class="kper">${OS.icon('calendar', 'sm')}<select aria-label="الفترة">${(o.periods || PERIODS).map(([v, l]) => `<option value="${v}"${v === days ? ' selected' : ''}>${l}</option>`).join('')}</select>${OS.icon('chevd', 'sm')}</label></div>
       <div class="kch" tabindex="0" aria-label="${h(o.label)}"></div></div></div>`;
   }
   function bindKpi(card, o) {
     const box = OS.$('.kch', card), sel = OS.$('select', card);
     const draw = () => {
-      const days = +sel.value, pts = series(o.list, o.mode, days), c = chart(pts), last = pts[pts.length - 1].v, delta = last - pts[0].v;
-      const sub = o.sub ? o.sub() : (delta ? `<span class="${delta > 0 ? 'kup' : 'kdn'}">${delta > 0 ? '+' : ''}${delta}</span> خلال الفترة` : 'دون تغيير خلال الفترة');
+      const days = +sel.value, pts = o.pts ? o.pts(days) : series(o.list, o.mode, days);
+      if (o.pts) { const nb = OS.$('.kn', card), n = o.num(days, pts); nb.textContent = n == null ? '—' : OS.fmt.num(n); }
+      if (!pts.length) { box.innerHTML = `<div class="kpl kempty">لا توجد بيانات في هذه الفترة</div><span class="ksub">${o.sub ? o.sub(days, pts) : ''}</span>`; return; }
+      const c = chart(pts), last = pts[pts.length - 1].v, delta = last - pts[0].v;
+      const sub = o.sub ? o.sub(days, pts) : (delta ? `<span class="${delta > 0 ? 'kup' : 'kdn'}">${delta > 0 ? '+' : ''}${delta}</span> خلال الفترة` : 'دون تغيير خلال الفترة');
       box.innerHTML = `<div class="kpl">${c.svg}<span class="gdot" hidden></span><span class="gtip" hidden></span></div><span class="ksub">${sub}</span>`;
       const dot = OS.$('.gdot', box), tip = OS.$('.gtip', box), svg = OS.$('svg', box), pl = OS.$('.kpl', box);
       const show = i => {
         const p = pts[i], [x, yv] = c.xy[i], lx = x / c.W * 100, ty = yv / c.H * 100;
         dot.hidden = tip.hidden = false; dot.style.left = lx + '%'; dot.style.top = ty + '%';
-        tip.innerHTML = `<time>${h(OS.fmt.date(p.t))}</time><b>${o.unit}: <span class="num">${OS.fmt.num(p.v)}</span></b>${p.add ? `<small><span class="num">+${p.add}</span> جديد في هذا اليوم</small>` : ''}`;
+        tip.innerHTML = `<time>${h(OS.fmt.date(p.t))}</time><b>${o.unit}: <span class="num">${OS.fmt.num(p.v)}</span></b>${p.note ? `<small>${h(p.note)}</small>` : p.add ? `<small><span class="num">+${p.add}</span> جديد في هذا اليوم</small>` : ''}`;
         tip.style.top = ty + '%'; tip.style.left = lx + '%'; tip.style.setProperty('--tx', lx > 70 ? '-88%' : lx < 30 ? '-12%' : '-50%'); tip.style.setProperty('--ax', lx > 70 ? '88%' : lx < 30 ? '12%' : '50%'); tip.classList.toggle('below', ty < 45);
       };
       const at = e => { const r = svg.getBoundingClientRect(); return Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * (pts.length - 1)); };
@@ -166,9 +169,11 @@
       box.onfocus = () => show(ki);
     };
     sel.onchange = () => { OS.local.set('kpi-days-' + o.t, +sel.value); draw(); };
-    card.onclick = e => { if (!e.target.closest('select,label,a,.kch')) OS.go(o.href); };
+    card.onclick = e => { if (o.href && !e.target.closest('select,label,a,.kch')) OS.go(o.href); };
     draw();
+    return { draw, set: v => { sel.value = v; draw(); } };
   }
+  OS.kpi = { card: kpiCard, bind: bindKpi, periods: PERIODS };
 
   // ───────── overview ─────────
   R.overview = async page => {
@@ -310,7 +315,7 @@
     const groupOf = k => groups.find(g => g[2].includes(k)) || groups[0];
     let tab = rt.args[1] && groups.some(g => g[0] === rt.args[1] && !has(rt.args[1])) ? groups.find(g => g[0] === rt.args[1])[2][0] : has(rt.args[1]) ? rt.args[1] : 'overview';
     page.innerHTML = `<header class="dhead" style="--c:${h(d.color)}">${OS.deptMark(d, 'lg')}<div><nav class="crumbs"><a href="#/departments">الأقسام</a></nav><h1>${h(d.name)}</h1><p>${h(d.description)}${d.name_en ? ` · <span dir="ltr">${h(d.name_en)}</span>` : ''}</p>
-      <div class="rmeta">${d.lead_id ? `<span class="who">${OS.avatar(d.lead_id, 'xs')}المسؤول: ${h(OS.memberName(d.lead_id))}</span>` : ''}<span class="avs">${members.slice(0, 8).map(m => OS.avatar(m.member_id, 'xs')).join('')}</span><span class="tag">${d.access === 'team' ? OS.icon('lock', 'sm') + 'خاص بأعضائه' : 'مرئي للجميع'}</span>${d.archived_at ? '<span class="tag warn">مؤرشف</span>' : ''}</div></div>
+      <div class="rmeta">${d.lead_id ? `<span class="who">${OS.avatar(d.lead_id, 'xs')}المسؤول: ${h(OS.memberName(d.lead_id))}</span>` : ''}<span class="avs">${members.slice(0, 8).map(m => OS.avatar(m.member_id, 'xs')).join('')}</span><span class="tag">${d.access === 'team' ? OS.icon('lock', 'sm') + 'خاص بأعضائه' : 'مرئي للجميع'}</span>${OS.channels(d.channels || {}, ['email', 'whatsapp', 'website'])}${d.archived_at ? '<span class="tag warn">مؤرشف</span>' : ''}</div></div>
       ${canManage ? `<button class="btn ghost" data-a="edit">${OS.icon('edit')}تعديل القسم</button>` : ''}</header>
       ${tabsHtml(groups.map(([g, l]) => [g, l]), groupOf(tab)[0])}<div class="dseg"></div><div class="tabc"></div>`;
     const tc = OS.$('.tabc', page);

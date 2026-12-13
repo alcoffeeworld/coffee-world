@@ -113,9 +113,44 @@
     help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01',
     calc: 'M5 3h14v18H5zM8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18h4',
     file: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6',
-    image: 'M4 4h16v16H4zM4 16l5-5 4 4 2-2 5 5M15 9h.01'
+    image: 'M4 4h16v16H4zM4 16l5-5 4 4 2-2 5 5M15 9h.01',
+    wa: 'M3.5 20.5l1.4-4.2A8.5 8.5 0 1 1 8 19.3zM9.2 8.2c-.4 2.9 3.2 6.6 6.6 6.6l.9-1.5-2-1-.9.8a5 5 0 0 1-2.9-2.9l.8-.9-1-2z'
   };
   OS.icon = (n, cls = '') => `<svg class="i ${cls}${n === 'chev' ? ' dir' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n] || P.doc}"/></svg>`;
+  // official contact channels: the same fields with icons wherever something is added, clickable icons wherever it is shown
+  const digits = v => String(v || '').replace(/[^\d]/g, '').replace(/^00/, '');
+  const web = v => /^https?:\/\//i.test(v) ? v : 'https://' + v;
+  OS.CHAN = {
+    email: { label: 'البريد', icon: 'mail', type: 'email', ph: 'name@company.com', href: v => 'mailto:' + v },
+    whatsapp: { label: 'واتساب', icon: 'wa', type: 'tel', ph: '+974 5555 5555', href: v => 'https://wa.me/' + digits(v) },
+    website: { label: 'الموقع', icon: 'globe', type: 'url', ph: 'company.com', href: web },
+    phone: { label: 'اتصال', icon: 'phone', type: 'tel', ph: '+974', href: v => 'tel:+' + digits(v) },
+    linkedin: { label: 'LinkedIn', icon: 'link', type: 'url', ph: 'linkedin.com/company/…', href: web }
+  };
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  OS.channels = (o = {}, keys = ['email', 'whatsapp', 'website', 'phone', 'linkedin']) => {
+    const seen = new Set(), list = keys.filter(k => o?.[k] && String(o[k]).trim()).filter(k => { const v = k === 'phone' || k === 'whatsapp' ? digits(o[k]) : String(o[k]).trim(); if (seen.has(k + v) || (k === 'phone' && digits(o.whatsapp) === v)) return false; seen.add(k + v); return true; });
+    return list.length ? `<span class="oc-list">${list.map(k => { const c = OS.CHAN[k], v = String(o[k]).trim(); return `<a class="oc oc-${k}" href="${esc(c.href(v))}"${k === 'email' || k === 'phone' ? '' : ' target="_blank" rel="noopener noreferrer"'} data-tip="${esc(c.label + ': ' + v)}" aria-label="${esc(c.label + ': ' + v)}">${OS.icon(c.icon)}</a>`; }).join('')}</span>` : '';
+  };
+  OS.channelFields = (pfx, o = {}, keys = ['email', 'whatsapp', 'website']) => `<div class="fld"><span class="lbl">التواصل الرسمي</span><div class="oc-in">${keys.map(k => { const c = OS.CHAN[k]; return `<label class="oc-f oc-${k}"><span class="oc-i" aria-hidden="true">${OS.icon(c.icon)}</span><input class="inp" id="${pfx}-${k}" type="${c.type === 'url' ? 'text' : c.type}" dir="ltr" value="${esc(o?.[k] || '')}" placeholder="${esc(c.ph)}" aria-label="${esc(c.label)}"></label>`; }).join('')}</div></div>`;
+  OS.channelValues = (root, pfx, keys = ['email', 'whatsapp', 'website']) => {
+    const out = {};
+    for (const k of keys) {
+      const el = root.querySelector('#' + pfx + '-' + k); if (!el) continue;
+      let v = el.value.trim(); if (!v) { out[k] = ''; continue; }
+      if (k === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { el.focus(); OS.toast('اكتب البريد بشكل صحيح', 'bad'); return null; }
+      if ((k === 'whatsapp' || k === 'phone') && digits(v).length < 7) { el.focus(); OS.toast('اكتب رقم واتساب صحيحًا مع رمز الدولة', 'bad'); return null; }
+      if (k === 'website' || k === 'linkedin') v = web(v);
+      out[k] = v;
+    }
+    return out;
+  };
+  OS.editChannels = (r, done) => {
+    const keys = r.type_key === 'contact' ? ['email', 'whatsapp', 'phone', 'linkedin'] : ['email', 'whatsapp', 'website'];
+    const dl = OS.dialog({ title: 'التواصل الرسمي · ' + r.title, body: OS.channelFields('ce', r.data, keys), foot: '<button class="btn ghost" data-c>إلغاء</button><button class="btn pri" data-ok>حفظ</button>' });
+    dl.el.querySelector('[data-c]').onclick = () => dl.close();
+    dl.el.querySelector('[data-ok]').onclick = async () => { const v = OS.channelValues(dl.el, 'ce', keys); if (!v) return; try { await OS.patchData(r, v); dl.close(); OS.toast('حُفظ'); done?.(); } catch (e) { OS.fail(e); } };
+  };
   OS.ICONS = Object.keys(P).filter(k => !['x', 'more', 'chev', 'chevd', 'plus', 'up', 'down', 'drag', 'logout', 'menu', 'side', 'info', 'help', 'trend', 'moon', 'done'].includes(k));
 
   // ───────── errors ─────────

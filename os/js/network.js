@@ -211,12 +211,12 @@
         <div class="lgrid"><label class="fld"><span>السوق</span><select class="inp sel" id="na-m"><option value="">— بدون —</option>${ms.map(m => `<option value="${m.id}" data-c="${h(OS.norm(m.data?.country || ''))}">${h(m.title)}</option>`).join('')}</select></label>
         <label class="fld"><span>القسم</span><select class="inp sel" id="na-d"><option value="">— بدون —</option>${ds.map(x => `<option value="${x.id}"${x.id === (preset.dept || myD[0]) ? ' selected' : ''}>${h(x.name)}</option>`).join('')}</select></label></div>
         <label class="fld"><span>المسؤول</span><select class="inp sel" id="na-o"><option value="">— بدون —</option>${OS.meta.members.filter(m => m.active !== false).map(m => `<option value="${m.id}"${m.id === me ? ' selected' : ''}>${h(m.name || m.email)}</option>`).join('')}</select></label>
+        ${OS.channelFields('na', preset)}
         <details class="nmore"><summary>${OS.icon('user', 'sm')}جهة اتصال (اختياري)</summary><div class="lgrid">
           <label class="fld"><span>الاسم</span><input class="inp" id="na-pn" maxlength="200"></label>
           <label class="fld"><span>المسمى الوظيفي</span><input class="inp" id="na-pj" maxlength="120"></label>
-          <label class="fld"><span>البريد</span><input class="inp" id="na-pe" type="email" dir="ltr"></label>
-          <label class="fld"><span>الهاتف أو واتساب</span><input class="inp" id="na-pp" type="tel" dir="ltr" placeholder="+966"></label></div></details>
-        <p class="muted sm">باقي التفاصيل (الموقع، التحقق، التقييم…) تضيفها من ملف الشركة بعد الحفظ.</p></div>`,
+</div>${OS.channelFields('nap', {}, ['email', 'whatsapp'])}</details>
+        <p class="muted sm">باقي التفاصيل (التحقق، التقييم…) تضيفها من ملف الشركة بعد الحفظ.</p></div>`,
       foot: '<button class="btn ghost" data-c>إلغاء</button><button class="btn ghost" data-ok="open">حفظ وفتح</button><button class="btn pri" data-ok="save">حفظ</button>',
       onClose: () => res(saved)
     });
@@ -230,15 +230,17 @@
       const rels = OS.$$('.nrels input:checked', d.el).map(x => x.value);
       const dup = OS.store.list('company').find(c => OS.norm(c.title) === OS.norm(title));
       if (dup && !await OS.confirm(`توجد شركة باسم «${dup.title}» (${dup.code}). هل تريد إنشاء سجل جديد رغم ذلك؟`, { ok: 'إنشاء سجل جديد' })) return;
+      const ch = OS.channelValues(d.el, 'na'), pch = OS.channelValues(d.el, 'nap', ['email', 'whatsapp']); if (!ch || !pch) return;
       ok.disabled = true;
       try {
         const data = { relations: rels.map(k => REL[k].key), country: $('#na-c').value.trim(), sector: $('#na-s').value.trim() };
+        for (const [k, v] of Object.entries(ch)) if (v) data[k] = v;
         rels.forEach(k => { data[REL[k].field] = REL[k].stages[0]; });
         if (rels.includes('supplier')) data.roles = ['مورد']; else if (rels.includes('customer')) data.roles = ['عميل محتمل']; else if (rels.includes('partner')) data.roles = ['شريك تجاري'];
         const dep = $('#na-d').value;
         const c = await OS.saveRecord({ type_key: 'company', title, owner_id: $('#na-o').value || null }, { data, depts: dep ? [dep] : [] });
         const m = $('#na-m').value; if (m) await OS.links.add(m, c.id, 'related');
-        const pn = $('#na-pn').value.trim(), pe = $('#na-pe').value.trim(), pp = $('#na-pp').value.trim();
+        const pn = $('#na-pn').value.trim(), pe = pch.email, pp = pch.whatsapp;
         if (pn || pe || pp) await OS.saveRecord({ type_key: 'contact', title: pn || pe || pp }, { data: { company: c.id, job_title: $('#na-pj').value.trim(), email: pe, phone: pp, whatsapp: pp }, depts: dep ? [dep] : [] });
         saved = c; OS.toast('تمت إضافة «' + title + '»'); d.close();
         if (ok.dataset.ok === 'open') OS.go('#/r/' + c.id);
@@ -272,7 +274,7 @@
         <div><dt>المسؤول</dt><dd>${c.owner_id ? OS.avatar(c.owner_id, 'xs') + h(OS.memberName(c.owner_id)) : '<span class="nil">—</span>'}</dd></div>
         <div><dt>آخر تواصل</dt><dd>${last ? `${OS.fmt.date(last)} <small class="muted">(${ago(last)})</small>` : '<span class="nil">—</span>'} <a class="link sm" href="#/r/${c.id}/ncomm">سجّل تواصلًا</a></dd></div>
         <div><dt>الخطوة القادمة</dt><dd>${nx ? `${nx.id ? `<a href="#/r/${nx.id}">${h(nx.text)}</a>` : h(nx.text)}${nx.date ? ` · <span class="${late(nx.date) ? 'late' : ''}">${OS.fmt.date(nx.date)}</span>` : ''}` : '<span class="nil">—</span>'} ${OS.can('create') ? `<button class="link sm" data-a="task">${OS.icon('plus', 'sm')}مهمة متابعة</button>` : ''}</dd></div>
-        <div><dt>الموقع الإلكتروني</dt><dd>${c.data?.website ? `<a href="${h(OS.F.href ? OS.F.href(c.data.website) : c.data.website)}" target="_blank" rel="noopener noreferrer" dir="ltr">${h(String(c.data.website).replace(/^https?:\/\//, ''))}</a>` : '<span class="nil">—</span>'}</dd></div>
+        <div><dt>التواصل الرسمي</dt><dd>${OS.channels(c.data, ['email', 'whatsapp', 'website']) || `<span class="nil">—</span>${can ? ' <button class="link sm" data-a="chan">إضافة</button>' : ''}`}</dd></div>
       </dl>
       ${unverified ? `<div class="note">${OS.icon('alert')}<span>مورد ${c.data?.verification ? `«${h(c.data.verification)}»` : 'غير متحقق منه'}. وجود الشركة على منصة تجارية ليس دليلًا كافيًا على موثوقيتها. وثّق مصادر التحقق في بياناتها.</span></div>` : ''}
     </section>`;
@@ -291,6 +293,7 @@
       if (mk) { try { await OS.links.add(mk.dataset.mk, c.id, 'related'); OS.toast('تم الربط بالسوق'); re(); } catch (er) { OS.fail(er); } return; }
       const a = e.target.closest('[data-a]')?.dataset.a;
       if (a === 'mk') { const m = await OS.pickRecord({ type: 'market', exclude: ms.map(x => x.id), title: 'ربط سوق' }); if (m) { try { await OS.links.add(m.id, c.id, 'related'); OS.toast('تم الربط بالسوق'); re(); } catch (er) { OS.fail(er); } } }
+      if (a === 'chan') return OS.editChannels(c, re);
       if (a === 'task') { const due = new Date(Date.now() + 2 * 864e5).toISOString(); const n = await OS.quickCreate('task', { title: 'متابعة ' + c.title, due_at: due, depts: c._depts, linkTo: { from: 'new', to: c.id, kind: 'task' }, noDraft: true }); if (n) re(); }
     };
   };

@@ -1768,7 +1768,7 @@ button.wbtn:hover{border-color:var(--forest);color:var(--forest);background:var(
 
 /* ───────── overview: «يحتاج انتباهك» + «من الطلب إلى الصفقة» ───────── */
 .hgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-bottom:16px}
-.hcard{margin:0}.hcard .ch small{font-weight:500}
+.hgrid>.hcard{margin:0!important;align-self:stretch}.hcard{margin:0}.hcard .ch small{font-weight:500}
 .hcard .ch h3{display:flex;align-items:center;gap:8px}
 .hsum{font-size:12px;font-weight:600;min-width:22px;height:22px;padding:0 7px;border-radius:11px;display:inline-grid;place-items:center;background:var(--soft);color:var(--muted)}
 .hatt{list-style:none;margin:0;padding:0}

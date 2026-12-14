@@ -39,7 +39,7 @@
   const has = v => v != null && v !== '';
 
   S.on = d => !!d && (d.modules || []).includes('social');
-  S.tabs = (d, canManage) => S.on(d) && canManage ? [['sperf', 'الأداء'], ['saccts', 'حساباتنا'], ['swatch', 'المنافسون'], ...((d.modules || []).includes('content') ? [['scal', 'تقويم المحتوى']] : []), ['sbench', 'المقارنة'], ['sfeed', 'المحفوظات والفرص']] : [];
+  S.tabs = (d, canManage) => S.on(d) && canManage ? [['sperf', 'الأداء'], ['saccts', 'حساباتنا'], ['swatch', 'المنافسون'], ['scal', 'تقويم المحتوى'], ['sbench', 'المقارنة'], ['sfeed', 'المحفوظات والفرص']] : [];
 
   // ───────── data ─────────
   const cache = {};

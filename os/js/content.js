@@ -1,7 +1,8 @@
-/* Coffee OS: content calendar inside the media department (تقويم المحتوى).
+/* Coffee OS: content calendar in every department's media side (تقويم المحتوى).
    One page: an idea bank to jot ideas down, an editor to develop them, and a month calendar
-   to place them by drag and drop. It works on the site's one content plan (public.ideas),
-   the same bank and calendar the admin dashboard uses. */
+   to place them by drag and drop. Each department has its own bank and calendar; all of them
+   live in the site's one content plan (public.ideas, tagged by department), which the admin
+   dashboard also uses. The content department (Media & Growth) can also see every department. */
 (function () {
   const S = OS.social; if (!S) return;
   const sb = () => OS.sb, q = OS.q, h = OS.h;
@@ -23,7 +24,17 @@
   const plats = i => (i.platforms || []).map(plat).join('');
 
   let IDEAS = [];
-  const load = async () => (IDEAS = await q(sb().from('ideas').select('*').order('created_at', { ascending: false })));
+  const isHub = d => (d.modules || []).includes('content');
+  const load = async (d, dep) => {
+    let x = sb().from('ideas').select('*').order('created_at', { ascending: false });
+    if (!isHub(d)) x = x.eq('department_id', d.id);
+    else if (dep === 'mine') x = x.or(`department_id.eq.${d.id},department_id.is.null`);
+    else if (dep !== 'all') x = x.eq('department_id', dep);
+    const keep = !isHub(d) ? i => i.department_id === d.id : dep === 'mine' ? i => !i.department_id || i.department_id === d.id : dep === 'all' ? () => true : i => i.department_id === dep;
+    return (IDEAS = (await q(x)).filter(keep));
+  };
+  const depOf = i => OS.dept(i.department_id);
+  const depTag = i => { const x = depOf(i); return x ? `<span class="ccdep" style="--dc:${h(x.color)}">${h(x.name)}</span>` : ''; };
   const save = async (id, patch) => {
     const r = await q(id ? sb().from('ideas').update(patch).eq('id', id).select().single() : sb().from('ideas').insert(patch).select().single());
     const k = IDEAS.findIndex(x => x.id === r.id); if (k > -1) IDEAS[k] = r; else IDEAS.unshift(r);
@@ -32,14 +43,19 @@
 
   // ───────── the page ─────────
   async function page(el, d, ctx) {
-    const st = el._st && el._st.d === d.id ? el._st : (el._st = { d: d.id, m: new Date(new Date().getFullYear(), new Date().getMonth(), 1), f: 'all' });
-    if (!ctx.cached) { try { await load(); } catch (e) { el.innerHTML = `<div class="sempty">${OS.icon('lock')}<b>تقويم المحتوى غير متاح</b><p>${h(OS.errText(e))}</p></div>`; return; } }
+    const st = el._st && el._st.d === d.id ? el._st : (el._st = { d: d.id, m: new Date(new Date().getFullYear(), new Date().getMonth(), 1), f: 'all', dep: 'mine' });
+    const hub = isHub(d), wide = hub && st.dep !== 'mine';
+    st.newDep = hub && st.dep !== 'mine' && st.dep !== 'all' ? st.dep : d.id;
+    if (!ctx.cached) { try { await load(d, st.dep); } catch (e) { el.innerHTML = `<div class="sempty">${OS.icon('lock')}<b>تقويم المحتوى غير متاح</b><p>${h(OS.errText(e))}</p></div>`; return; } }
+    WIDE = wide;
     const bank = IDEAS.filter(i => !i.scheduled_at && i.stage !== 'منشور');
     const shown = st.f === 'all' ? bank : bank.filter(i => i.stage === st.f);
     const y = st.m.getFullYear(), m = st.m.getMonth();
     const inMonth = IDEAS.filter(i => i.scheduled_at && new Date(i.scheduled_at).getFullYear() === y && new Date(i.scheduled_at).getMonth() === m);
-    el.innerHTML = `<div class="ch tabhead"><div><h3>تقويم المحتوى</h3><p class="muted sm">اكتب الفكرة في البنك، طوّرها، ثم اسحبها إلى يوم النشر.</p></div>
+    const deps = hub ? OS.meta.departments.filter(x => !x.archived_at && x.id !== d.id && (x.modules || []).includes('social')) : [];
+    el.innerHTML = `<div class="ch tabhead"><div><h3>تقويم المحتوى</h3><p class="muted sm">بنك أفكار وتقويم خاصّان بقسم ${h(d.name)}: اكتب الفكرة، طوّرها، ثم اسحبها إلى يوم النشر.</p></div>
         <div class="acts"><button class="btn pri" data-a="new">${OS.icon('plus')}فكرة جديدة</button></div></div>
+      ${hub ? `<div class="ccdeps" role="tablist" aria-label="عرض أفكار"><span class="muted sm">عرض:</span>${[['mine', 'قسمنا', d.color], ['all', 'كل الأقسام', ''], ...deps.map(x => [x.id, x.name, x.color])].map(([k, l, c]) => `<button type="button" role="tab" data-dep="${k}" aria-selected="${st.dep === k}" class="${st.dep === k ? 'on' : ''}">${c ? `<i style="--dc:${h(c)}"></i>` : ''}${h(l)}</button>`).join('')}</div>` : ''}
       <div class="cc">
         <aside class="card ccbank" data-drop="bank" aria-label="بنك الأفكار">
           <div class="ccbh"><h4>بنك الأفكار <span class="num">${bank.length}</span></h4><small class="muted">أفكار بدون موعد · اسحبها إلى التقويم</small></div>
@@ -58,9 +74,10 @@
     bind(el, d, ctx);
   }
 
+  let WIDE = false;
   const card = i => `<li class="ccard" data-i="${i.id}" tabindex="0" style="--sc:${SC[i.stage] || '#83919a'}"><b>${h(i.title)}</b>
-    <span class="ccm"><span class="ccst">${h(i.stage)}</span>${i.format ? `<span>${h(i.format)}</span>` : ''}<span class="ccpl">${plats(i)}</span>${i.priority === 1 ? '<span class="cchi">أولوية عالية</span>' : ''}</span>${OS.icon('drag', 'ccgrip')}</li>`;
-  const chip = i => { const t = new Date(i.scheduled_at); return `<button type="button" class="cchip${i.stage === 'منشور' ? ' pub' : ''}" data-i="${i.id}" style="--sc:${SC[i.stage] || '#83919a'}" title="${h(i.title)} · ${h(i.stage)}"><time dir="ltr">${hm(t)}</time><span>${h(i.title)}</span></button>`; };
+    <span class="ccm"><span class="ccst">${h(i.stage)}</span>${i.format ? `<span>${h(i.format)}</span>` : ''}<span class="ccpl">${plats(i)}</span>${i.priority === 1 ? '<span class="cchi">أولوية عالية</span>' : ''}${WIDE ? depTag(i) : ''}</span>${OS.icon('drag', 'ccgrip')}</li>`;
+  const chip = i => { const t = new Date(i.scheduled_at); return `<button type="button" class="cchip${i.stage === 'منشور' ? ' pub' : ''}" data-i="${i.id}" style="--sc:${SC[i.stage] || '#83919a'}" title="${h(i.title)} · ${h(i.stage)}${WIDE && depOf(i) ? ' · ' + h(depOf(i).name) : ''}"><time dir="ltr">${WIDE && depOf(i) ? `<i class="ccdd" style="--dc:${h(depOf(i).color)}"></i>` : ''}${hm(t)}</time><span>${h(i.title)}</span></button>`; };
 
   function grid(y, m) {
     const start = weekStart(new Date(y, m, 1)), tk = dayKey(new Date()), by = {};
@@ -85,17 +102,18 @@
     form.onsubmit = async e => {
       e.preventDefault(); const inp = OS.$('#cc-q', el), t = inp.value.trim(); if (!t) return inp.focus();
       inp.disabled = true;
-      try { await save(null, { title: t, stage: 'فكرة', goal: 'محتوى' }); el._st.f = 'all'; await re(); OS.$('#cc-q', el).focus(); OS.toast('أُضيفت إلى بنك الأفكار'); }
+      try { await save(null, { title: t, stage: 'فكرة', goal: 'محتوى', department_id: el._st.newDep }); el._st.f = 'all'; await re(); OS.$('#cc-q', el).focus(); OS.toast('أُضيفت إلى بنك الأفكار'); }
       catch (er) { inp.disabled = false; OS.fail(er); }
     };
     el.onclick = e => {
       if (el._dragged) { el._dragged = false; return; }
       const t = e.target;
-      if (t.closest('[data-a=new]')) return editor({}, re);
+      const dp = t.closest('[data-dep]'); if (dp) { el._st.dep = dp.dataset.dep; el._st.f = 'all'; return page(el, d, Object.assign({}, ctx, { cached: false })); }
+      if (t.closest('[data-a=new]')) return editor({ department_id: el._st.newDep }, re);
       const mb = t.closest('[data-m]'); if (mb) { const v = +mb.dataset.m, s = el._st; s.m = v ? new Date(s.m.getFullYear(), s.m.getMonth() + v, 1) : new Date(new Date().getFullYear(), new Date().getMonth(), 1); return re(); }
       const f = t.closest('[data-f]'); if (f) { el._st.f = f.dataset.f; return re(); }
-      const ad = t.closest('[data-add]'); if (ad) return editor({ scheduled_at: at(ad.dataset.add) }, re);
-      const dm = t.closest('[data-day]'); if (dm) return dayList(dm.dataset.day, re);
+      const ad = t.closest('[data-add]'); if (ad) return editor({ scheduled_at: at(ad.dataset.add), department_id: el._st.newDep }, re);
+      const dm = t.closest('[data-day]'); if (dm) return dayList(dm.dataset.day, re, el._st.newDep);
       const it = t.closest('[data-i]'); if (it) return editor(IDEAS.find(x => x.id === it.dataset.i), re);
     };
     el.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('.ccard')) editor(IDEAS.find(x => x.id === e.target.dataset.i), re); };
@@ -141,13 +159,13 @@
     el.oncontextmenu = e => { if (e.target.closest('.ccard,.cchip') && e.pointerType !== 'mouse') e.preventDefault(); };
   }
 
-  function dayList(key, re) {
+  function dayList(key, re, dayDep) {
     const its = IDEAS.filter(i => i.scheduled_at && dayKey(new Date(i.scheduled_at)) === key).sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at));
     const [y, m, dd] = key.split('-').map(Number);
     const dl = OS.dialog({ title: `${DAYS[(new Date(y, m - 1, dd).getDay() + 1) % 7]} ${dd} ${MONTHS[m - 1]}`, body: `<div class="ccdaylist">${its.map(chip).join('')}</div>`, foot: `<button class="btn ghost" data-add>${OS.icon('plus')}فكرة في هذا اليوم</button>` });
     dl.el.onclick = e => {
       const c = e.target.closest('[data-i]'); if (c) { dl.close(); return editor(IDEAS.find(x => x.id === c.dataset.i), re); }
-      if (e.target.closest('[data-add]')) { dl.close(); editor({ scheduled_at: at(key) }, re); }
+      if (e.target.closest('[data-add]')) { dl.close(); editor({ scheduled_at: at(key), department_id: dayDep }, re); }
     };
   }
 
@@ -158,7 +176,7 @@
     const opt = (list, v) => `<option value="">—</option>${list.map(x => `<option${x === v ? ' selected' : ''}>${h(x)}</option>`).join('')}`;
     const ta = (id, label, v, ph, rows = 3) => `<label class="fld"><span>${label}</span><textarea class="inp" id="${id}" rows="${rows}" placeholder="${h(ph)}">${h(v || '')}</textarea></label>`;
     const dl = OS.sheet({
-      title: isNew ? 'فكرة جديدة' : 'تطوير الفكرة',
+      title: (isNew ? 'فكرة جديدة' : 'تطوير الفكرة') + (depOf(i) ? ' · ' + depOf(i).name : ''),
       body: `<label class="fld"><span>الفكرة</span><input class="inp big" id="ce-t" maxlength="200" value="${h(i.title)}" placeholder="مثال: قصة أول كوب في الفرع الجديد"></label>
         <div class="fld"><span>المرحلة</span><div class="ccsteps" role="radiogroup" aria-label="المرحلة">${STAGES.map(([s, c, hint], k) => `<button type="button" role="radio" data-s="${s}" aria-checked="${s === i.stage}" class="${s === i.stage ? 'on' : ''}${STAGES.findIndex(x => x[0] === i.stage) > k ? ' done' : ''}" style="--sc:${c}" title="${hint}"><span class="num">${k + 1}</span>${s}</button>`).join('')}</div></div>
         <div class="fld"><span>المنصات</span><div class="ccpls">${PL.map(([k, l]) => `<button type="button" data-p="${k}" aria-pressed="${(i.platforms || []).includes(k)}" class="${(i.platforms || []).includes(k) ? 'on' : ''}">${plat(k)}${l}</button>`).join('')}</div></div>
@@ -199,7 +217,7 @@
       const dv = $('#ce-d').value;
       let url = $('#ce-u').value.trim(); if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
       const row = { title, stage, platforms: ps, format: $('#ce-f').value, pillar: $('#ce-pi').value, priority: +$('#ce-pr').value, angle: $('#ce-a').value.trim(), research: $('#ce-r').value.trim(), hook: $('#ce-h').value.trim(), cta: $('#ce-c').value.trim(), caption: $('#ce-cap').value.trim(), hashtags: $('#ce-tag').value.trim(), published_url: url, scheduled_at: dv ? at(dv, $('#ce-tm').value) : null };
-      if (isNew) row.goal = 'محتوى';
+      if (isNew) { row.goal = 'محتوى'; row.department_id = i.department_id; }
       const b = $('[data-ok]'); b.disabled = true;
       try { await save(i.id, row); dl.close(); OS.toast(isNew ? (row.scheduled_at ? 'أُضيفت إلى التقويم' : 'أُضيفت إلى بنك الأفكار') : 'تم الحفظ'); re(); }
       catch (er) { b.disabled = false; OS.fail(er); }

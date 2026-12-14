@@ -34,11 +34,12 @@
     other: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 12h17M12 3.5c2.6 2.3 3.5 5.3 3.5 8.5s-.9 6.2-3.5 8.5c-2.6-2.3-3.5-5.3-3.5-8.5s.9-6.2 3.5-8.5z" fill="none" stroke="currentColor" stroke-width="1.6"/>'
   };
   const logo = (p, cls = '') => { const x = P[p] || P.other; return `<span class="slogo ${cls}" style="--c:${x[2]}" title="${h(x[0])}" aria-label="${h(x[0])}"><svg viewBox="0 0 24 24" aria-hidden="true">${G[p] || G.other}</svg></span>`; };
+  S.logo = logo; S.P = P;
   const sum = a => a.reduce((s, v) => s + (v || 0), 0);
   const has = v => v != null && v !== '';
 
   S.on = d => !!d && (d.modules || []).includes('social');
-  S.tabs = (d, canManage) => S.on(d) && canManage ? [['sperf', 'الأداء'], ['saccts', 'حساباتنا'], ['swatch', 'المنافسون'], ['sbench', 'المقارنة'], ['sfeed', 'المحفوظات والفرص']] : [];
+  S.tabs = (d, canManage) => S.on(d) && canManage ? [['sperf', 'الأداء'], ['saccts', 'حساباتنا'], ['swatch', 'المنافسون'], ...((d.modules || []).includes('content') ? [['scal', 'تقويم المحتوى']] : []), ['sbench', 'المقارنة'], ['sfeed', 'المحفوظات والفرص']] : [];
 
   // ───────── data ─────────
   const cache = {};

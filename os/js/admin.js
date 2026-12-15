@@ -27,32 +27,43 @@
     try { p = await q(sb().rpc('os_department_delete_preview', { p_dept: d.id })); } catch (e) { OS.fail(e); return false; }
     const n = k => Number(p?.[k] || 0), need = n('records_only') + n('categories') + n('social') + n('files') + n('mentions') > 0;
     const others = OS.meta.departments.filter(x => x.id !== d.id && !x.archived_at).sort(OS.by('sort'));
-    if (need && !others.length) { OS.toast('لا يوجد قسم آخر تُنقل إليه محتوياته', 'bad'); return false; }
-    const rows = [['records_only', 'سجلات تخص هذا القسم وحده', 'تُنقل'], ['records_shared', 'سجلات مشتركة مع أقسام أخرى', 'تبقى في أقسامها الأخرى'], ['categories', 'تصنيفات', 'تُنقل'],
-      ['social', 'حسابات ومنافسون في الإعلام', 'تُنقل'], ['files', 'ملفات مرتبطة', 'تُنقل'], ['mentions', 'سجلات تشير إلى القسم', 'تُحوَّل إلى القسم الجديد'], ['members', 'أعضاء', 'يُزالون من القسم فقط، ولا تُحذف حساباتهم']].filter(([k]) => n(k));
+    const has = need || n('ideas') > 0;
+    // what happens to each kind of content, when moving it (mv) and when deleting it with the department (rm)
+    const rows = [['records_only', 'سجلات تخص هذا القسم وحده', 'تُنقل', 'تُحذف'], ['records_shared', 'سجلات مشتركة مع أقسام أخرى', 'تبقى في أقسامها الأخرى', 'تبقى في أقسامها الأخرى'], ['categories', 'تصنيفات', 'تُنقل', 'تُحذف'],
+      ['social', 'حسابات ومنافسون في الإعلام', 'تُنقل', 'تُحذف'], ['ideas', 'أفكار المحتوى', 'تُنقل', 'تُحذف'], ['files', 'ملفات مرتبطة', 'تُنقل', 'يُفك ارتباطها'], ['mentions', 'سجلات تشير إلى القسم', 'تُحوَّل إلى القسم الجديد', 'تبقى كما هي'], ['members', 'أعضاء', 'يُزالون من القسم فقط، ولا تُحذف حساباتهم', 'يُزالون من القسم فقط، ولا تُحذف حساباتهم']].filter(([k]) => n(k));
+    const list = rm => `<ul class="ddlist">${rows.map(([k, l, mv, del]) => `<li><b class="num">${n(k)}</b><span>${l}</span><small class="${rm && del !== mv && del.startsWith('تُحذف') ? 'bad' : 'muted'}">${rm ? del : mv}</small></li>`).join('')}</ul>`;
     return new Promise(res => {
       let ok = false;
       const dl = OS.dialog({
         title: 'حذف القسم نهائيًا',
         body: `<div class="ddel"><div class="ddhead">${OS.deptMark(d, 'lg')}<div><b>${h(d.name)}</b><small class="muted">${h(d.description || '')}</small></div></div>
-          ${rows.length ? `<ul class="ddlist">${rows.map(([k, l, w]) => `<li><b class="num">${n(k)}</b><span>${l}</span><small class="muted">${w}</small></li>`).join('')}</ul>` : '<p class="muted">القسم فارغ، لا شيء فيه يُنقل.</p>'}
-          ${need ? `<label class="fld"><span>انقل محتوياته إلى</span><select class="inp sel" id="ddto"><option value="">اختر قسمًا…</option>${others.map(x => `<option value="${x.id}">${h(x.name)}</option>`).join('')}</select></label>` : ''}
-          ${(d.modules || []).includes('content') ? `<div class="infobox sm">${OS.icon('info')}<span>هذا القسم <b>صاحب خطة المحتوى</b>. ${need ? 'تنتقل هي وأفكاره إلى القسم الذي تختاره أعلاه.' : 'بعد الحذف اختر قسمًا آخر لها من «تعديل القسم» ← «صاحب خطة المحتوى». أفكاره تبقى محفوظة وتظهر هناك.'}</span></div>` : ''}
+          ${has ? `<div class="subtabs ddmode" role="tablist"><button type="button" class="on" data-m="mv">انقل محتوياته</button><button type="button" data-m="rm">احذفه مع كل محتوياته</button></div>` : ''}
+          <div id="ddrows">${rows.length ? list(false) : '<p class="muted">القسم فارغ، لا شيء فيه يُنقل.</p>'}</div>
+          ${has ? `<label class="fld" id="ddtof"><span>انقل محتوياته إلى${need ? '' : ' <small class="muted">(اختياري)</small>'}</span><select class="inp sel" id="ddto"><option value="">اختر قسمًا…</option>${others.map(x => `<option value="${x.id}">${h(x.name)}</option>`).join('')}</select></label>` : ''}
+          <div class="infobox sm bad" id="ddrm" hidden>${OS.icon('alert')}<span>سيُحذف القسم وكل ما يخصه وحده نهائيًا${(d.modules || []).includes('content') ? '، ومعه خطة المحتوى وأفكارها. بعدها اختر قسمًا جديدًا «صاحب خطة المحتوى» من تعديل القسم' : ''}. السجلات المشتركة مع أقسام أخرى تبقى فيها.</span></div>
+          ${(d.modules || []).includes('content') ? `<div class="infobox sm" id="ddcon">${OS.icon('info')}<span>هذا القسم <b>صاحب خطة المحتوى</b>. ${need ? 'تنتقل هي وأفكاره إلى القسم الذي تختاره أعلاه.' : 'بعد الحذف اختر قسمًا آخر لها من «تعديل القسم» ← «صاحب خطة المحتوى». أفكاره تبقى محفوظة وتظهر هناك.'}</span></div>` : ''}
           <div class="infobox sm bad">${OS.icon('alert')}<span>الحذف لا يمكن التراجع عنه. إن أردت إخفاء القسم فقط مع إمكانية استعادته فاختر «أرشفة القسم» من تعديل القسم.</span></div>
           <label class="fld"><span>اكتب اسم القسم للتأكيد</span><input class="inp" id="ddname" autocomplete="off" placeholder="${h(d.name)}"></label></div>`,
         foot: `<span class="sp"></span><button class="btn ghost" data-c>إلغاء</button><button class="btn danger" data-ok disabled>حذف نهائيًا</button>`, onClose: () => res(ok)
       });
       const $ = s => OS.$(s, dl.el), go = $('[data-ok]');
-      const check = () => { go.disabled = $('#ddname').value.trim() !== d.name.trim() || (need && !$('#ddto').value); };
+      let rm = false;
+      const check = () => { go.disabled = $('#ddname').value.trim() !== d.name.trim() || (!rm && need && !$('#ddto').value); };
       $('#ddname').oninput = check; if ($('#ddto')) $('#ddto').onchange = check;
+      dl.el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+        rm = b.dataset.m === 'rm'; dl.el.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b));
+        $('#ddrows').innerHTML = list(rm); $('#ddtof').hidden = rm; $('#ddrm').hidden = !rm; if ($('#ddcon')) $('#ddcon').hidden = rm;
+        go.textContent = rm ? 'احذفه مع محتوياته' : 'حذف نهائيًا'; check();
+      });
       $('[data-c]').onclick = () => dl.close();
       go.onclick = async () => {
         go.disabled = true;
         try {
-          const to = need ? $('#ddto').value : null;
-          await q(sb().rpc('os_department_delete', { p_dept: d.id, p_move_to: to }));
+          const to = !rm && $('#ddto') ? $('#ddto').value || null : null;
+          if (rm) await q(sb().rpc('os_department_purge', { p_dept: d.id, p_name: $('#ddname').value }));
+          else await q(sb().rpc('os_department_delete', { p_dept: d.id, p_move_to: to }));
           await reloadMeta(); ok = true; dl.close();
-          OS.toast('حُذف القسم' + (to ? ' ونُقلت محتوياته إلى «' + OS.dept(to)?.name + '»' : ''));
+          OS.toast(rm ? 'حُذف القسم مع محتوياته' : 'حُذف القسم' + (to ? ' ونُقلت محتوياته إلى «' + OS.dept(to)?.name + '»' : ''));
           if (location.hash.includes(d.id)) OS.go('#/departments'); else OS.render();
         } catch (e) { go.disabled = false; OS.fail(e); }
       };

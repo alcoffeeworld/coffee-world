@@ -37,6 +37,7 @@
         body: `<div class="ddel"><div class="ddhead">${OS.deptMark(d, 'lg')}<div><b>${h(d.name)}</b><small class="muted">${h(d.description || '')}</small></div></div>
           ${rows.length ? `<ul class="ddlist">${rows.map(([k, l, w]) => `<li><b class="num">${n(k)}</b><span>${l}</span><small class="muted">${w}</small></li>`).join('')}</ul>` : '<p class="muted">القسم فارغ، لا شيء فيه يُنقل.</p>'}
           ${need ? `<label class="fld"><span>انقل محتوياته إلى</span><select class="inp sel" id="ddto"><option value="">اختر قسمًا…</option>${others.map(x => `<option value="${x.id}">${h(x.name)}</option>`).join('')}</select></label>` : ''}
+          ${(d.modules || []).includes('content') ? `<div class="infobox sm">${OS.icon('info')}<span>هذا القسم <b>صاحب خطة المحتوى</b>. ${need ? 'تنتقل هي وأفكاره إلى القسم الذي تختاره أعلاه.' : 'بعد الحذف اختر قسمًا آخر لها من «تعديل القسم» ← «صاحب خطة المحتوى». أفكاره تبقى محفوظة وتظهر هناك.'}</span></div>` : ''}
           <div class="infobox sm bad">${OS.icon('alert')}<span>الحذف لا يمكن التراجع عنه. إن أردت إخفاء القسم فقط مع إمكانية استعادته فاختر «أرشفة القسم» من تعديل القسم.</span></div>
           <label class="fld"><span>اكتب اسم القسم للتأكيد</span><input class="inp" id="ddname" autocomplete="off" placeholder="${h(d.name)}"></label></div>`,
         foot: `<span class="sp"></span><button class="btn ghost" data-c>إلغاء</button><button class="btn danger" data-ok disabled>حذف نهائيًا</button>`, onClose: () => res(ok)
@@ -69,7 +70,8 @@
         <div class="row3"><label class="fld"><span>المسؤول</span><select class="inp sel" id="dlead"><option value="">—</option>${OS.meta.members.filter(m => m.active).map(m => `<option value="${m.id}"${m.id === d.lead_id ? ' selected' : ''}>${h(m.name || m.email)}</option>`).join('')}</select></label>
           <label class="fld"><span>الوصول</span><select class="inp sel" id="dacc"><option value="team"${d.access !== 'all' ? ' selected' : ''}>خاص بأعضاء القسم</option><option value="all"${d.access === 'all' ? ' selected' : ''}>مرئي لكل الأعضاء</option></select></label>
           <label class="fld"><span>اللون</span><input class="inp" type="color" id="dcol" value="${h(d.color || '#2b3a45')}"></label></div>
-        ${OS.can('manage_settings') && OS.meta.departments.some(x => Array.isArray(x.modules)) ? `<label class="ck"><input type="checkbox" id="dsoc"${!d.id || (d.modules || []).includes('social') ? ' checked' : ''}><span>الإعلام <small class="muted">حسابات القسم على المنصات وأداؤها ومرصد منافسيه، لمديري القسم فقط</small></span></label>` : ''}
+        ${OS.can('manage_settings') && OS.meta.departments.some(x => Array.isArray(x.modules)) ? `<label class="ck"><input type="checkbox" id="dsoc"${!d.id || (d.modules || []).includes('social') ? ' checked' : ''}><span>الإعلام <small class="muted">حسابات القسم على المنصات وأداؤها ومرصد منافسيه، لمديري القسم فقط</small></span></label>
+          <label class="ck"><input type="checkbox" id="dcon"${(d.modules || []).includes('content') ? ' checked' : ''}><span>صاحب خطة المحتوى <small class="muted">من تقويم المحتوى فيه يُتابَع تقويم كل الأقسام. قسم واحد فقط${OS.meta.departments.some(x => x.id !== d.id && (x.modules || []).includes('content')) ? '، واختياره هنا ينقله من «' + h(OS.meta.departments.find(x => x.id !== d.id && (x.modules || []).includes('content')).name) + '»' : ''}</small></span></label>` : ''}
         ${OS.meta.departments.some(x => x.channels !== undefined) ? OS.channelFields('dch', d.channels || {}) : ''}
         <div class="fld"><span class="lbl">الصورة الرمزية</span>
           <div class="avpick"><span id="avprev"></span><div class="subtabs" role="tablist"><button type="button" data-avm="icon">أيقونة</button><button type="button" data-avm="image">صورة</button></div></div>
@@ -110,7 +112,7 @@
       const row = { name, name_en: OS.$('#de', dl.el).value.trim(), description: OS.$('#dd', dl.el).value.trim(), lead_id: OS.$('#dlead', dl.el).value || null, access: OS.$('#dacc', dl.el).value, color: OS.$('#dcol', dl.el).value, icon: OS.$('input[name=ic]:checked', dl.el)?.value || 'grid', avatar: mode === 'image' ? avatar : null };
       if (mode === 'image' && !avatar) return OS.toast('اختر صورة أو ارجع إلى الأيقونة', 'bad');
       if (OS.$('#dch-email', dl.el)) { const ch = OS.channelValues(dl.el, 'dch'); if (!ch) return; row.channels = Object.fromEntries(Object.entries(ch).filter(([, v]) => v)); }
-      const soc = OS.$('#dsoc', dl.el); if (soc) { const ms = (d.modules || []).filter(x => x !== 'social'); row.modules = soc.checked ? [...ms, 'social'] : ms; }
+      const soc = OS.$('#dsoc', dl.el), con = OS.$('#dcon', dl.el); if (soc) { const ms = (d.modules || []).filter(x => x !== 'social' && x !== 'content'); row.modules = [...ms, ...(soc.checked || con?.checked ? ['social'] : []), ...(con?.checked ? ['content'] : [])]; }
       try {
         let id = d.id;
         if (isNew) { row.sort = OS.meta.departments.length; id = (await q(sb().from('os_departments').insert(row).select().single())).id; }
@@ -220,7 +222,7 @@
     const can = OS.can('manage_settings'), ds = OS.meta.departments.slice().sort(OS.by('sort'));
     el.innerHTML = `${can ? '' : locked('الأقسام')}<section class="card"><div class="ch"><h3>الأقسام <small>${ds.length}</small></h3>${can ? `<button class="btn sm pri" data-a="add">${OS.icon('plus')}قسم جديد</button>` : ''}</div>
       <ul class="slist">${ds.map((d, i) => `<li class="${d.archived_at ? 'arch' : ''}">${OS.deptMark(d)}<div><b>${h(d.name)}</b><small>${h(d.description || d.name_en)}</small></div>
-        <span class="tag">${d.access === 'team' ? 'خاص' : 'عام'}</span>${d.archived_at ? '<span class="tag warn">مؤرشف</span>' : ''}${d.lead_id ? OS.avatar(d.lead_id, 'xs') : ''}
+        ${(d.modules || []).includes('content') ? `<span class="tag ok" title="من تقويم المحتوى فيه يُتابَع تقويم كل الأقسام">${OS.icon('calendar', 'sm')}صاحب خطة المحتوى</span>` : ''}<span class="tag">${d.access === 'team' ? 'خاص' : 'عام'}</span>${d.archived_at ? '<span class="tag warn">مؤرشف</span>' : ''}${d.lead_id ? OS.avatar(d.lead_id, 'xs') : ''}
         ${can ? `<button class="btn icon sm ghost" data-up="${i}" aria-label="أعلى" ${i ? '' : 'disabled'}>${OS.icon('up')}</button><button class="btn icon sm ghost" data-dn="${i}" aria-label="أسفل" ${i < ds.length - 1 ? '' : 'disabled'}>${OS.icon('down')}</button><button class="btn icon sm ghost" data-e="${d.id}" aria-label="تعديل">${OS.icon('edit')}</button>` : ''}${OS.meta.me.role === 'owner' ? `<button class="btn icon sm ghost danger" data-del="${d.id}" aria-label="حذف القسم" title="حذف القسم">${OS.icon('trash')}</button>` : ''}</li>`).join('')}</ul></section>`;
     el.onclick = async e => {
       if (e.target.closest('[data-a=add]')) return OS.deptDialog();

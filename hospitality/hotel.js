@@ -11,7 +11,7 @@ window.HOTEL = (function () {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pad = n => String(n).padStart(2, '0');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const FONT = "'IBM Plex Sans Arabic',Inter,sans-serif";
+  const FONT = "'Thmanyah Serif Text','IBM Plex Sans Arabic',Inter,sans-serif";
   const f1 = n => (+n).toFixed(1);
   const poly = pts => 'M' + pts.map(p => f1(p[0]) + ' ' + f1(p[1])).join('L') + 'Z';
   const hex6 = c => c.length === 4 ? '#' + [...c.slice(1)].map(x => x + x).join('') : c;

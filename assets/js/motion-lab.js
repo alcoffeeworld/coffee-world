@@ -37,7 +37,7 @@
   });
 
   /* ---------- 3. chapter rail: where you are, and how far through it ---------- */
-  const CH = [['world', 'الأخبار'], ['map', 'الخريطة'], ['trade', 'التجارة'], ['cafe', 'المقاهي'], ['journey', 'رحلة كوب'], ['contact', 'التواصل']]
+  const CH = [['world', 'المعالجة'], ['map', 'الخريطة'], ['trade', 'التجارة'], ['cafe', 'المقاهي'], ['journey', 'رحلة كوب'], ['contact', 'التواصل']]
     .map(([id, name]) => ({ id, name, el: document.getElementById(id) })).filter(c => c.el);
   const rail = document.createElement('nav');
   rail.className = 'chap'; rail.setAttribute('aria-label', 'أقسام الصفحة');

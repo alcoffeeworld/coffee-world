@@ -9,7 +9,7 @@ window.SCALE = (function () {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
-  const FONT = "'IBM Plex Sans Arabic',Inter,sans-serif";
+  const FONT = "'Thmanyah Serif Text','IBM Plex Sans Arabic',Inter,sans-serif";
   const V = Object.fromEntries(S.inputs.map(i => [i.k, i.v]));
   const RATE = Object.fromEntries(S.rates.map(r => [r.k, r.v]));
   let model = 'periodic', level = '', lastHtml = '';

@@ -4,7 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f2e9">
 <script>document.documentElement.dir="rtl";document.documentElement.lang="ar";</script>
+<link rel="icon" type="image/png" href="assets/brand/icon.png"><link rel="apple-touch-icon" href="assets/brand/icon.png">
 <title>عالم القهوة</title>
+<script src="assets/js/letters.js?v=1"></script>
 <meta name="description" content="قصص القهوة وأسواقها، استيراد وتصدير محاصيل البن ومنتجات المقاهي، ومحتوى يقرّب الناس من تجربة كل مقهى.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,13 +17,13 @@
    IDEA a coffee bar's prep line: cherry, bean, roast, grind, shot, cup
    PICTURE hero scene animating the whole prep sequence in one loop
    COLOUR cream ground, forest, roast brown, cherry accent, agri green
-   TYPE IBM Plex Sans Arabic throughout, weight contrast
+   TYPE Thmanyah Serif Text throughout (IBM Plex Sans Arabic until it loads), weight contrast
    LAYOUT laptop: copy right / prep scene left; phone: copy, scene, step chips */
 :root{color-scheme:light;--cream:#f5f2e9;--cream2:#faf8f3;--forest:#23382c;--forest2:#1b2c22;--agri:#a4ad87;--roast:#35271f;--cherry:#b84732;--sand:#d6c6ac;--muted:#5e675c;--ink:#1e1a16;--line:#23271f24;--line2:#23271f4d;--r:16px;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{direction:rtl;scroll-behavior:smooth;scroll-padding-top:72px}
-body{direction:rtl;margin:0;background:var(--cream);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{direction:rtl;margin:0;background:var(--cream);color:var(--ink);font:16px/1.7 "Thmanyah Serif Text","IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{font-weight:600;line-height:1.25;text-wrap:balance}
 a{color:inherit}
@@ -53,7 +55,7 @@ a:hover .arr,button:hover .arr{transform:translateX(-4px)}
 .hdr.on{background:color-mix(in srgb,var(--cream) 90%,transparent);backdrop-filter:blur(8px);box-shadow:0 1px 0 var(--line)}
 .hdr .wrap{display:flex;align-items:center;gap:28px;height:68px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem;color:var(--forest);text-decoration:none}
-.brand img{width:26px}
+.brand img.logo{width:auto;height:44px;display:block}
 .nav{margin-inline-start:auto}
 .nav ul{display:flex;gap:clamp(14px,2vw,30px);list-style:none;margin:0;padding:0}
 .nav a{text-decoration:none;font-size:.95rem;opacity:.85;position:relative;padding-block:6px}
@@ -255,7 +257,7 @@ a:hover .arr,button:hover .arr{transform:translateX(-4px)}
 .cupfig{position:relative;margin-inline-start:0;width:min(100%,440px,calc((100vh - 190px)*600/520));aspect-ratio:600/520}
 .cupsvg{position:absolute;inset:0;width:100%;height:100%;direction:ltr;overflow:visible}
 .cupsvg .ticks{color:#a19782}
-.cupsvg .tk text{font:600 13px "IBM Plex Sans Arabic",sans-serif;fill:currentColor;paint-order:stroke;stroke:#fbf8f1cc;stroke-width:3px}
+.cupsvg .tk text{font:600 13px "Thmanyah Serif Text","IBM Plex Sans Arabic",sans-serif;fill:currentColor;paint-order:stroke;stroke:#fbf8f1cc;stroke-width:3px}
 .cupsvg .tk.on{color:var(--cherry)}
 .cl{position:absolute;right:76.7%;margin-top:-18px;display:grid;justify-items:start;gap:2px;width:min(205px,16.5vw);text-align:right;border:0;background:none;cursor:pointer;padding:4px 6px;border-radius:12px;color:var(--roast)}
 .cl .cw{display:flex;align-items:center;gap:8px;white-space:nowrap}
@@ -444,9 +446,9 @@ legend{font-weight:600;color:var(--forest);margin-bottom:10px;padding:0}
 .mapbox .pin{cursor:pointer}
 .mapbox .pin .ring{fill:none;stroke:var(--cherry);stroke-width:1.4;opacity:0}
 .mapbox .pin.sel .ring{opacity:1}
-.mapbox .pn{font:600 9px "IBM Plex Sans Arabic",sans-serif;fill:var(--roast);paint-order:stroke;stroke:#f5f2e9;stroke-width:3px;opacity:0;transition:opacity .3s}
+.mapbox .pn{font:600 9px "Thmanyah Serif Text","IBM Plex Sans Arabic",sans-serif;fill:var(--roast);paint-order:stroke;stroke:#f5f2e9;stroke-width:3px;opacity:0;transition:opacity .3s}
 .mapbox.zoomed .pn{opacity:1}
-.mapbox .lbl{font:600 11px "IBM Plex Sans Arabic",sans-serif;fill:#6e6553;paint-order:stroke;stroke:#ebe7da;stroke-width:3px}
+.mapbox .lbl{font:600 11px "Thmanyah Serif Text","IBM Plex Sans Arabic",sans-serif;fill:#6e6553;paint-order:stroke;stroke:#ebe7da;stroke-width:3px}
 .mapbox .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
 .zoom{position:absolute;z-index:4;top:12px;left:12px;display:grid;gap:4px;background:#fffffff0;border:1px solid var(--line);border-radius:14px;padding:4px;box-shadow:0 10px 24px -14px #23271f66}
 .zoom button{width:38px;height:38px;border:0;border-radius:10px;background:none;cursor:pointer;font-size:1.25rem;line-height:1;color:var(--forest);display:grid;place-items:center}
@@ -624,10 +626,9 @@ legend{font-weight:600;color:var(--forest);margin-bottom:10px;padding:0}
 
 <header class="hdr" id="hdr"><span class="prog" id="prog"></span>
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="عالم القهوة، العودة للأعلى"><img src="assets/coffee/beans/roasted-bean-34.svg" alt="">عالم القهوة</a>
+    <a class="brand" href="#top" aria-label="عالم القهوة، العودة للأعلى"><img class="logo" src="assets/brand/logo-sm.png" alt="عالم القهوة" width="151" height="112"></a>
     <nav class="nav" aria-label="التنقل الرئيسي">
       <ul>
-        <li><a href="#world">الأخبار والقصص</a></li>
         <li><a href="#map">خريطة القهوة</a></li><li><a href="#trade">التجارة والتوريد</a></li>
         <li><a href="#cafe">محتوى المقاهي</a></li>
         <li><a href="#journey">رحلة كوب</a></li>
@@ -704,18 +705,6 @@ legend{font-weight:600;color:var(--forest);margin-bottom:10px;padding:0}
 
 <section class="band" id="world">
   <div class="wrap">
-    <div class="head rv">
-      <h2 class="h2">القصة تبدأ قبل أول رشفة<span class="slot" data-t="g"></span></h2>
-      <p class="lead">كيف ينتقل البن من المزرعة إلى المحمصة؟ وليه بعض البلدان تصدّر حبوب البن، بينما بلدان ثانية تبيعها بعد التحميص بقيمة أعلى؟ هنا نشارك الأخبار والقصص ونشرح القرارات اللي تغيّر المنتج والسوق وتجربة المقهى.</p>
-    </div>
-    <div class="news">
-      <article class="feat rv" id="feat" aria-live="polite">
-        <div class="feat__img"><img id="fImg" alt=""></div>
-        <div class="feat__body"><span class="cat" id="fCat"></span><h3 id="fTitle"></h3><p id="fDesc"></p><a class="link" id="fNext" href="#world"></a></div>
-      </article>
-      <div class="list" id="list" role="tablist" aria-label="الأخبار والقصص"></div>
-    </div>
-    <div class="allnews"><a class="btn ghost" href="news.html">كل الأخبار والقصص <span class="arr">←</span></a></div>
     <div class="facts">
       <div class="panel rv" id="procj">
         <h3>المعالجة تقرّر الطعم قبل التحميص</h3>
@@ -970,8 +959,8 @@ legend{font-weight:600;color:var(--forest);margin-bottom:10px;padding:0}
 
 <footer class="ftr">
   <div class="wrap">
-    <div><a class="brand" href="#top"><img src="assets/coffee/beans/roasted-bean-34.svg" alt="">عالم القهوة</a><p>علامة متخصصة في صناعة القهوة: قصص وأسواق، استيراد وتصدير، ومحتوى للمقاهي.</p></div>
-    <nav aria-label="روابط الأقسام"><ul><li><a href="news.html">كل الأخبار</a></li><li><a href="#map">خريطة القهوة</a></li><li><a href="#trade">التجارة والتوريد</a></li><li><a href="#cafe">محتوى المقاهي</a></li><li><a href="#journey">رحلة كوب</a></li><li><a href="#contact">تواصل معنا</a></li></ul></nav>
+    <div><a class="brand" href="#top"><img class="logo" src="assets/brand/logo-sm-light.png" alt="عالم القهوة" width="151" height="112"></a><p>علامة متخصصة في صناعة القهوة: قصص وأسواق، استيراد وتصدير، ومحتوى للمقاهي.</p></div>
+    <nav aria-label="روابط الأقسام"><ul><li><a href="#map">خريطة القهوة</a></li><li><a href="#trade">التجارة والتوريد</a></li><li><a href="#cafe">محتوى المقاهي</a></li><li><a href="#journey">رحلة كوب</a></li><li><a href="#contact">تواصل معنا</a></li></ul></nav>
     <details class="cred"><summary>مصادر الصور</summary><p>صور فوتوغرافية من Unsplash (Unsplash License): <a href="https://unsplash.com/photos/Sf0scDJC7ig">@roedyrustam</a>، <a href="https://unsplash.com/photos/7I0rU4R1OA8">@monazme</a>، <a href="https://unsplash.com/photos/qbC9hh0aRiY">@louishansel</a>، <a href="https://unsplash.com/photos/T3fFz5W0Foc">@unidentifieduser</a>، <a href="https://unsplash.com/photos/c0nwj_lC9jk">@joeyzzz</a>، <a href="https://unsplash.com/photos/8w7WZKoW2xI">@haberdoedas</a>، <a href="https://unsplash.com/photos/IxtmPV7YDaM">@nate_dumlao</a>، <a href="https://unsplash.com/photos/yO89RdM_eqs">@philhearing</a>، <a href="https://unsplash.com/photos/wusOJ-2uY6w">@amayli</a>، <a href="https://unsplash.com/photos/W4M99SqkoKY">@nicsandman20</a>.</p></details>
     <div class="legal">© 2026 عالم القهوة</div>
   </div>
@@ -996,35 +985,6 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
 menu.addEventListener('click',()=>{const o=hdr.classList.toggle('open');menu.setAttribute('aria-expanded',o);menu.setAttribute('aria-label',o?'إغلاق القائمة':'فتح القائمة')});
 $$('.nav a').forEach(a=>a.addEventListener('click',()=>{hdr.classList.remove('open');menu.setAttribute('aria-expanded','false')}));
 
-/* news: latest 4 from the dashboard (sample stories until the database is connected) */
-{
-  const NA=window.NewsAPI,list=$('#list');let stories=[],items=[],cur=-1;
-  const href=s=>'article.html?id='+encodeURIComponent(s.id);
-  const pic=s=>{const u=NA.safeUrl(s.cover_url);return{full:u,thumb:u.startsWith('assets/photography/')?u.replace(/\.webp$/,'-900.webp'):u}};
-  function show(i,anim=true){
-    if(i===cur||!stories[i])return;cur=i;const s=stories[i],im=pic(s);
-    items.forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-selected',k===i)});
-    const img=$('#fImg');img.removeAttribute('srcset');img.src=im.full||'';img.alt=s.cover_alt||'';img.hidden=!im.full;
-    if(im.full.startsWith('assets/photography/')){img.srcset=`${im.thumb} 900w, ${im.full} 1600w`;img.sizes='(max-width:900px) 92vw, 680px'}
-    $('#fCat').textContent=s.category;$('#fTitle').textContent=s.title;$('#fDesc').textContent=s.excerpt;
-    const a=$('#fNext');a.href=href(s);a.innerHTML='اقرأ الخبر كاملًا <span class="arr">←</span>';
-    if(G&&anim&&!reduce){
-      G.fromTo('.feat__img',{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0 0 0 0%)',duration:.7,ease:'power3.out'});
-      G.fromTo('.feat__body > *',{y:12,opacity:0},{y:0,opacity:1,duration:.5,stagger:.06,ease:'power2.out'});
-    }
-  }
-  function render(arr){
-    stories=arr||[];cur=-1;
-    if(!stories.length){$('#feat').hidden=true;list.innerHTML='<p class="lead">ما في أخبار منشورة بعد.</p>';return}
-    list.innerHTML=stories.map((s,i)=>`<button class="item" role="tab" data-i="${i}" aria-selected="false">${pic(s).thumb?`<img src="${NA.esc(pic(s).thumb)}" alt="">`:'<span></span>'}<span><span class="cat">${NA.esc(s.category)}</span><b>${NA.esc(s.title)}</b></span></button>`).join('');
-    items=$$('.item',list);
-    items.forEach(b=>{b.addEventListener('click',()=>show(+b.dataset.i));b.addEventListener('dblclick',()=>{location.href=href(stories[+b.dataset.i])})});
-    show(0,false);
-    if(window.ScrollTrigger)ScrollTrigger.refresh();
-  }
-  render(NA.SAMPLE.slice(0,4));
-  if(NA.ready)NA.latest(4).then(render).catch(()=>{});
-}
 
 /* numbers */
 const fmt=(n,d,s)=>n.toFixed(d)+(s||'');

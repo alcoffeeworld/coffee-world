@@ -11,7 +11,7 @@
 [hidden]{display:none!important}
 html{direction:rtl;-webkit-text-size-adjust:100%}
 html[dir=ltr]{direction:ltr}
-body{margin:0;background:var(--canvas);color:var(--ink);font:14.5px/1.65 "IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{margin:0;background:var(--canvas);color:var(--ink);font:14.5px/1.65 "Thmanyah Serif Text","IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3,h4,p{margin:0}
 h1,h2,h3,h4{font-weight:600;line-height:1.35;text-wrap:balance}
 a{color:var(--forest);text-decoration:none}
@@ -924,7 +924,7 @@ details.more{margin-top:16px}details.more>summary{cursor:pointer;color:var(--mut
 [data-theme=dark] img{opacity:.94}
 
 /* ───── English, left to right (Phase 4) ───── */
-[dir=ltr] body{font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif}
+[dir=ltr] body{font-family:"Thmanyah Serif Text","IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif}
 [dir=ltr] .i.dir{transform:scaleX(-1)}[dir=ltr] .i.dir.flip{transform:none}
 [dir=ltr] .i.flip:not(.dir){transform:none}
 [dir=ltr] select.sel{background-position:right 9px center;padding-left:12px;padding-right:30px}
@@ -1672,7 +1672,7 @@ button.wbtn:hover{border-color:var(--forest);color:var(--forest);background:var(
 .qdoc{--ink:#1f2421;--mut:#6b706c;--ln:#e3e0d8;--acc:#7a4a2a;--bg2:#f7f4ee;
   width:210mm;max-width:100%;min-height:297mm;background:#fff;color:var(--ink);padding:16mm 15mm;box-shadow:0 2px 24px rgba(0,0,0,.12);border-radius:4px;
   font-size:10.5pt;line-height:1.55;display:flex;flex-direction:column;gap:7mm}
-.qdoc[lang=en]{font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif}
+.qdoc[lang=en]{font-family:"Thmanyah Serif Text","IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif}
 .qdoc h1,.qdoc h4,.qdoc p,.qdoc dl{margin:0}
 .qdoc h4{font-size:8.5pt;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);margin-bottom:2mm}
 .qd-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;padding-bottom:5mm;border-bottom:2px solid var(--acc)}

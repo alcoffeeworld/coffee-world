@@ -6,6 +6,7 @@
 <script>document.documentElement.dir="rtl";document.documentElement.lang="ar";</script>
 <link rel="icon" type="image/png" href="assets/brand/icon.png"><link rel="apple-touch-icon" href="assets/brand/icon.png">
 <title>عالم القهوة</title>
+<script src="assets/js/letters.js?v=1"></script>
 <meta name="description" content="قصص القهوة وأسواقها، استيراد وتصدير محاصيل البن ومنتجات المقاهي، ومحتوى يقرّب الناس من تجربة كل مقهى.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,13 +17,13 @@
    IDEA a coffee bar's prep line: cherry, bean, roast, grind, shot, cup
    PICTURE hero scene animating the whole prep sequence in one loop
    COLOUR cream ground, forest, roast brown, cherry accent, agri green
-   TYPE IBM Plex Sans Arabic throughout, weight contrast
+   TYPE Thmanyah Serif Text throughout (IBM Plex Sans Arabic until it loads), weight contrast
    LAYOUT laptop: copy right / prep scene left; phone: copy, scene, step chips */
 :root{color-scheme:light;--cream:#f5f2e9;--cream2:#faf8f3;--forest:#23382c;--forest2:#1b2c22;--agri:#a4ad87;--roast:#35271f;--cherry:#b84732;--sand:#d6c6ac;--muted:#5e675c;--ink:#1e1a16;--line:#23271f24;--line2:#23271f4d;--r:16px;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{direction:rtl;scroll-behavior:smooth;scroll-padding-top:72px}
-body{direction:rtl;margin:0;background:var(--cream);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{direction:rtl;margin:0;background:var(--cream);color:var(--ink);font:16px/1.7 "Thmanyah Serif Text","IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{font-weight:600;line-height:1.25;text-wrap:balance}
 a{color:inherit}
@@ -256,7 +257,7 @@ a:hover .arr,button:hover .arr{transform:translateX(-4px)}
 .cupfig{position:relative;margin-inline-start:0;width:min(100%,440px,calc((100vh - 190px)*600/520));aspect-ratio:600/520}
 .cupsvg{position:absolute;inset:0;width:100%;height:100%;direction:ltr;overflow:visible}
 .cupsvg .ticks{color:#a19782}
-.cupsvg .tk text{font:600 13px "IBM Plex Sans Arabic",sans-serif;fill:currentColor;paint-order:stroke;stroke:#fbf8f1cc;stroke-width:3px}
+.cupsvg .tk text{font:600 13px "Thmanyah Serif Text","IBM Plex Sans Arabic",sans-serif;fill:currentColor;paint-order:stroke;stroke:#fbf8f1cc;stroke-width:3px}
 .cupsvg .tk.on{color:var(--cherry)}
 .cl{position:absolute;right:76.7%;margin-top:-18px;display:grid;justify-items:start;gap:2px;width:min(205px,16.5vw);text-align:right;border:0;background:none;cursor:pointer;padding:4px 6px;border-radius:12px;color:var(--roast)}
 .cl .cw{display:flex;align-items:center;gap:8px;white-space:nowrap}
@@ -445,9 +446,9 @@ legend{font-weight:600;color:var(--forest);margin-bottom:10px;padding:0}
 .mapbox .pin{cursor:pointer}
 .mapbox .pin .ring{fill:none;stroke:var(--cherry);stroke-width:1.4;opacity:0}
 .mapbox .pin.sel .ring{opacity:1}
-.mapbox .pn{font:600 9px "IBM Plex Sans Arabic",sans-serif;fill:var(--roast);paint-order:stroke;stroke:#f5f2e9;stroke-width:3px;opacity:0;transition:opacity .3s}
+.mapbox .pn{font:600 9px "Thmanyah Serif Text","IBM Plex Sans Arabic",sans-serif;fill:var(--roast);paint-order:stroke;stroke:#f5f2e9;stroke-width:3px;opacity:0;transition:opacity .3s}
 .mapbox.zoomed .pn{opacity:1}
-.mapbox .lbl{font:600 11px "IBM Plex Sans Arabic",sans-serif;fill:#6e6553;paint-order:stroke;stroke:#ebe7da;stroke-width:3px}
+.mapbox .lbl{font:600 11px "Thmanyah Serif Text","IBM Plex Sans Arabic",sans-serif;fill:#6e6553;paint-order:stroke;stroke:#ebe7da;stroke-width:3px}
 .mapbox .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
 .zoom{position:absolute;z-index:4;top:12px;left:12px;display:grid;gap:4px;background:#fffffff0;border:1px solid var(--line);border-radius:14px;padding:4px;box-shadow:0 10px 24px -14px #23271f66}
 .zoom button{width:38px;height:38px;border:0;border-radius:10px;background:none;cursor:pointer;font-size:1.25rem;line-height:1;color:var(--forest);display:grid;place-items:center}

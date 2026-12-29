@@ -11,7 +11,7 @@ window.DEAL = (function () {
   const pad = n => String(n).padStart(2, '0');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const OR = '#F45124', SKY = '#D3E5E6', CR = '#F5F1E7', CH = '#344D52', CH2 = '#4b666b', BE = '#e2d7c6', BE2 = '#cdbfaa', TE = '#76abae', WH = '#fbf8f2';
-  const FONT = 'IBM Plex Sans Arabic,Inter,sans-serif';
+  const FONT = 'Thmanyah Serif Text,IBM Plex Sans Arabic,Inter,sans-serif';
 
   const STAGES = [
     { k: 'REQUEST & REQUIREMENTS', t: ['شاركنا احتياجاتك', 'Share your needs'],

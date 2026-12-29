@@ -11,9 +11,9 @@
   --line:#3038411a;--line2:#30384138;
   --gold:#ff5722;--accent:#FF5722;--sky:#D5E6E7;--sky2:#76ABAE;--sky3:#E6F0F0;--sand:#EFE8DD;--sand2:#E2D7C6;
   --r:18px;--ease:cubic-bezier(.22,1,.36,1);
-  --font:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;
+  --font:"Thmanyah Serif Text","IBM Plex Sans Arabic","Inter",system-ui,sans-serif;
 }
-html[lang=en]{--font:"Inter","IBM Plex Sans Arabic",system-ui,sans-serif}
+html[lang=en]{--font:"Inter","Thmanyah Serif Text","IBM Plex Sans Arabic",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}

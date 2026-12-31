@@ -12,7 +12,7 @@ window.MAKING = (function () {
   const LINES = SD.MAKE, U = SD.MAKE_UI;
 
   /* colours: raw materials natural, machine silver, finished packs in brand colours */
-  const W = '#f7f4ee', W2 = '#e9e3d8', K = '#c8a678', K2 = '#ad8a5d', K3 = '#dcc4a0', G = '#a9a39a', G2 = '#8f897f', S = '#233127', S2 = '#435446', O = '#66742C', B = '#efe8dd', B2 = '#e2d7c6', GOLD = 'url(#mkGold)';
+  const W = '#f7f4ee', W2 = '#e9e3d8', K = '#c8a678', K2 = '#ad8a5d', K3 = '#dcc4a0', G = '#a9a39a', G2 = '#8f897f', S = '#233127', S2 = '#435446', O = '#556B2F', B = '#efe8dd', B2 = '#e2d7c6', GOLD = 'url(#mkGold)';
 
   /* ---------- small drawing helpers (product bottom sits on y = 0, centred on x = 0) ---------- */
   const P = (pts) => 'M' + pts.map(p => p.map(n => (+n).toFixed(1)).join(' ')).join('L') + 'Z';
@@ -197,12 +197,12 @@ window.MAKING = (function () {
     <rect x="226" y="86" width="548" height="282" rx="10" fill="none" stroke="url(#mkMetalH)" stroke-width="14"/>
     <rect x="233" y="93" width="534" height="268" rx="4" fill="url(#mkGlass)" stroke="#fff" stroke-opacity=".6"/>
     <g id="mkCover"><rect x="214" y="56" width="572" height="36" rx="8" fill="url(#mkMetal)"/><rect x="214" y="56" width="572" height="6" rx="3" fill="#fff" opacity=".6"/>
-      <circle cx="736" cy="74" r="7" fill="#9aa1a7"/><circle cx="736" cy="74" r="4" class="mk__led" fill="#66742C"/><rect x="250" y="68" width="120" height="12" rx="3" fill="#cfd4d8"/></g>
+      <circle cx="736" cy="74" r="7" fill="#9aa1a7"/><circle cx="736" cy="74" r="4" class="mk__led" fill="#556B2F"/><rect x="250" y="68" width="120" height="12" rx="3" fill="#cfd4d8"/></g>
     <g id="mkSideL"><rect x="196" y="96" width="26" height="272" rx="6" fill="url(#mkMetalH)"/></g>
     <g id="mkSideR"><rect x="778" y="96" width="26" height="272" rx="6" fill="url(#mkMetalH)"/></g>
   </g>
   <!-- stage label beside the working part -->
-  <g id="mkTag" transform="translate(640 128)"><g id="mkTagLine"><path d="M0 0L-80 60" stroke="#66742C" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="-80" cy="60" r="5" fill="#66742C"/></g><rect x="0" y="-18" width="1" height="36" fill="none"/><g id="mkTagBox"></g></g>
+  <g id="mkTag" transform="translate(640 128)"><g id="mkTagLine"><path d="M0 0L-80 60" stroke="#556B2F" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="-80" cy="60" r="5" fill="#556B2F"/></g><rect x="0" y="-18" width="1" height="36" fill="none"/><g id="mkTagBox"></g></g>
 </svg>`;
 
   const TAB_ICON = {
@@ -257,7 +257,7 @@ window.MAKING = (function () {
     /* the finished pack steps forward and grows */
     prod.setAttribute('transform', last ? 'translate(500 368) scale(1.12)' : 'translate(500 368)');
     $('#mkTagLine').setAttribute('opacity', s.tool === 'none' || s.tool === 'out' ? 0 : 1);
-    $('#mkTagBox').innerHTML = `<rect x="0" y="-16" width="${Math.max(80, t(s.t).length * 8 + 44)}" height="32" rx="16" fill="#233127"/><text x="16" y="5" fill="#66742C" font-size="13" font-weight="600" font-family="Inter,sans-serif" direction="ltr">${pad(i + 1)}</text><text x="40" y="5" fill="#efe8dd" font-size="13" font-family="IBM Plex Sans Arabic,Inter,sans-serif" ${AR ? 'direction="ltr"' : ''}>${esc(t(s.t))}</text>`;
+    $('#mkTagBox').innerHTML = `<rect x="0" y="-16" width="${Math.max(80, t(s.t).length * 8 + 44)}" height="32" rx="16" fill="#233127"/><text x="16" y="5" fill="#556B2F" font-size="13" font-weight="600" font-family="Inter,sans-serif" direction="ltr">${pad(i + 1)}</text><text x="40" y="5" fill="#efe8dd" font-size="13" font-family="IBM Plex Sans Arabic,Inter,sans-serif" ${AR ? 'direction="ltr"' : ''}>${esc(t(s.t))}</text>`;
     if (!reduce && !instant) {
       const pg = $('.mk__p', prod), tg = $('.mk__t', tool);
       pg.animate([{ opacity: 0, transform: 'translateX(-40px)' }, { opacity: 1, transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.22,1,.36,1)' });

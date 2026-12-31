@@ -20,7 +20,7 @@ const SYM = {
   pizza: sh(44, 112) + `<path d="M8 92L28 72H94L90 92Z" fill="var(--b)"/><path d="M8 92H90V108H8Z" fill="var(--a)"/>${gv('M8 92H90V108H8Z')}<path d="M90 92L94 72V88L90 108Z" fill="var(--c)"/><path d="M30 76H86" stroke="#000" stroke-opacity=".06"/>` + LG(`<path d="M48 76H70L67 86H44Z"/>`),
   fries: sh(26) + `<path d="M24 52Q50 42 76 52Z" fill="var(--c)"/>` + [[30, 28, -8], [38, 22, -3], [46, 18, 2], [54, 20, 5], [62, 26, 9], [42, 30, 0], [58, 32, 4]].map(([x, y, r]) => `<rect x="${x}" y="${y}" width="7" height="34" rx="2" fill="#f2c94c" transform="rotate(${r} ${x + 3} ${y + 30})"/><rect x="${x + 4.5}" y="${y}" width="2.5" height="34" rx="1" fill="#d9a93a" transform="rotate(${r} ${x + 3} ${y + 30})"/>`).join('') + `<path d="M22 52Q50 62 78 52L68 110H32Z" fill="var(--b)"/>${gv('M22 52Q50 62 78 52L68 110H32Z')}` + LG(`<circle cx="50" cy="84" r="7"/>`),
   sauce: sh(30) + `<path d="M24 80H76L69 110H31Z" fill="var(--a)"/>${gv('M24 80H76L69 110H31Z')}` + LG(rr(40, 90, 20, 8, 2, 'inherit')) + `<ellipse cx="50" cy="80" rx="28" ry="7" fill="var(--c)"/><ellipse cx="50" cy="78" rx="24" ry="5" fill="#fff" opacity=".35"/>`,
-  drink: sh(24) + `<rect x="56" y="4" width="5" height="40" rx="2.5" fill="var(--l,#66742C)" transform="rotate(14 58 40)"/><path d="M27 46Q50 18 73 46Z" fill="#fff" opacity=".75"/><path d="M30 48H70L64 110H36Z" fill="var(--a)"/>${gv('M30 48H70L64 110H36Z')}<path d="M31.6 66H68.4L66.4 90H33.6Z" fill="var(--b)"/>` + LG(`<circle cx="50" cy="78" r="6"/>`) + rr(25, 43, 50, 7, 3, 'var(--c)'),
+  drink: sh(24) + `<rect x="56" y="4" width="5" height="40" rx="2.5" fill="var(--l,#556B2F)" transform="rotate(14 58 40)"/><path d="M27 46Q50 18 73 46Z" fill="#fff" opacity=".75"/><path d="M30 48H70L64 110H36Z" fill="var(--a)"/>${gv('M30 48H70L64 110H36Z')}<path d="M31.6 66H68.4L66.4 90H33.6Z" fill="var(--b)"/>` + LG(`<circle cx="50" cy="78" r="6"/>`) + rr(25, 43, 50, 7, 3, 'var(--c)'),
   box: sh(42) + `<path d="M10 52 58 66 58 110 10 96Z" fill="var(--a)"/><path d="M58 66 92 50 92 94 58 110Z" fill="var(--c)"/><path d="M10 52 44 36 92 50 58 66Z" fill="var(--b)"/><path d="M10 64 58 78 92 62" fill="none" stroke="#000" stroke-opacity=".13" stroke-width=".8"/><path d="M10 52 58 66 92 50" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".6"/>` + LG(`<path d="M24 80 44 85.8 44 89.6 24 83.8Z"/><path d="M27 88 41 92 41 93.2 27 89.2Z" opacity=".7"/>`),
   mailer: sh(42) + `<path d="M10 52 58 66 58 110 10 96Z" fill="var(--a)"/><path d="M58 66 92 50 92 94 58 110Z" fill="var(--c)"/><path d="M10 52 44 36 92 50 58 66Z" fill="var(--b)"/><path d="M27 44 75 58" stroke="#efe3cb" stroke-width="7" opacity=".9"/><path d="M75 58V102" stroke="#e5d6b8" stroke-width="7" opacity=".75"/><path d="M18 78 36 83.3 36 94 18 88.7Z" fill="#fff" opacity=".85"/><path d="M21 82 33 85.5M21 85 30 87.6" stroke="#222" stroke-width=".8" opacity=".5"/>`,
   cup: sh(24) + `<path d="M27 38H73L67 110H33Z" fill="var(--a)"/>${gv('M27 38H73L67 110H33Z')}<path d="M29.4 60H70.6L68.3 88H31.7Z" fill="var(--b)"/>` + LG(`<circle cx="50" cy="74" r="6.5"/>`) + rr(23, 31, 54, 8, 2, 'var(--c)') + `<path d="M30 24H70L75 31H25Z" fill="var(--c)"/><path d="M30 24H70L75 31H25Z" fill="#fff" opacity=".2"/>`,
@@ -46,14 +46,14 @@ document.body.insertAdjacentHTML('afterbegin', SPRITE);
 /* colour presets */
 const C = {
   white: { a: '#f6f1e8', b: '#ffffff', c: '#d9ccb8' }, whitePlain: { a: '#f6f1e8', b: '#f6f1e8', c: '#e2d7c6' },
-  whiteG: { a: '#f6f1e8', b: '#e2d7c6', c: '#cdbfaa', l: '#66742C' }, whiteS: { a: '#f6f1e8', b: '#f6f1e8', c: '#d9ccb8' },
+  whiteG: { a: '#f6f1e8', b: '#e2d7c6', c: '#cdbfaa', l: '#556B2F' }, whiteS: { a: '#f6f1e8', b: '#f6f1e8', c: '#d9ccb8' },
   paper: { a: '#f6f1e8', b: '#233127', c: '#e2d7c6' }, paperK: { a: '#f6f1e8', b: '#cdbfaa', c: '#e2d7c6' }, paperG: { a: '#f6f1e8', b: '#233127', c: '#233127', l: '#efe8dd' },
-  kraft: { a: '#e2d7c6', b: '#efe8dd', c: '#cdbfaa' }, kraftG: { a: '#e2d7c6', b: '#233127', c: '#cdbfaa', l: '#66742C' },
-  green: { a: '#d9ccb8', b: '#efe8dd', c: '#b9a98f' }, greenG: { a: '#d9ccb8', b: '#efe8dd', c: '#b9a98f', l: '#66742C' },
+  kraft: { a: '#e2d7c6', b: '#efe8dd', c: '#cdbfaa' }, kraftG: { a: '#e2d7c6', b: '#233127', c: '#cdbfaa', l: '#556B2F' },
+  green: { a: '#d9ccb8', b: '#efe8dd', c: '#b9a98f' }, greenG: { a: '#d9ccb8', b: '#efe8dd', c: '#b9a98f', l: '#556B2F' },
   beige: { a: '#efe8dd', b: '#f7f3ec', c: '#d9ccb8' }, beigeG: { a: '#efe8dd', b: '#f7f3ec', c: '#d9ccb8', l: '#233127' },
-  char: { a: '#233127', b: '#efe8dd', c: '#17221b' }, charG: { a: '#233127', b: '#435446', c: '#17221b', l: '#66742C' },
+  char: { a: '#233127', b: '#efe8dd', c: '#17221b' }, charG: { a: '#233127', b: '#435446', c: '#17221b', l: '#556B2F' },
   amber: { a: '#e8dccb', b: '#d9ccb8', c: '#233127', l: '#233127' },
-  clearG: { a: '#f4efe6', b: '#e8dccb', c: '#233127', l: '#66742C' }, clearPlain: { a: '#f1ece3', b: '#f4efe6', c: '#e2d7c6' },
+  clearG: { a: '#f4efe6', b: '#e8dccb', c: '#233127', l: '#556B2F' }, clearPlain: { a: '#f1ece3', b: '#f4efe6', c: '#e2d7c6' },
   steelCap: { a: '#f4efe6', b: '#e8dccb', c: '#cdbfaa' },
   sage: { a: '#e8dccb', b: '#f7f3ec', c: '#b9a98f' }, sageL: { a: '#e8dccb', b: '#f7f3ec', c: '#b9a98f', l: '#233127' },
   stone: { a: '#efe8dd', b: '#faf7f2', c: '#cdbfaa' }, stoneG: { a: '#efe8dd', b: '#faf7f2', c: '#cdbfaa', l: '#233127' },
@@ -177,14 +177,14 @@ buildHero();
 /* one stage, three scenes: protect, present, serve the use */
 const JOBS = (() => {
   const nest = (sym, pre, x, y, w, id = '') => { const c = typeof pre === 'string' ? C[pre] : pre; return `<svg ${id ? `id="${id}"` : ''} x="${x}" y="${y}" width="${w}" height="${w * 1.2}" viewBox="0 0 100 120" style="${Object.entries(c).map(([k, v]) => `--${k}:${v}`).join(';')};overflow:visible"><use href="#p-${sym}"/></svg>` };
-  const star = (x, y, r) => `<path class="jb__spark" d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="#66742C"/>`;
-  const brand = { a: '#324236', b: '#435446', c: '#1c2820', l: '#66742C' };
+  const star = (x, y, r) => `<path class="jb__spark" d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="#556B2F"/>`;
+  const brand = { a: '#324236', b: '#435446', c: '#1c2820', l: '#556B2F' };
   $('#jobsList').innerHTML = SD.ROLES.map((w, i) => `<li data-i="${i}" tabindex="0" role="button"><span class="jobs__n" dir="ltr">${pad(i + 1)}</span><div><h3>${esc(t(w.t))}</h3><p>${esc(t(w.d))}</p></div></li>`).join('');
   $('#jobsStage').innerHTML = `<svg viewBox="0 0 600 470" id="jobsSvg">
     <defs><radialGradient id="jbStand" cx="50%" cy="30%" r="70%"><stop offset="0" stop-color="#fbf8f2"/><stop offset=".55" stop-color="#efe8dd"/><stop offset="1" stop-color="#d9cdb9"/></radialGradient></defs>
     <ellipse id="jbStand" cx="300" cy="412" rx="250" ry="30" fill="url(#jbStand)"/>
     <g id="jb1">
-      <g id="jbRings" fill="none" stroke="#66742C" stroke-width="2"><circle cx="300" cy="320" r="150" stroke-dasharray="6 8"/><circle cx="300" cy="320" r="196" stroke-opacity=".5" stroke-dasharray="3 10"/></g>
+      <g id="jbRings" fill="none" stroke="#556B2F" stroke-width="2"><circle cx="300" cy="320" r="150" stroke-dasharray="6 8"/><circle cx="300" cy="320" r="196" stroke-opacity=".5" stroke-dasharray="3 10"/></g>
       <g id="jbDrop">${nest('burger', 'whiteG', 255, 160, 90)}</g>
       ${nest('mailer', 'kraft', 180, 150, 240, 'jbMailer')}
       <path id="jbTape" d="M245 247L363 280" stroke="#f1e6cf" stroke-width="15" stroke-linecap="round"/>
@@ -357,7 +357,7 @@ const VAR = {
     ['كرافت بني طبيعي', 'Natural brown kraft', `${noise('.02 .9', '.2', 2)},${noise('.7', '.12')},linear-gradient(135deg,#c49d6b,#b08756)`],
     ['كرافت أبيض', 'White kraft', `${noise('.02 .9', '.1', 2)},${noise('.7', '.08')},linear-gradient(135deg,#f3eee4,#e4dccb)`],
     ['كرافت مضلّع', 'Ribbed kraft', `${stripes('#ffffff1f', '#0000001a', 2, 5, 90)},${noise('.7', '.1')},linear-gradient(135deg,#c09868,#a98055)`],
-    ['كرافت مطبوع', 'Printed kraft', `radial-gradient(circle at 25% 30%,#233127 0 9%,transparent 9.5%),radial-gradient(circle at 70% 65%,#66742C 0 7%,transparent 7.5%),${noise('.7', '.12')},linear-gradient(135deg,#c49d6b,#b08756)`]
+    ['كرافت مطبوع', 'Printed kraft', `radial-gradient(circle at 25% 30%,#233127 0 9%,transparent 9.5%),radial-gradient(circle at 70% 65%,#556B2F 0 7%,transparent 7.5%),${noise('.7', '.12')},linear-gradient(135deg,#c49d6b,#b08756)`]
   ],
   plastic: [
     ['شفاف', 'Clear', `linear-gradient(115deg,transparent 30%,#ffffffd9 42%,transparent 52%),linear-gradient(135deg,#f3efe6,#e5ddca 60%,#f6f2e8)`],

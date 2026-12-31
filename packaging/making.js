@@ -12,7 +12,7 @@ window.MAKING = (function () {
   const LINES = SD.MAKE, U = SD.MAKE_UI;
 
   /* colours: raw materials natural, machine silver, finished packs in brand colours */
-  const W = '#f7f4ee', W2 = '#e9e3d8', K = '#c8a678', K2 = '#ad8a5d', K3 = '#dcc4a0', G = '#a9a39a', G2 = '#8f897f', S = '#303841', S2 = '#46525e', O = '#C97A45', B = '#efe8dd', B2 = '#e2d7c6', GOLD = 'url(#mkGold)';
+  const W = '#f7f4ee', W2 = '#e9e3d8', K = '#c8a678', K2 = '#ad8a5d', K3 = '#dcc4a0', G = '#a9a39a', G2 = '#8f897f', S = '#1f3a33', S2 = '#3c5a50', O = '#2E4BC6', B = '#efe8dd', B2 = '#e2d7c6', GOLD = 'url(#mkGold)';
 
   /* ---------- small drawing helpers (product bottom sits on y = 0, centred on x = 0) ---------- */
   const P = (pts) => 'M' + pts.map(p => p.map(n => (+n).toFixed(1)).join(' ')).join('L') + 'Z';
@@ -115,13 +115,13 @@ window.MAKING = (function () {
       () => `<g transform="translate(-86 0) scale(.75)" opacity=".9">${bagFront(S, true, false, true)}<g transform="translate(0 -62)">${logo(O, 2.2)}</g></g>` + bagFront(K, true, true, true)
     ],
     flex: [
-      () => film(-70, '#dfe9ee', .85, `stroke="#b6c8d1"`) + film(-36, '#c9ced2') + `<g transform="translate(0 -36)"><path d="M-110 0L50 0L110 -28L-50 -28Z" fill="url(#mkMetal)" opacity=".7"/></g>` + film(0, W),
-      () => film(-70, '#dfe9ee', .95) + `<g transform="translate(0 -70)"><path d="M-80 -6L20 -6L60 -22L-40 -22Z" fill="${S}"/><circle cx="-10" cy="-14" r="5" fill="${O}"/></g>` + film(-36, '#c9ced2') + film(0, W),
-      () => film(-12, W) + film(-8, '#c9ced2') + film(-4, '#dfe9ee') + `<g transform="translate(0 -4)"><path d="M-80 -6L20 -6L60 -22L-40 -22Z" fill="${S}"/><circle cx="-10" cy="-14" r="5" fill="${O}"/></g>`,
+      () => film(-70, '#ece6da', .85, `stroke="#bacdc0"`) + film(-36, '#c9ced2') + `<g transform="translate(0 -36)"><path d="M-110 0L50 0L110 -28L-50 -28Z" fill="url(#mkMetal)" opacity=".7"/></g>` + film(0, W),
+      () => film(-70, '#ece6da', .95) + `<g transform="translate(0 -70)"><path d="M-80 -6L20 -6L60 -22L-40 -22Z" fill="${S}"/><circle cx="-10" cy="-14" r="5" fill="${O}"/></g>` + film(-36, '#c9ced2') + film(0, W),
+      () => film(-12, W) + film(-8, '#c9ced2') + film(-4, '#ece6da') + `<g transform="translate(0 -4)"><path d="M-80 -6L20 -6L60 -22L-40 -22Z" fill="${S}"/><circle cx="-10" cy="-14" r="5" fill="${O}"/></g>`,
       () => `<g transform="translate(-60 0)">${film(0, S)}</g>`.replace('M-110 0L50 0L110 -28L-50 -28Z', 'M-50 0L20 0L50 -28L-20 -28Z') + `<g transform="translate(60 0)">${film(0, S)}</g>`.replace('M-110 0L50 0L110 -28L-50 -28Z', 'M-50 0L20 0L50 -28L-20 -28Z') + `<path d="M0 -40V8" stroke="${O}" stroke-width="2.4" stroke-dasharray="5 4"/>`,
       () => pouchShape(S, `<path d="M-44 -132H44" stroke="${O}" stroke-width="4"/><path d="M-44 -132L-48 -6M44 -132L48 -6" stroke="${O}" stroke-width="3" stroke-dasharray="4 3"/>`),
       () => pouchShape(S, `<path d="M-42 -112H42" stroke="${B}" stroke-width="3"/><circle cx="0" cy="-90" r="7" fill="${B2}"/><circle cx="0" cy="-90" r="3" fill="${S}"/>`),
-      () => sym('pouch', { a: B, b: B2, c: S, l: O }, -104, -112, 76) + sym('pouch', { a: S, b: S2, c: '#22282f', l: O }, -48, -150, 110) + sym('pouch', { a: K, b: S, c: K2, l: O }, 34, -108, 76)
+      () => sym('pouch', { a: B, b: B2, c: S, l: O }, -104, -112, 76) + sym('pouch', { a: S, b: S2, c: '#142823', l: O }, -48, -150, 110) + sym('pouch', { a: K, b: S, c: K2, l: O }, 34, -108, 76)
     ],
     print: [
       () => ibox(60, 44, 58, W, W2, shade(W2, -.08)),
@@ -137,8 +137,8 @@ window.MAKING = (function () {
     box: () => [0, 1, 2, 3].map(i => `<path d="M-30 ${-4 - i * 6}H26L34 ${-12 - i * 6}H-22Z" fill="${i % 2 ? K : K3}"/>`).join(''),
     rigid: () => [0, 1, 2].map(i => `<rect x="-28" y="${-10 - i * 9}" width="56" height="7" rx="1" fill="${i % 2 ? G : G2}"/>`).join(''),
     bag: () => `<circle cx="0" cy="-26" r="26" fill="${K}"/><circle cx="0" cy="-26" r="8" fill="${G}"/>`,
-    flex: () => `<ellipse cx="-12" cy="-26" rx="12" ry="26" fill="#dfe9ee"/><ellipse cx="2" cy="-26" rx="12" ry="26" fill="#c9ced2"/><ellipse cx="16" cy="-26" rx="12" ry="26" fill="${W}"/>`,
-    print: () => `<rect x="-20" y="-40" width="10" height="40" fill="#22a6b3"/><rect x="-8" y="-40" width="10" height="40" fill="#d6336c"/><rect x="4" y="-40" width="10" height="40" fill="#f2c94c"/><rect x="16" y="-40" width="10" height="40" fill="${S}"/>`
+    flex: () => `<ellipse cx="-12" cy="-26" rx="12" ry="26" fill="#ece6da"/><ellipse cx="2" cy="-26" rx="12" ry="26" fill="#c9ced2"/><ellipse cx="16" cy="-26" rx="12" ry="26" fill="${W}"/>`,
+    print: () => `<rect x="-20" y="-40" width="10" height="40" fill="#5f8a6c"/><rect x="-8" y="-40" width="10" height="40" fill="#d6336c"/><rect x="4" y="-40" width="10" height="40" fill="#f2c94c"/><rect x="16" y="-40" width="10" height="40" fill="${S}"/>`
   };
   /* tools hang from the machine head; contact point at y = 0 */
   const metal = 'url(#mkMetal)', dark = 'url(#mkDark)';
@@ -154,7 +154,7 @@ window.MAKING = (function () {
     crease: () => `<rect x="-6" y="-150" width="12" height="60" fill="${metal}"/><rect x="-120" y="-96" width="240" height="24" rx="4" fill="${metal}"/>${[-80, -40, 0, 40, 80].map(x => `<rect x="${x - 3}" y="-74" width="6" height="10" rx="3" fill="${dark}"/>`).join('')}`,
     fold: () => [-1, 1].map(s => `<g transform="translate(${s * 84} -40) rotate(${s * 28})"><rect x="-6" y="-90" width="12" height="90" rx="4" fill="${metal}"/><circle cx="0" cy="0" r="8" fill="${dark}"/></g>`).join(''),
     glue: () => `<rect x="-6" y="-150" width="12" height="70" fill="${metal}"/><path d="M-16 -84h32l-10 24h-12z" fill="${metal}"/><path d="M-2 -60h4v10h-4z" fill="${dark}"/><circle cx="0" cy="-40" r="4.5" fill="${O}" class="mk__drip"/>`,
-    cut: () => `<rect x="-6" y="-150" width="12" height="70" fill="${metal}"/><rect x="-24" y="-84" width="48" height="14" fill="${metal}"/><path d="M-20 -70h40l-20 30z" fill="#e8ecef" stroke="${G2}"/>`,
+    cut: () => `<rect x="-6" y="-150" width="12" height="70" fill="${metal}"/><rect x="-24" y="-84" width="48" height="14" fill="${metal}"/><path d="M-20 -70h40l-20 30z" fill="#f2eee5" stroke="${G2}"/>`,
     form: () => `<rect x="-6" y="-160" width="12" height="70" fill="${metal}"/><rect x="-60" y="-94" width="120" height="30" rx="4" fill="${metal}"/>${[-1, 1].map(s => `<rect x="${s * 70 - 5}" y="-70" width="10" height="50" fill="${metal}"/>`).join('')}`,
     tape: () => `<g transform="translate(70 -110)"><circle r="20" fill="${O}" opacity=".85"/><circle r="8" fill="${metal}"/><rect x="-4" y="-50" width="8" height="32" fill="${metal}"/></g><rect x="40" y="-92" width="8" height="40" fill="${metal}"/>`,
     wrap: () => `<g transform="translate(0 -96)"><rect x="-110" y="-14" width="220" height="28" rx="14" fill="${metal}"/><rect x="-110" y="-14" width="220" height="7" rx="3" fill="#fff" opacity=".35"/></g>`,
@@ -170,13 +170,13 @@ window.MAKING = (function () {
   /* ---------- machine ---------- */
   const SCENE = `<svg viewBox="112 14 776 474" id="mkSvg" preserveAspectRatio="xMidYMid meet">
   <defs>
-    <linearGradient id="mkMetal" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f4f6f7"/><stop offset=".45" stop-color="#c5cbd0"/><stop offset=".55" stop-color="#b3bac0"/><stop offset="1" stop-color="#e6e9eb"/></linearGradient>
-    <linearGradient id="mkMetalH" x1="0" x2="1"><stop offset="0" stop-color="#d9dde0"/><stop offset=".5" stop-color="#f6f7f8"/><stop offset="1" stop-color="#bfc5ca"/></linearGradient>
+    <linearGradient id="mkMetal" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f9f7f2"/><stop offset=".45" stop-color="#c5cbd0"/><stop offset=".55" stop-color="#b3bac0"/><stop offset="1" stop-color="#e6e9eb"/></linearGradient>
+    <linearGradient id="mkMetalH" x1="0" x2="1"><stop offset="0" stop-color="#d9dde0"/><stop offset=".5" stop-color="#faf8f4"/><stop offset="1" stop-color="#bfc5ca"/></linearGradient>
     <linearGradient id="mkDark" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5f676e"/><stop offset="1" stop-color="#3a4046"/></linearGradient>
     <linearGradient id="mkGold" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#9c7a42"/><stop offset=".5" stop-color="#f3dfae"/><stop offset="1" stop-color="#8f6d38"/></linearGradient>
     <linearGradient id="mkGloss" x1="0" x2="1" y1="0" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".48" stop-color="#fff" stop-opacity=".4"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
     <linearGradient id="mkGlass" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset=".42" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".14"/></linearGradient>
-    <radialGradient id="mkShadow"><stop offset="0" stop-color="#303841" stop-opacity=".3"/><stop offset="1" stop-color="#303841" stop-opacity="0"/></radialGradient>
+    <radialGradient id="mkShadow"><stop offset="0" stop-color="#1f3a33" stop-opacity=".3"/><stop offset="1" stop-color="#1f3a33" stop-opacity="0"/></radialGradient>
     <pattern id="mkBelt" width="22" height="18" patternUnits="userSpaceOnUse"><rect width="22" height="18" fill="#4a5258"/><rect width="2" height="18" fill="#6b747b"/></pattern>
   </defs>
   <ellipse cx="500" cy="512" rx="460" ry="30" fill="url(#mkShadow)"/>
@@ -190,19 +190,19 @@ window.MAKING = (function () {
   <g id="mkRaw" transform="translate(172 368)"></g>
   <g id="mkOut" transform="translate(826 368)" opacity="0"></g>
   <!-- housing: back panel, product, tool, then the glass and covers that lift away -->
-  <rect x="236" y="96" width="528" height="272" fill="#eef1f2" opacity=".55"/>
+  <rect x="236" y="96" width="528" height="272" fill="#f5f2eb" opacity=".55"/>
   <g id="mkProd" transform="translate(500 368)"></g>
   <g id="mkTool" transform="translate(500 250)"></g>
   <g id="mkCase">
     <rect x="226" y="86" width="548" height="282" rx="10" fill="none" stroke="url(#mkMetalH)" stroke-width="14"/>
     <rect x="233" y="93" width="534" height="268" rx="4" fill="url(#mkGlass)" stroke="#fff" stroke-opacity=".6"/>
     <g id="mkCover"><rect x="214" y="56" width="572" height="36" rx="8" fill="url(#mkMetal)"/><rect x="214" y="56" width="572" height="6" rx="3" fill="#fff" opacity=".6"/>
-      <circle cx="736" cy="74" r="7" fill="#9aa1a7"/><circle cx="736" cy="74" r="4" class="mk__led" fill="#C97A45"/><rect x="250" y="68" width="120" height="12" rx="3" fill="#cfd4d8"/></g>
+      <circle cx="736" cy="74" r="7" fill="#9aa1a7"/><circle cx="736" cy="74" r="4" class="mk__led" fill="#2E4BC6"/><rect x="250" y="68" width="120" height="12" rx="3" fill="#cfd4d8"/></g>
     <g id="mkSideL"><rect x="196" y="96" width="26" height="272" rx="6" fill="url(#mkMetalH)"/></g>
     <g id="mkSideR"><rect x="778" y="96" width="26" height="272" rx="6" fill="url(#mkMetalH)"/></g>
   </g>
   <!-- stage label beside the working part -->
-  <g id="mkTag" transform="translate(640 128)"><g id="mkTagLine"><path d="M0 0L-80 60" stroke="#C97A45" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="-80" cy="60" r="5" fill="#C97A45"/></g><rect x="0" y="-18" width="1" height="36" fill="none"/><g id="mkTagBox"></g></g>
+  <g id="mkTag" transform="translate(640 128)"><g id="mkTagLine"><path d="M0 0L-80 60" stroke="#2E4BC6" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="-80" cy="60" r="5" fill="#2E4BC6"/></g><rect x="0" y="-18" width="1" height="36" fill="none"/><g id="mkTagBox"></g></g>
 </svg>`;
 
   const TAB_ICON = {
@@ -257,7 +257,7 @@ window.MAKING = (function () {
     /* the finished pack steps forward and grows */
     prod.setAttribute('transform', last ? 'translate(500 368) scale(1.12)' : 'translate(500 368)');
     $('#mkTagLine').setAttribute('opacity', s.tool === 'none' || s.tool === 'out' ? 0 : 1);
-    $('#mkTagBox').innerHTML = `<rect x="0" y="-16" width="${Math.max(80, t(s.t).length * 8 + 44)}" height="32" rx="16" fill="#303841"/><text x="16" y="5" fill="#C97A45" font-size="13" font-weight="600" font-family="Inter,sans-serif" direction="ltr">${pad(i + 1)}</text><text x="40" y="5" fill="#efe8dd" font-size="13" font-family="IBM Plex Sans Arabic,Inter,sans-serif" ${AR ? 'direction="ltr"' : ''}>${esc(t(s.t))}</text>`;
+    $('#mkTagBox').innerHTML = `<rect x="0" y="-16" width="${Math.max(80, t(s.t).length * 8 + 44)}" height="32" rx="16" fill="#1f3a33"/><text x="16" y="5" fill="#2E4BC6" font-size="13" font-weight="600" font-family="Inter,sans-serif" direction="ltr">${pad(i + 1)}</text><text x="40" y="5" fill="#efe8dd" font-size="13" font-family="IBM Plex Sans Arabic,Inter,sans-serif" ${AR ? 'direction="ltr"' : ''}>${esc(t(s.t))}</text>`;
     if (!reduce && !instant) {
       const pg = $('.mk__p', prod), tg = $('.mk__t', tool);
       pg.animate([{ opacity: 0, transform: 'translateX(-40px)' }, { opacity: 1, transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.22,1,.36,1)' });

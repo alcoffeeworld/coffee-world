@@ -1,5 +1,5 @@
 /* Global sourcing journey: one connected isometric world, from sourcing to regional delivery.
-   Desktop: pinned, the camera travels along the scene with scroll and the berry route draws itself.
+   Desktop: pinned, the camera travels along the scene with scroll and the olive route draws itself.
    Phones: the camera moves on its own from stage to stage. Illustrative; nothing shown as owned assets. */
 window.JOURNEY = (function () {
   'use strict';
@@ -9,7 +9,7 @@ window.JOURNEY = (function () {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pad = n => String(n).padStart(2, '0');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const OR = '#8C2F5B', SKY = '#E8DDE2', CR = '#F5F1E7', CH = '#35243A', CH2 = '#54405a', BE = '#e2d7c6', BE2 = '#cdbfaa', TE = '#a8939f';
+  const OR = '#66742C', SKY = '#E3E6D6', CR = '#F5F1E7', CH = '#2A392E', CH2 = '#47584a', BE = '#e2d7c6', BE2 = '#cdbfaa', TE = '#98a283';
 
   const STAGES = [
     { t: ['من المصدر الصحيح', 'From the right source'], d: ['البحث عن المصانع، اختيار الموردين، مقارنة الخيارات، التفاوض وتحديد المواصفات', 'Finding factories, choosing suppliers, comparing options, negotiating and setting specifications'] },
@@ -75,7 +75,7 @@ window.JOURNEY = (function () {
       `<g class="jr__drive" style="--tx:120px;--ty:69px">${'<g transform="translate(' + (x + 20) + ' ' + (GY + 60) + ')">' + truck(OR) + '</g>'}</g>` +
       `<g class="jr__drive" style="--tx:120px;--ty:69px;animation-delay:-2.5s">${'<g transform="translate(' + (x - 30) + ' ' + (GY + 110) + ')">' + truck(TE) + '</g>'}</g>`,
     /* 04 freight: sea with a ship, a plane, a truck on the road */
-    x => `<path d="M${x} ${GY + 40}H${x + ZW}V${H}H${x}Z" fill="#c2a5bc"/><g class="jr__waves" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill="none">${[0, 1, 2, 3].map(i => `<path d="M${x + 40 + i * 140} ${GY + 120 + (i % 2) * 70}q15 -8 30 0t30 0"/>`).join('')}</g>` +
+    x => `<path d="M${x} ${GY + 40}H${x + ZW}V${H}H${x}Z" fill="#a9beaa"/><g class="jr__waves" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill="none">${[0, 1, 2, 3].map(i => `<path d="M${x + 40 + i * 140} ${GY + 120 + (i % 2) * 70}q15 -8 30 0t30 0"/>`).join('')}</g>` +
       `<rect x="${x}" y="${GY + 10}" width="${ZW * .45}" height="30" fill="${BE2}"/>` +
       `<g class="jr__ship"><g transform="translate(${x + 300} ${GY + 120})"><path d="M-10 0H260L230 46H20Z" fill="${CH}"/><path d="M-10 0H260L256 8H-6Z" fill="${OR}"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${10 + i * 44}" y="-26" width="40" height="24" fill="${[OR, TE, BE, CH2, OR][i]}"/><rect x="${10 + i * 44}" y="-50" width="40" height="24" fill="${[TE, OR, CH2, BE, TE][i]}"/>`).join('')}<rect x="220" y="-56" width="30" height="56" fill="#fff"/><rect x="226" y="-48" width="18" height="8" fill="${SKY}"/></g></g>` +
       `<g class="jr__plane"><g transform="translate(${x + 120} 150)"><path d="M0 0L90 -8L104 -4L90 2L0 8Z" fill="#fff"/><path d="M40 -4L20 -34H32L62 -4ZM40 4L22 30H34L62 4Z" fill="#fff"/><path d="M0 -2L-10 -18H0L12 -2Z" fill="${OR}"/></g></g>`,
@@ -89,12 +89,12 @@ window.JOURNEY = (function () {
     x => {
       const SIGN = { hotel: ['فندق', 'HOTEL'], rest: ['مطعم', 'RESTAURANT'], cafe: ['كافيه', 'CAFÉ'], bank: ['بنك', 'BANK'] };
       const label = (u, v, w, txt, bg = OR, fg = '#fff', fs = 13) => `<rect x="${u}" y="${v}" width="${w}" height="${fs + 9}" rx="${(fs + 9) / 2}" fill="${bg}"/><text x="${u + w / 2}" y="${v + fs + 2}" text-anchor="middle" font-family="IBM Plex Sans Arabic,Inter,sans-serif" font-size="${fs}" font-weight="700" fill="${fg}">${esc(t(txt))}</text>`;
-      const glass = (u, v, w, h) => `<rect x="${u}" y="${v}" width="${w}" height="${h}" rx="3" fill="#c8aec3"/><rect x="${u}" y="${v}" width="${w * .35}" height="${h}" rx="3" fill="#fff" opacity=".25"/>`;
+      const glass = (u, v, w, h) => `<rect x="${u}" y="${v}" width="${w}" height="${h}" rx="3" fill="#b1c5b3"/><rect x="${u}" y="${v}" width="${w * .35}" height="${h}" rx="3" fill="#fff" opacity=".25"/>`;
       const awning = (u, v, w, c1, c2) => { let st = ''; const n = Math.round(w / 12); for (let k = 0; k < n; k++) st += `<rect x="${u + k * w / n}" y="${v}" width="${w / n}" height="16" fill="${k % 2 ? c2 : c1}"/><path d="M${u + k * w / n} ${v + 16}a${w / n / 2} 5 0 0 0 ${w / n} 0Z" fill="${k % 2 ? c2 : c1}"/>`; return st };
       const roofDrop = (sx, sy, w, d, h, k) => { const q = pt(sx, sy, w / 2 - 9, d / 2 - 9, h); return `<g class="jr__drop" style="animation-delay:${k * .9}s"><g transform="translate(${q[0].toFixed(1)} ${(q[1] - 34).toFixed(1)})">${box(0, 0, 18, 18, 16, OR)}</g></g>` };
       const venue = (sx, sy, w, d, h, c, front, k) => shadow(sx + (w - d) * .43, sy + (w + d) * .25 + 6, (w + d) * .52) + box(sx, sy, w, d, h, c) + face(sx, sy, d, front) + roofDrop(sx, sy, w, d, h, k);
       /* distant skyline for depth */
-      let out = `<g opacity=".45">${[[x + 30, GY - 150, 46, 40, 170], [x + 250, GY - 175, 40, 36, 210], [x + 520, GY - 160, 50, 40, 180]].map(([a, b, w, d, h]) => box(a, b, w, d, h, '#c3adbf')).join('')}</g>`;
+      let out = `<g opacity=".45">${[[x + 30, GY - 150, 46, 40, 170], [x + 250, GY - 175, 40, 36, 210], [x + 520, GY - 160, 50, 40, 180]].map(([a, b, w, d, h]) => box(a, b, w, d, h, '#b0c0b1')).join('')}</g>`;
       /* road */
       out += `<path d="${P([pt(x + 40, GY + 150, 0, 0), pt(x + 40, GY + 150, 640, 0), pt(x + 40, GY + 150, 640, 46), pt(x + 40, GY + 150, 0, 46)])}" fill="#d9d3c6"/><path d="M${pt(x + 40, GY + 150, 0, 23)}L${pt(x + 40, GY + 150, 640, 23)}" stroke="#fff" stroke-width="3" stroke-dasharray="14 12"/>`;
       /* hotel */

@@ -88,7 +88,7 @@ window.JOURNEY = (function () {
     /* 06 delivery: a city of four venues, each receiving its order */
     x => {
       const SIGN = { hotel: ['فندق', 'HOTEL'], rest: ['مطعم', 'RESTAURANT'], cafe: ['كافيه', 'CAFÉ'], bank: ['بنك', 'BANK'] };
-      const label = (u, v, w, txt, bg = OR, fg = '#fff', fs = 13) => `<rect x="${u}" y="${v}" width="${w}" height="${fs + 9}" rx="${(fs + 9) / 2}" fill="${bg}"/><text x="${u + w / 2}" y="${v + fs + 2}" text-anchor="middle" font-family="IBM Plex Sans Arabic,Inter,sans-serif" font-size="${fs}" font-weight="700" fill="${fg}">${esc(t(txt))}</text>`;
+      const label = (u, v, w, txt, bg = OR, fg = '#fff', fs = 13) => `<rect x="${u}" y="${v}" width="${w}" height="${fs + 9}" rx="${(fs + 9) / 2}" fill="${bg}"/><text x="${u + w / 2}" y="${v + fs + 2}" text-anchor="middle" font-family="Thmanyah Serif Text,IBM Plex Sans Arabic,Inter,sans-serif" font-size="${fs}" font-weight="700" fill="${fg}">${esc(t(txt))}</text>`;
       const glass = (u, v, w, h) => `<rect x="${u}" y="${v}" width="${w}" height="${h}" rx="3" fill="#b1c5b3"/><rect x="${u}" y="${v}" width="${w * .35}" height="${h}" rx="3" fill="#fff" opacity=".25"/>`;
       const awning = (u, v, w, c1, c2) => { let st = ''; const n = Math.round(w / 12); for (let k = 0; k < n; k++) st += `<rect x="${u + k * w / n}" y="${v}" width="${w / n}" height="16" fill="${k % 2 ? c2 : c1}"/><path d="M${u + k * w / n} ${v + 16}a${w / n / 2} 5 0 0 0 ${w / n} 0Z" fill="${k % 2 ? c2 : c1}"/>`; return st };
       const roofDrop = (sx, sy, w, d, h, k) => { const q = pt(sx, sy, w / 2 - 9, d / 2 - 9, h); return `<g class="jr__drop" style="animation-delay:${k * .9}s"><g transform="translate(${q[0].toFixed(1)} ${(q[1] - 34).toFixed(1)})">${box(0, 0, 18, 18, 16, OR)}</g></g>` };

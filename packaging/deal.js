@@ -1,6 +1,6 @@
 /* Working with us: one connected isometric world of seven commercial stations, from the first request to ongoing supply.
    Same visual language as the sourcing journey (journey.js) and reuses its drawing kit.
-   Desktop: pinned, the camera travels with scroll and the ink path lights up. Phones: auto-advance.
+   Desktop: pinned, the camera travels with scroll and the berry path lights up. Phones: auto-advance.
    Illustrative only: no prices, quantities, lead times or payment terms are shown. */
 window.DEAL = (function () {
   'use strict';
@@ -10,7 +10,7 @@ window.DEAL = (function () {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pad = n => String(n).padStart(2, '0');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const OR = '#2E4BC6', SKY = '#DDE3D6', CR = '#F5F1E7', CH = '#24433A', CH2 = '#3f5f55', BE = '#e2d7c6', BE2 = '#cdbfaa', TE = '#8da58f', WH = '#fbf8f2';
+  const OR = '#8C2F5B', SKY = '#E8DDE2', CR = '#F5F1E7', CH = '#35243A', CH2 = '#54405a', BE = '#e2d7c6', BE2 = '#cdbfaa', TE = '#a8939f', WH = '#fbf8f2';
   const FONT = 'IBM Plex Sans Arabic,Inter,sans-serif';
 
   const STAGES = [
@@ -163,7 +163,7 @@ window.DEAL = (function () {
     x => {
       let s = K.shadow(x + 330, GY + 40, 150) + K.box(x + 250, GY - 70, 160, 100, 96, '#efe8dd');
       const awn = (u, v, w) => { let a = ''; const n = 10; for (let k = 0; k < n; k++) a += `<rect x="${u + k * w / n}" y="${v}" width="${w / n}" height="16" fill="${k % 2 ? '#fff' : OR}"/><path d="M${u + k * w / n} ${v + 16}a${w / n / 2} 5 0 0 0 ${w / n} 0Z" fill="${k % 2 ? '#fff' : OR}"/>`; return a };
-      s += K.face(x + 250, GY - 70, 100, `<rect x="30" y="-92" width="100" height="22" rx="11" fill="${CH}"/>${label(80, -76, ['منشأتك', 'YOUR SITE'], '#F5F1E7', 13, 700)}` + awn(8, -62, 144) + `<rect x="14" y="-40" width="50" height="34" rx="3" fill="#aec8b7"/><rect x="96" y="-40" width="50" height="34" rx="3" fill="#aec8b7"/><rect x="70" y="-40" width="20" height="40" rx="2" fill="${CH}"/>`);
+      s += K.face(x + 250, GY - 70, 100, `<rect x="30" y="-92" width="100" height="22" rx="11" fill="${CH}"/>${label(80, -76, ['منشأتك', 'YOUR SITE'], '#F5F1E7', 13, 700)}` + awn(8, -62, 144) + `<rect x="14" y="-40" width="50" height="34" rx="3" fill="#c8aec3"/><rect x="96" y="-40" width="50" height="34" rx="3" fill="#c8aec3"/><rect x="70" y="-40" width="20" height="40" rx="2" fill="${CH}"/>`);
       s += `<g class="jr__drive" style="--tx:150px;--ty:86px;animation-duration:9s"><g transform="translate(${x + 20} ${GY + 70})">${K.truck(BE)}</g></g>`;
       s += [0, 1, 2].map(i => `<g class="jr__drop" style="animation-delay:${i * 1.2}s;animation-duration:4.5s">${carton(x + 190 + i * 30, GY + 90 + i * 17, 26, 22, 20)}</g>`).join('');
       s += `<g transform="translate(${x + 500} 180)"><rect width="34" height="130" rx="17" fill="#fff" stroke="${BE2}" stroke-width="2"/><rect class="dl__stock" x="6" y="6" width="22" height="118" rx="11" fill="${TE}"/></g>`;

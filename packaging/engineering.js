@@ -39,7 +39,7 @@ window.ENGINEERING = (function () {
   const part = (inner, x, y, z, ex) => `<div class="g3 eg__part" data-ex="${ex.join(',')}" style="transform:translate3d(${x}px,${-y}px,${z}px)"><div class="g3 eg__pp">${inner}</div></div>`;
 
   /* ---------- the four packs ---------- */
-  const O = '#556B2F', S = '#233127', PAPER = '#f4eee3', KR = '#c8a678';
+  const O = '#47592A', S = '#233127', PAPER = '#f4eee3', KR = '#c8a678';
   const BEANS = () => [[-24, 0, 0], [0, 6, 10], [22, 2, -6], [-10, 20, -8], [14, 22, 8], [-2, 40, 0], [24, 38, -4], [-22, 34, 6]].map(([x, y, z], i) => `<div class="f3 bean" style="left:${x - 9}px;top:${-y - 13}px;transform:translateZ(${z}px) rotate(${i * 40}deg)"></div>`).join('');
   /* each part: [name ar, name en, function ar, function en] then its 3D build */
   const P_ = (ar, en, far, fen, html) => ({ n: [ar, en], f: [far, fen], html });
@@ -50,7 +50,7 @@ window.ENGINEERING = (function () {
       parts: [
         P_('القاعدة', 'Bottom disc', 'قرص ورقي يُثبَّت ويُحكم أسفل الكوب', 'A paper disc fixed and sealed at the base', part(disc(46, '#d4c5ab') + disc(40, '#cbbb9f', 1), 0, 6, 0, [0, -95, 0])),
         P_('الطبقة الحاجزة', 'Inner barrier', 'طبقة رقيقة داخل الكوب تفصل المشروب عن الورق', 'A thin inner layer that keeps the drink off the paper', part(cylinder(45, 146, '#e7dfcc', 28), 0, 2, 0, [-150, 0, 0])),
-        P_('الكوب الداخلي', 'Inner cup', 'جسم ورقي يُلف ويُلحم جانبه', 'A paper body wrapped and seamed at the side', part(cylinder(48, 150, '#e6d9c3', 30, { cap: '#d9cbb2' }) + `<div class="f3" style="width:4px;height:150px;left:-2px;top:-150px;background:#556B2F;transform:rotateY(150deg) translateZ(49px)"></div>`, 0, 0, 0, [0, 0, 0])),
+        P_('الكوب الداخلي', 'Inner cup', 'جسم ورقي يُلف ويُلحم جانبه', 'A paper body wrapped and seamed at the side', part(cylinder(48, 150, '#e6d9c3', 30, { cap: '#d9cbb2' }) + `<div class="f3" style="width:4px;height:150px;left:-2px;top:-150px;background:#47592A;transform:rotateY(150deg) translateZ(49px)"></div>`, 0, 0, 0, [0, 0, 0])),
         P_('الحافة الملفوفة', 'Rolled rim', 'حافة ملفوفة تمنح الكوب صلابة وراحة عند الشرب', 'A rolled edge for stiffness and a comfortable sip', part(cylinder(51, 7, '#f6f1e8', 30, { cap: '#efe5d3' }), 0, 147, 0, [0, 70, 0])),
         P_('الجدار الخارجي', 'Outer sleeve', 'جدار ثانٍ يترك فراغًا عازلًا حول الكوب', 'A second wall leaving an insulating gap', part(cylinder(53, 74, S, 30), 0, 38, 0, [150, 0, 0])),
         P_('الطباعة والشعار', 'Print and logo', 'هوية علامتك على سطح الجدار الخارجي', 'Your brand on the outer wall', part(decal(34, 34, 0, 0, O, true) + decal(16, 4, 1, 15, '#efe8dd'), 0, 58, 55, [150, 0, 110])),
@@ -94,7 +94,7 @@ window.ENGINEERING = (function () {
         P_('البطانة الداخلية', 'Inner lining', 'ورق يكسو داخل الصندوق', 'Paper that lines the inside', part(cuboid(210, 2, 160, '#efe8dd'), 0, 38, 0, [0, 15, 0])),
         P_('قالب الحماية', 'Protective insert', 'تجويف يثبّت المنتج أثناء الشحن', 'A cavity that holds the product in transit', part(cuboid(204, 26, 154, '#e3d6bf', { top: '<i class="gb-hole"></i>' }), 0, 40, 0, [0, 56, 0])),
         P_('المنتج', 'The product', 'يستقر في تجويفه داخل القالب', 'Sits in its cavity in the insert', part(cuboid(64, 56, 64, '#f6f1e8', { top: '<i class="gb-dot"></i>' }), 0, 50, 0, [0, 122, 0])),
-        P_('ورق التغليف', 'Tissue paper', 'يغطي المحتوى ويضيف لحظة كشف', 'Covers the contents and adds a reveal', part(cuboid(206, 3, 156, '#fbf8f2', { topBg: 'radial-gradient(#556B2F26 1.5px,#fbf8f2 1.5px) 0 0/12px 12px' }), 0, 70, 0, [0, 188, 0])),
+        P_('ورق التغليف', 'Tissue paper', 'يغطي المحتوى ويضيف لحظة كشف', 'Covers the contents and adds a reveal', part(cuboid(206, 3, 156, '#fbf8f2', { topBg: 'radial-gradient(#47592A26 1.5px,#fbf8f2 1.5px) 0 0/12px 12px' }), 0, 70, 0, [0, 188, 0])),
         P_('ملصق الإغلاق', 'Seal sticker', 'يثبّت ورق التغليف ويحمل الشعار', 'Holds the tissue and carries the logo', part(disc(14, O, 0), 0, 74, 0, [0, 212, 0])),
         P_('بطاقة الترحيب', 'Welcome card', 'أول ما يراه العميل عند الفتح', 'The first thing the customer sees', part(cuboid(130, 3, 84, '#ffffff', { top: '<i class="gb-card"></i>' }), 0, 74, 0, [0, 240, 0])),
         P_('الغطاء', 'Lid', 'غطاء صلب بتشطيب ورقائق معدنية', 'A rigid lid with foil finishing', part(cuboid(228, 28, 178, '#334337', { top: '<i class="gb-logo"></i>' }), 0, 70, 0, [0, 285, 0]))

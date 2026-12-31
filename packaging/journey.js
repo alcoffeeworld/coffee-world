@@ -9,7 +9,7 @@ window.JOURNEY = (function () {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pad = n => String(n).padStart(2, '0');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const OR = '#556B2F', SKY = '#E3E6D6', CR = '#F5F1E7', CH = '#2A392E', CH2 = '#47584a', BE = '#e2d7c6', BE2 = '#cdbfaa', TE = '#98a283';
+  const OR = '#47592A', SKY = '#E3E6D6', CR = '#F5F1E7', CH = '#2A392E', CH2 = '#47584a', BE = '#e2d7c6', BE2 = '#cdbfaa', TE = '#98a283';
 
   const STAGES = [
     { t: ['من المصدر الصحيح', 'From the right source'], d: ['البحث عن المصانع، اختيار الموردين، مقارنة الخيارات، التفاوض وتحديد المواصفات', 'Finding factories, choosing suppliers, comparing options, negotiating and setting specifications'] },

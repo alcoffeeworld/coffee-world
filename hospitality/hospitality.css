@@ -4,12 +4,12 @@
   --cream:#F5F1E7;--cream2:#EFE8DA;--blue:#D3E5E6;--char:#303941;--char2:#4a5763;--or:#F45124;
   --muted:#6b737a;--line:#3039411a;--line2:#30394126;--paper:#FBF8F2;--wood:#b98a5f;
   --r:22px;--hdr:72px;--ease:cubic-bezier(.22,1,.36,1);
-  --font:'IBM Plex Sans Arabic',Inter,system-ui,sans-serif;
+  --font:'Thmanyah Serif Text','IBM Plex Sans Arabic',Inter,system-ui,sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--hdr) + 12px)}
 body{margin:0;background:var(--cream);color:var(--char);font-family:var(--font);font-size:1rem;line-height:1.7;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
-html[lang=en] body{font-family:Inter,'IBM Plex Sans Arabic',system-ui,sans-serif}
+html[lang=en] body{font-family:Inter,'Thmanyah Serif Text','IBM Plex Sans Arabic',system-ui,sans-serif}
 h1,h2,h3,p,ul,ol,figure{margin:0}
 ul,ol{padding:0;list-style:none}
 a{color:inherit;text-decoration:none}

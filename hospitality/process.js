@@ -12,7 +12,7 @@ window.PROCESS = (function () {
   const pad = n => String(n).padStart(2, '0');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const OR = '#F45124', SKY = '#D3E5E6', CR = '#F5F1E7', CH = '#303941', CH2 = '#4a5763', BE = '#e7dccb', BE2 = '#d6c8b1', TE = '#76abae', WH = '#fbf8f2', WOOD = '#b98a5f';
-  const FONT = "'IBM Plex Sans Arabic',Inter,sans-serif";
+  const FONT = "'Thmanyah Serif Text','IBM Plex Sans Arabic',Inter,sans-serif";
   const STEPS = D.STEPS, N = STEPS.length;
   const ZW = 640, W = ZW * N + 160, H = 760, VW = 880, VH = 575, VY = 105, GY = 470;
   const CAM = STEPS.map((_, i) => Math.max(0, Math.min(W - VW, i * ZW + ZW / 2 - VW / 2)));

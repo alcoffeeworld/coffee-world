@@ -257,7 +257,7 @@ window.MAKING = (function () {
     /* the finished pack steps forward and grows */
     prod.setAttribute('transform', last ? 'translate(500 368) scale(1.12)' : 'translate(500 368)');
     $('#mkTagLine').setAttribute('opacity', s.tool === 'none' || s.tool === 'out' ? 0 : 1);
-    $('#mkTagBox').innerHTML = `<rect x="0" y="-16" width="${Math.max(80, t(s.t).length * 8 + 44)}" height="32" rx="16" fill="#303841"/><text x="16" y="5" fill="#ff5722" font-size="13" font-weight="600" font-family="Inter,sans-serif" direction="ltr">${pad(i + 1)}</text><text x="40" y="5" fill="#efe8dd" font-size="13" font-family="IBM Plex Sans Arabic,Inter,sans-serif" ${AR ? 'direction="ltr"' : ''}>${esc(t(s.t))}</text>`;
+    $('#mkTagBox').innerHTML = `<rect x="0" y="-16" width="${Math.max(80, t(s.t).length * 8 + 44)}" height="32" rx="16" fill="#303841"/><text x="16" y="5" fill="#ff5722" font-size="13" font-weight="600" font-family="Inter,sans-serif" direction="ltr">${pad(i + 1)}</text><text x="40" y="5" fill="#efe8dd" font-size="13" font-family="Thmanyah Serif Text,IBM Plex Sans Arabic,Inter,sans-serif" ${AR ? 'direction="ltr"' : ''}>${esc(t(s.t))}</text>`;
     if (!reduce && !instant) {
       const pg = $('.mk__p', prod), tg = $('.mk__t', tool);
       pg.animate([{ opacity: 0, transform: 'translateX(-40px)' }, { opacity: 1, transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.22,1,.36,1)' });

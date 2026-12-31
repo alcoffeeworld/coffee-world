@@ -1,6 +1,6 @@
 /* Working with us: one connected isometric world of seven commercial stations, from the first request to ongoing supply.
    Same visual language as the sourcing journey (journey.js) and reuses its drawing kit.
-   Desktop: pinned, the camera travels with scroll and the orange line draws itself. Phones: auto-advance.
+   Desktop: pinned, the camera travels with scroll and the copper path lights up. Phones: auto-advance.
    Illustrative only: no prices, quantities, lead times or payment terms are shown. */
 window.DEAL = (function () {
   'use strict';
@@ -10,7 +10,7 @@ window.DEAL = (function () {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pad = n => String(n).padStart(2, '0');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const OR = '#F45124', SKY = '#D3E5E6', CR = '#F5F1E7', CH = '#344D52', CH2 = '#4b666b', BE = '#e2d7c6', BE2 = '#cdbfaa', TE = '#76abae', WH = '#fbf8f2';
+  const OR = '#C97A45', SKY = '#D3E5E6', CR = '#F5F1E7', CH = '#344D52', CH2 = '#4b666b', BE = '#e2d7c6', BE2 = '#cdbfaa', TE = '#76abae', WH = '#fbf8f2';
   const FONT = 'IBM Plex Sans Arabic,Inter,sans-serif';
 
   const STAGES = [

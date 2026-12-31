@@ -1,5 +1,5 @@
 /* Global sourcing journey: one connected isometric world, from sourcing to regional delivery.
-   Desktop: pinned, the camera travels along the scene with scroll and the orange route draws itself.
+   Desktop: pinned, the camera travels along the scene with scroll and the copper route draws itself.
    Phones: the camera moves on its own from stage to stage. Illustrative; nothing shown as owned assets. */
 window.JOURNEY = (function () {
   'use strict';
@@ -9,7 +9,7 @@ window.JOURNEY = (function () {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pad = n => String(n).padStart(2, '0');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const OR = '#F45124', SKY = '#D3E5E6', CR = '#F5F1E7', CH = '#344D52', CH2 = '#4b666b', BE = '#e2d7c6', BE2 = '#cdbfaa', TE = '#76abae';
+  const OR = '#C97A45', SKY = '#D3E5E6', CR = '#F5F1E7', CH = '#344D52', CH2 = '#4b666b', BE = '#e2d7c6', BE2 = '#cdbfaa', TE = '#76abae';
 
   const STAGES = [
     { t: ['من المصدر الصحيح', 'From the right source'], d: ['البحث عن المصانع، اختيار الموردين، مقارنة الخيارات، التفاوض وتحديد المواصفات', 'Finding factories, choosing suppliers, comparing options, negotiating and setting specifications'] },
